@@ -1,0 +1,434 @@
+{
+  "schema": 1,
+  "part": "GW2AR-LV18QN88C8/I7",
+  "decoder_family": "GW2A-18C",
+  "apycula": "0.36",
+  "upstream_commit": "e23949a0a77381b94960cbc4e97a7c5e5ba8d222",
+  "upstream_url": "https://raw.githubusercontent.com/sipeed/TangNano-20K-example/e23949a0a77381b94960cbc4e97a7c5e5ba8d222/led/blink_led/",
+  "upstream_sha256": {
+    "blink_led.fs": "3df3ada7d53e1541f6268b18a9081d0846e76244266dacac8af014538229d13e",
+    "src/blink_led.v": "06a14dd1e5d8f8451eb58cf03a933e44df0a1db7cdc844dcbdc731aa8bd32376",
+    "src/blink_led.cst": "83975dd555fd18cb3bf23344ec7bdc3e687b7d5bc1016e51accf4c2703a5d9f0"
+  },
+  "clock_hz": 27000000,
+  "clock_pin": 4,
+  "led_pin": 15,
+  "led_active_low": true,
+  "source_expected_transition_cycles": [
+    13500002,
+    27000003,
+    40500004
+  ],
+  "original_decode_sha256": "0f1b90db993b7d56286543a513921566655b614911660e763396fa39ab47bc26",
+  "normalized_decode_sha256": "7f9fa97d0ec3e2b7015506f34a91345508c2150a9fe866e78a066080d1a7b752",
+  "reconstruction": {
+    "database_sha256": "3377a9abe743d7b91692781c05db9086299b539797de7eb4b1544b18846e45c6",
+    "clock_route": [
+      "R7C1_F6",
+      "R7C1_SN10",
+      "R8C1_S81",
+      "R16C1_S81",
+      "R24C1_S21",
+      "R26C1_S24",
+      "R28C1_CLK0"
+    ],
+    "clock_muxes": [
+      {
+        "GT00": {
+          "tile_row_col_1_based": [
+            11,
+            27
+          ],
+          "source": "SPINE9",
+          "set_fuses_in_tile_0_based": [
+            [
+              0,
+              59
+            ],
+            [
+              2,
+              59
+            ]
+          ],
+          "matching_sources": [
+            "SPINE10",
+            "SPINE11",
+            "SPINE8",
+            "SPINE9"
+          ]
+        },
+        "SPINE9": {
+          "tile_row_col_1_based": [
+            28,
+            27
+          ],
+          "source": "TLBDCLK2",
+          "set_fuses_in_tile_0_based": [
+            [
+              24,
+              33
+            ],
+            [
+              25,
+              31
+            ],
+            [
+              25,
+              33
+            ],
+            [
+              25,
+              37
+            ]
+          ],
+          "matching_sources": [
+            "TLBDCLK2"
+          ]
+        }
+      },
+      {
+        "GT00": {
+          "tile_row_col_1_based": [
+            11,
+            31
+          ],
+          "source": "SPINE1",
+          "set_fuses_in_tile_0_based": [
+            [
+              0,
+              59
+            ],
+            [
+              2,
+              59
+            ]
+          ],
+          "matching_sources": [
+            "SPINE0",
+            "SPINE1",
+            "SPINE2",
+            "SPINE3"
+          ]
+        },
+        "SPINE1": {
+          "tile_row_col_1_based": [
+            28,
+            30
+          ],
+          "source": "TLBDCLK2",
+          "set_fuses_in_tile_0_based": [
+            [
+              24,
+              26
+            ],
+            [
+              25,
+              22
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              28
+            ]
+          ],
+          "matching_sources": [
+            "TLBDCLK2"
+          ]
+        }
+      },
+      {
+        "GT00": {
+          "tile_row_col_1_based": [
+            47,
+            27
+          ],
+          "source": "SPINE17",
+          "set_fuses_in_tile_0_based": [
+            [
+              0,
+              59
+            ],
+            [
+              2,
+              59
+            ]
+          ],
+          "matching_sources": [
+            "SPINE16",
+            "SPINE17",
+            "SPINE18",
+            "SPINE19"
+          ]
+        },
+        "SPINE17": {
+          "tile_row_col_1_based": [
+            28,
+            28
+          ],
+          "source": "TLBDCLK2",
+          "set_fuses_in_tile_0_based": [
+            [
+              24,
+              46
+            ],
+            [
+              25,
+              51
+            ],
+            [
+              25,
+              52
+            ],
+            [
+              25,
+              56
+            ]
+          ],
+          "matching_sources": [
+            "TLBDCLK2"
+          ]
+        }
+      }
+    ],
+    "inverted_lsr": "R29C27_LSR0",
+    "carry_lut_init": {
+      "R26C26_ALU_2": "0xf000",
+      "R26C26_ALU_3": "0xf000",
+      "R26C26_ALU_4": "0xf000",
+      "R26C26_ALU_5": "0xf000",
+      "R26C27_ALU_0": "0xf000",
+      "R26C27_ALU_1": "0xf000",
+      "R26C27_ALU_2": "0xf000",
+      "R26C27_ALU_3": "0xf000",
+      "R26C27_ALU_4": "0xf000",
+      "R26C27_ALU_5": "0xf000",
+      "R26C28_ALU_0": "0xf000",
+      "R26C28_ALU_1": "0xf000",
+      "R26C28_ALU_2": "0xf000",
+      "R26C28_ALU_3": "0xf000",
+      "R26C28_ALU_4": "0xf000",
+      "R26C28_ALU_5": "0xf000",
+      "R26C29_ALU_0": "0xf000",
+      "R26C29_ALU_1": "0xf000",
+      "R26C29_ALU_2": "0xf000",
+      "R26C29_ALU_3": "0xf000",
+      "R26C29_ALU_4": "0xf000",
+      "R26C29_ALU_5": "0xf000"
+    },
+    "simulation_input_ties": {
+      "R26C26_X04": 1,
+      "R26C26_X08": 1,
+      "R26C26_CIN0": 0
+    }
+  },
+  "native_samples": [
+    {
+      "cycle": 0,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 0,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 0,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 1,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 1,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 1,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 13500000,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 13500000,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 13500000,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 13500001,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 13500001,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 13500001,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 13500002,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 13500002,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 13500002,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 13500003,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 13500003,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 13500003,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 13500004,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 13500004,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 13500004,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 27000001,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 27000001,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 27000001,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 27000002,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 27000002,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 27000002,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 27000003,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 27000003,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 27000003,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 27000004,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 27000004,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 27000004,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 27000005,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 27000005,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 27000005,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 40500002,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 40500002,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 40500002,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 40500003,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 40500003,
+      "image_observed_leds": 0,
+      "rtl_observed_cycle": 40500003,
+      "rtl_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 40500004,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 40500004,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 40500004,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 40500005,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 40500005,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 40500005,
+      "rtl_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 40500006,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 40500006,
+      "image_observed_leds": 1,
+      "rtl_observed_cycle": 40500006,
+      "rtl_observed_leds": 1,
+      "passed": true
+    }
+  ],
+  "renode_samples": [
+    {
+      "cycle": 270,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 270,
+      "image_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 13499730,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 13499730,
+      "image_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 13500270,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 13500270,
+      "image_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 26999730,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 26999730,
+      "image_observed_leds": 1,
+      "passed": true
+    },
+    {
+      "cycle": 27000270,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 27000270,
+      "image_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 40499730,
+      "source_expected_led_on": false,
+      "image_observed_cycle": 40499730,
+      "image_observed_leds": 0,
+      "passed": true
+    },
+    {
+      "cycle": 40500270,
+      "source_expected_led_on": true,
+      "image_observed_cycle": 40500270,
+      "image_observed_leds": 1,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,746 @@
+{
+  "schema": 1,
+  "part": "GW2AR-LV18QN88C8/I7",
+  "family": "GW2A-18C",
+  "apycula": "0.32",
+  "database_sha256": "e9be6e9e596ff2a9dfef94572061d05a8f59033e55f63d884cd10db91caa3c30",
+  "routed_sha256": "2f12b69e116f81f0cb1dfd1ab2b5d0075935ee38577ff7cd965e7e45bf486625",
+  "provenance": "fixed placement and routing, controlled packer experiment",
+  "seed": 1,
+  "clock_route": "general-purpose routing",
+  "pins": {
+    "clk": 42,
+    "d": 48,
+    "control": 87,
+    "ce": 88,
+    "q": 15
+  },
+  "register_bel": "X54Y46/DFF2",
+  "register_tile": [
+    46,
+    54
+  ],
+  "register_index": 2,
+  "pull_bel": "X55Y48/IOBB",
+  "pull_tile": [
+    48,
+    55
+  ],
+  "controls_and_predicted_combinations_passed": true,
+  "basis": {
+    "falling": [
+      {
+        "frame_bit": [
+          1144,
+          3276
+        ],
+        "from": 0,
+        "to": 1
+      }
+    ],
+    "asynchronous": [
+      {
+        "frame_bit": [
+          1143,
+          3274
+        ],
+        "from": 0,
+        "to": 1
+      }
+    ],
+    "set_high": [
+      {
+        "frame_bit": [
+          1144,
+          3275
+        ],
+        "from": 1,
+        "to": 0
+      }
+    ],
+    "pull_up": [
+      {
+        "frame_bit": [
+          1187,
+          3370
+        ],
+        "from": 1,
+        "to": 0
+      }
+    ],
+    "pull_down": [
+      {
+        "frame_bit": [
+          1188,
+          3375
+        ],
+        "from": 0,
+        "to": 1
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "baseline",
+      "primitive": "DFFRE",
+      "control_port": "RESET",
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "NONE",
+      "bitstream_sha256": "5d70760448ff81b3f2b89f63f2f296c708c0b6b7630afafb087414040126273b"
+    },
+    {
+      "name": "control",
+      "primitive": "DFFRE",
+      "control_port": "RESET",
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "NONE",
+      "bitstream_sha256": "5d70760448ff81b3f2b89f63f2f296c708c0b6b7630afafb087414040126273b",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": false,
+      "changed_slots": [],
+      "changed_bits": 0,
+      "bits": [],
+      "tiles": [],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-rise-sync-set",
+      "primitive": "DFFSE",
+      "control_port": "SET",
+      "falling": false,
+      "asynchronous": false,
+      "set_high": true,
+      "pull": "NONE",
+      "bitstream_sha256": "2f609fe619b3497be5b43b1c48ceafabba41ef9890c294a6cc804eb0d302b3aa",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            1144,
+            3275
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            27
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-rise-async-reset",
+      "primitive": "DFFCE",
+      "control_port": "CLEAR",
+      "falling": false,
+      "asynchronous": true,
+      "set_high": false,
+      "pull": "NONE",
+      "bitstream_sha256": "a32fc2b07edc4bac2beebf5a0781a24fd9a112999bb4f4d6d41eab05bd0771d4",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            1143,
+            3274
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            21,
+            26
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-rise-async-set",
+      "primitive": "DFFPE",
+      "control_port": "PRESET",
+      "falling": false,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "NONE",
+      "bitstream_sha256": "64135e937db88463d18e626177267a61341ea8d57fa7db8f1e41b3c0e8f2e506",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 2,
+      "bits": [
+        {
+          "frame_bit": [
+            1143,
+            3274
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            21,
+            26
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3275
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            27
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 2
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-fall-sync-reset",
+      "primitive": "DFFNRE",
+      "control_port": "RESET",
+      "falling": true,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "NONE",
+      "bitstream_sha256": "081968ec2290538f86c7cd75217ca5a3054f5d381f6fb0f1c2cc83ddf7125395",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            1144,
+            3276
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            28
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-fall-sync-set",
+      "primitive": "DFFNSE",
+      "control_port": "SET",
+      "falling": true,
+      "asynchronous": false,
+      "set_high": true,
+      "pull": "NONE",
+      "bitstream_sha256": "74670f3676e9a153ad17b1d44a598297dc5c96131ac1fe50c5b09531ec5eed5c",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 2,
+      "bits": [
+        {
+          "frame_bit": [
+            1144,
+            3275
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            27
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3276
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            28
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 2
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-fall-async-reset",
+      "primitive": "DFFNCE",
+      "control_port": "CLEAR",
+      "falling": true,
+      "asynchronous": true,
+      "set_high": false,
+      "pull": "NONE",
+      "bitstream_sha256": "55cdbd5a492420beb79c3bb957a38064830d051eb463ef4728daed7d5eab1801",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 2,
+      "bits": [
+        {
+          "frame_bit": [
+            1143,
+            3274
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            21,
+            26
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3276
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            28
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 2
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "ff-fall-async-set",
+      "primitive": "DFFNPE",
+      "control_port": "PRESET",
+      "falling": true,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "NONE",
+      "bitstream_sha256": "4cc4c2e831736d7a9de82af37ee4125731e6dacbd82c733482a50fd45f2f2466",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 3,
+      "bits": [
+        {
+          "frame_bit": [
+            1143,
+            3274
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            21,
+            26
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3275
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            27
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3276
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            28
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 3
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "pull-up",
+      "primitive": "DFFRE",
+      "control_port": "RESET",
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "UP",
+      "bitstream_sha256": "4d523926426b6adfb25bcd16191b01cd07a3445a21ed0869138747b451a97af5",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            1187,
+            3370
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            48,
+            55
+          ],
+          "tile_type": 58,
+          "tile_bit": [
+            17,
+            62
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            48,
+            55
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "pull-down",
+      "primitive": "DFFRE",
+      "control_port": "RESET",
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "DOWN",
+      "bitstream_sha256": "2fda9840631065e75f5c470778e984e16a64e70e07291c700a0a01530d373f75",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            1188,
+            3375
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            48,
+            55
+          ],
+          "tile_type": 58,
+          "tile_bit": [
+            18,
+            67
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            48,
+            55
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "holdout",
+      "primitive": "DFFNPE",
+      "control_port": "PRESET",
+      "falling": true,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "UP",
+      "bitstream_sha256": "1bff0a61151696595f3d71772b72d27b9301b6fb57359dddca0a96adb4070eab",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 4,
+      "bits": [
+        {
+          "frame_bit": [
+            1143,
+            3274
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            21,
+            26
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3275
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            27
+          ]
+        },
+        {
+          "frame_bit": [
+            1144,
+            3276
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            46,
+            54
+          ],
+          "tile_type": 13,
+          "tile_bit": [
+            22,
+            28
+          ]
+        },
+        {
+          "frame_bit": [
+            1187,
+            3370
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            48,
+            55
+          ],
+          "tile_type": 58,
+          "tile_bit": [
+            17,
+            62
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            46,
+            54
+          ],
+          "count": 3
+        },
+        {
+          "site": [
+            48,
+            55
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    }
+  ]
+}

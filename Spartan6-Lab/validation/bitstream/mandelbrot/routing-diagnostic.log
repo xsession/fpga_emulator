@@ -1,0 +1,7 @@
+#I diagnostic: skipping default-bit guard 0
+#I diagnostic: skipping default-bit guard 4
+#E bit_frames.c:1716 BIDIR not supported yet
+#E bit_frames.c:1716 BIDIR not supported yet
+#E control.c:962 cannot find y2 x7 connpt GFAN0
+#E Internal error in bit_frames.c:1711
+#E Internal error in bit_frames.c:2653

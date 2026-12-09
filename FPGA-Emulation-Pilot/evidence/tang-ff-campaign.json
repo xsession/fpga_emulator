@@ -1,0 +1,206 @@
+[
+  {
+    "variant": "baseline",
+    "edge": "rise",
+    "control_timing": "sync",
+    "control_action": "reset",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "5d70760448ff81b3f2b89f63f2f296c708c0b6b7630afafb087414040126273b",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-rise-sync-set",
+    "edge": "rise",
+    "control_timing": "sync",
+    "control_action": "set",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "2f609fe619b3497be5b43b1c48ceafabba41ef9890c294a6cc804eb0d302b3aa",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": false,
+      "set_high": true,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-rise-async-reset",
+    "edge": "rise",
+    "control_timing": "async",
+    "control_action": "reset",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "a32fc2b07edc4bac2beebf5a0781a24fd9a112999bb4f4d6d41eab05bd0771d4",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": true,
+      "set_high": false,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-rise-async-set",
+    "edge": "rise",
+    "control_timing": "async",
+    "control_action": "set",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "64135e937db88463d18e626177267a61341ea8d57fa7db8f1e41b3c0e8f2e506",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-fall-sync-reset",
+    "edge": "fall",
+    "control_timing": "sync",
+    "control_action": "reset",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 20,
+    "passed": true,
+    "image_sha256": "081968ec2290538f86c7cd75217ca5a3054f5d381f6fb0f1c2cc83ddf7125395",
+    "decoded_controls": {
+      "falling": true,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-fall-sync-set",
+    "edge": "fall",
+    "control_timing": "sync",
+    "control_action": "set",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 20,
+    "passed": true,
+    "image_sha256": "74670f3676e9a153ad17b1d44a598297dc5c96131ac1fe50c5b09531ec5eed5c",
+    "decoded_controls": {
+      "falling": true,
+      "asynchronous": false,
+      "set_high": true,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-fall-async-reset",
+    "edge": "fall",
+    "control_timing": "async",
+    "control_action": "reset",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 20,
+    "passed": true,
+    "image_sha256": "55cdbd5a492420beb79c3bb957a38064830d051eb463ef4728daed7d5eab1801",
+    "decoded_controls": {
+      "falling": true,
+      "asynchronous": true,
+      "set_high": false,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "ff-fall-async-set",
+    "edge": "fall",
+    "control_timing": "async",
+    "control_action": "set",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 20,
+    "passed": true,
+    "image_sha256": "4cc4c2e831736d7a9de82af37ee4125731e6dacbd82c733482a50fd45f2f2466",
+    "decoded_controls": {
+      "falling": true,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "control",
+    "edge": "rise",
+    "control_timing": "sync",
+    "control_action": "reset",
+    "data_pull": "NONE",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "5d70760448ff81b3f2b89f63f2f296c708c0b6b7630afafb087414040126273b",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "NONE"
+    }
+  },
+  {
+    "variant": "pull-up",
+    "edge": "rise",
+    "control_timing": "sync",
+    "control_action": "reset",
+    "data_pull": "UP",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "4d523926426b6adfb25bcd16191b01cd07a3445a21ed0869138747b451a97af5",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "UP"
+    }
+  },
+  {
+    "variant": "pull-down",
+    "edge": "rise",
+    "control_timing": "sync",
+    "control_action": "reset",
+    "data_pull": "DOWN",
+    "vectors": 86,
+    "structural_reference_checks": 21,
+    "passed": true,
+    "image_sha256": "2fda9840631065e75f5c470778e984e16a64e70e07291c700a0a01530d373f75",
+    "decoded_controls": {
+      "falling": false,
+      "asynchronous": false,
+      "set_high": false,
+      "pull": "DOWN"
+    }
+  },
+  {
+    "variant": "holdout",
+    "edge": "fall",
+    "control_timing": "async",
+    "control_action": "set",
+    "data_pull": "UP",
+    "vectors": 86,
+    "structural_reference_checks": 20,
+    "passed": true,
+    "image_sha256": "1bff0a61151696595f3d71772b72d27b9301b6fb57359dddca0a96adb4070eab",
+    "decoded_controls": {
+      "falling": true,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "UP"
+    }
+  }
+]

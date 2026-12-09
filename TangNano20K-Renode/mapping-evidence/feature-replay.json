@@ -1,0 +1,1898 @@
+{
+  "schema": 1,
+  "part": "GW2AR-LV18QN88C8/I7",
+  "sweep_sha256": "cd7aa779c958f1ac0838b69abcbf42eb729ef0c04f0cb9a45784b8a4d8042578",
+  "pins": {
+    "clk": 42,
+    "d": 48,
+    "control": 87,
+    "ce": 88,
+    "q": 15
+  },
+  "cases": [
+    {
+      "variant": "baseline",
+      "requested_primitive": "DFFRE",
+      "decoded_primitive": "DFFRE",
+      "bitstream_sha256": "5d70760448ff81b3f2b89f63f2f296c708c0b6b7630afafb087414040126273b",
+      "decoded_sha256": "16bbcb1aeb8a6cf6671900baef19ae2b6d5ac2a4913b6e480451f3375fa5ddcd",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 1,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-rise-sync-set",
+      "requested_primitive": "DFFSE",
+      "decoded_primitive": "DFFSE",
+      "bitstream_sha256": "2f609fe619b3497be5b43b1c48ceafabba41ef9890c294a6cc804eb0d302b3aa",
+      "decoded_sha256": "98fedc72d734665cab52e42d19c0d93a3c54b6ca7fbf30889775edc652a503d7",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 1,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-rise-async-reset",
+      "requested_primitive": "DFFCE",
+      "decoded_primitive": "DFFCE",
+      "bitstream_sha256": "a32fc2b07edc4bac2beebf5a0781a24fd9a112999bb4f4d6d41eab05bd0771d4",
+      "decoded_sha256": "dc13d9aa641830fbaafef0d9042cf94b76cac4de9c92337baac23cb099f1b6b3",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 1,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-rise-async-set",
+      "requested_primitive": "DFFPE",
+      "decoded_primitive": "DFFPE",
+      "bitstream_sha256": "64135e937db88463d18e626177267a61341ea8d57fa7db8f1e41b3c0e8f2e506",
+      "decoded_sha256": "19f50afde76296d7940115ce6d7aa6773f3e0e78aa2bcea2a8355c0e38a411a4",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 1,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-fall-sync-reset",
+      "requested_primitive": "DFFNRE",
+      "decoded_primitive": "DFFNRE",
+      "bitstream_sha256": "081968ec2290538f86c7cd75217ca5a3054f5d381f6fb0f1c2cc83ddf7125395",
+      "decoded_sha256": "4e3f28f1a028c4dd0ed7dd660771cc390de91450ab0b67f399f635917c3d736f",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-fall-sync-set",
+      "requested_primitive": "DFFNSE",
+      "decoded_primitive": "DFFNSE",
+      "bitstream_sha256": "74670f3676e9a153ad17b1d44a598297dc5c96131ac1fe50c5b09531ec5eed5c",
+      "decoded_sha256": "6bfbcef83df3617e1b3b74a605abbd6b497447308a6b6ed57178281c25a7096f",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-fall-async-reset",
+      "requested_primitive": "DFFNCE",
+      "decoded_primitive": "DFFNCE",
+      "bitstream_sha256": "55cdbd5a492420beb79c3bb957a38064830d051eb463ef4728daed7d5eab1801",
+      "decoded_sha256": "cdc7dcee21f11b3942e637932a3ec8775660a2a5a2002bad1a4735262373bbdd",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    },
+    {
+      "variant": "ff-fall-async-set",
+      "requested_primitive": "DFFNPE",
+      "decoded_primitive": "DFFNPE",
+      "bitstream_sha256": "4cc4c2e831736d7a9de82af37ee4125731e6dacbd82c733482a50fd45f2f2466",
+      "decoded_sha256": "1d7104fc4501a1d772421090794b9ecb7e4325e7e1dfaff6fd3bb3f0480a66ef",
+      "status": "passed",
+      "checks": [
+        {
+          "step": 2,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 3,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 4,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 5,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 6,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 7,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 8,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 9,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0,
+          "observed": 0
+        },
+        {
+          "step": 10,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 11,
+          "clk_d_control_ce": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 12,
+          "clk_d_control_ce": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 13,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 14,
+          "clk_d_control_ce": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 15,
+          "clk_d_control_ce": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 16,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 17,
+          "clk_d_control_ce": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 18,
+          "clk_d_control_ce": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 19,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 20,
+          "clk_d_control_ce": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "step": 21,
+          "clk_d_control_ce": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "expected": 0,
+          "observed": 0
+        }
+      ]
+    }
+  ]
+}

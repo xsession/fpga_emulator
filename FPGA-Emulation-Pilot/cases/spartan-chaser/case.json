@@ -1,0 +1,19 @@
+{
+  "title": "Papilio Pro LED chaser",
+  "part": "XC6SLX9-TQG144",
+  "scope": "Routed design clock and user reset to eight active-high LED pins.",
+  "clock_hz": [
+    32000000,
+    0
+  ],
+  "hdl": [
+    "model.v",
+    "top.sv"
+  ],
+  "origin": "Matt DeFano knightrider.bit",
+  "image_sha256": "182f820858e316ed3392909ee893069340e8da076e792fa978cadb0d65d6477e",
+  "source": "https://github.com/defano/digital-design/tree/2e449bda8ce91f217087a9e098cf55f31f607aff/knight-rider",
+  "assumptions": [
+    "The external board oscillator runs at the nominal 32 MHz."
+  ]
+}

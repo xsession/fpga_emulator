@@ -1,0 +1,2 @@
+// The sysbus is used as the Renode object namespace. No address range or CPU is present.
+fpga: Miscellaneous.TangNano20K @ sysbus

@@ -1,0 +1,13 @@
+{
+  "title": "Tang Nano 20K flip-flop and data-pad pulls",
+  "part": "GW2AR-LV18QN88C8/I7",
+  "clock_hz": [27000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "gw2a18c-ff-probe",
+    "image": "../../../TangNano20K-Renode/mapping-evidence/feature-sweep/holdout.fs",
+    "maps": ["../../../TangNano20K-Renode/mapping-evidence/feature-sweep/feature-fuse-map.json"],
+    "constraints": "../../../TangNano20K-Renode/mapping-fixtures/feature_probe.cst"
+  },
+  "scope": "A package-driven clock, data, asynchronous or synchronous control and enable feed the routed register at X54Y46/DFF2. The connector observes raw pin 15 and the validity of Q and the data pad. Input pad 48 can be driven or released to its configured digital pull."
+}

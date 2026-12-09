@@ -1,0 +1,11 @@
+{
+  "width": 800,
+  "height": 600,
+  "visible_pixels": 480000,
+  "distinct_rgb444": 58,
+  "first_sample_ns": 16579225,
+  "period_ns": 25,
+  "active_origin_sample": 663167,
+  "trace_sha256": "7621346556c42b58bdf58fe623ea14ab686a5afe0817b9945242419e4212c578",
+  "rgb888_sha256": "b761fc1dee46cc2ff7de055fe76443e9663a837ebab115558f667e3f8bd908d6"
+}

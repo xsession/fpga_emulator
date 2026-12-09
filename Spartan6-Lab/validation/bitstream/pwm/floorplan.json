@@ -1,0 +1,1141 @@
+{
+  "fpga_floorplan_version" : 1,
+  "devices" : [
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 0, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 0, "strength" : 8 },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 0, "slew" : "SLOW" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 0, "O_used" : true },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 0, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 1, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 1, "strength" : 8 },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 1, "slew" : "SLOW" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 1, "O_used" : true },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 1, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 2, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 2, "strength" : 8 },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 2, "slew" : "SLOW" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 2, "O_used" : true },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 2, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 3, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 3, "strength" : 8 },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 3, "slew" : "SLOW" },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 3, "O_used" : true },
+    { "y" : 0, "x" : 21, "dev" : "IOB", "dev_idx" : 3, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 0, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 0, "strength" : 8 },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 0, "slew" : "SLOW" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 0, "O_used" : true },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 0, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 1, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 1, "strength" : 8 },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 1, "slew" : "SLOW" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 1, "O_used" : true },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 1, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 2, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 2, "strength" : 8 },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 2, "slew" : "SLOW" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 2, "O_used" : true },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 2, "suspend" : "3STATE" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 3, "ostd" : "LVTTL" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 3, "strength" : 8 },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 3, "slew" : "SLOW" },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 3, "O_used" : true },
+    { "y" : 0, "x" : 25, "dev" : "IOB", "dev_idx" : 3, "suspend" : "3STATE" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "D6_lut_str" : "A1*~A3*~A6+A1*A5*~A6+~A3*A5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "D_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "~A1*~A3*~A4+~A1*A2*~A3+~A1*~A4*A5+~A1*A2*A5+~A3*~A4*A6+A2*~A3*A6+~A4*A5*A6+A2*A5*A6" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "C_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "A1*~A2*~A3*A4+A1*~A2*A4*A5+~A2*~A3*A4*A6+A1*~A3*A4*A6+~A2*A4*A5*A6+A1*A4*A5*A6+~A3*A4*A5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "B_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "~A2*A3+A2*A4+A3*A4+A2*A5+A3*A5+~A2*A6+A4*A6+A5*A6" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "A_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "sr_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D6_lut_str" : "(A6+~A6)*(~A5+~A4+~A3+~A2+~A1)" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D5_lut_str" : "A1*A2*A3*A4*A5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_outmux" : "O5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C6_lut_str" : "(A6+~A6)*(A1*A2*~A3*A4*A5+A3*~A5+A3*~A4+~A2*A3+~A1*A3)" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C5_lut_str" : "A3" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C_outmux" : "O5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B6_lut_str" : "(A6+~A6)*(A1*A2*~A3*A4*A5+A3*~A5+A3*~A4+~A2*A3+~A1*A3)" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B5_lut_str" : "A2*A3" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B_outmux" : "O5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A6_lut_str" : "(A6+~A6)*(A1*A2*A3*A4*A5)" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A5_lut_str" : "0" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_ff" : "FF" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_ffmux" : "X" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_ffsrinit" : false },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_outmux" : "O5" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "clk" : "CLK" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "sync" : "ASYNC" },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "ce_used" : true },
+    { "y" : 13, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "sr_used" : true },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "A1*~A5*~A6+A1*A3*~A5+A3*~A6" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "C_used" : true },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "~A4*~A5*~A6+A1*~A5*~A6+A2*~A4*~A6+A1*A2*~A6+A3*~A4*~A5+A1*A3*~A5+A2*A3*~A4+A1*A2*A3" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "B_used" : true },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "A1*~A2*A5*~A6+~A2*A3*A5*~A6+A1*A3*A5*~A6+A1*~A2*A4*A5+~A2*A3*A4*A5+A1*A3*A4*A5+A4*A5*~A6" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 0, "A_used" : true },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D6_lut_str" : "(A6+~A6)*(~A1*~A4*~A5+A2*~A4*~A5+~A1*A3*~A5+~A1*A3*~A4+A2*A3*~A5+A2*A3*~A4+~A1*A2)" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D5_lut_str" : "~A1*A3*~A4+A2*A3*~A4+~A1*A2" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_used" : true },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_ff" : "FF" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_ffmux" : "X" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_ffsrinit" : false },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "D_outmux" : "O5" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C6_lut_str" : "(A6+~A6)*(0)" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C5_lut_str" : "0" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C_ff" : "FF" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C_ffmux" : "X" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C_ffsrinit" : false },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "C_outmux" : "O5" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B6_lut_str" : "(A6+~A6)*(0)" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B5_lut_str" : "0" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B_ff" : "FF" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B_ffmux" : "X" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B_ffsrinit" : false },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "B_outmux" : "O5" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A6_lut_str" : "(A6+~A6)*(0)" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A5_lut_str" : "0" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_ff" : "FF" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_ffmux" : "X" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_ffsrinit" : false },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "A_outmux" : "O5" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "clk" : "CLK" },
+    { "y" : 14, "x" : 26, "dev" : "LOGIC", "dev_idx" : 1, "sync" : "ASYNC" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "A5" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ff" : "FF" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffmux" : "XOR" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffsrinit" : false },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B5_lut_str" : "0" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ff" : "FF" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffmux" : "XOR" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffsrinit" : false },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_cy0" : "O5" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A5_lut_str" : "0" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ff" : "FF" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffmux" : "XOR" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffsrinit" : false },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_cy0" : "O5" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "clk" : "CLK" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sync" : "ASYNC" },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sr_used" : true },
+    { "y" : 11, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "precyinit" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffmux" : "XOR" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_cy0" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffmux" : "XOR" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_cy0" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffmux" : "XOR" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_cy0" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffmux" : "XOR" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_cy0" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "clk" : "CLK" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sync" : "ASYNC" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sr_used" : true },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "cout_used" : true },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "precyinit" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D6_lut_str" : "(A6+~A6)*(0)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ffmux" : "X" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_outmux" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C6_lut_str" : "(A6+~A6)*(A1*A2*A4*A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_used" : true },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_ffmux" : "X" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_outmux" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B6_lut_str" : "(A6+~A6)*(A1*A2*A4*A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B5_lut_str" : "0" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_used" : true },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_ff" : "FF" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_ffmux" : "X" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_ffsrinit" : false },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_outmux" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A6_lut_str" : "(A6+~A6)*(A4+A5)" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A5_lut_str" : "A4*~A5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A_used" : true },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A_outmux" : "O5" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "clk" : "CLK" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "sync" : "ASYNC" },
+    { "y" : 12, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "sr_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D5_lut_str" : "0" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffmux" : "XOR" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_cy0" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C5_lut_str" : "0" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffmux" : "XOR" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_cy0" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B5_lut_str" : "0" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffmux" : "XOR" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_cy0" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A5_lut_str" : "0" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffmux" : "XOR" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_cy0" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "clk" : "CLK" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sync" : "ASYNC" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sr_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "cout_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "precyinit" : "0" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D6_lut_str" : "(A6+~A6)*(~A1*A3*~A5+A2*A3*~A5+~A1*~A4+A2*~A4+~A1*A2)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D5_lut_str" : "~A1*A3*~A4*~A5+A2*A3*~A4*~A5+~A1*A2" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ffmux" : "X" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_outmux" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C6_lut_str" : "(A6+~A6)*(~A5+~A4+~A3+~A1)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C5_lut_str" : "1" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_ffmux" : "X" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_outmux" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B6_lut_str" : "(A6+~A6)*(A1*A2*A3*A4*A5)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B5_lut_str" : "0" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_ff" : "FF" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_ffmux" : "X" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_ffsrinit" : false },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_outmux" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A6_lut_str" : "(A6+~A6)*(~A5+~A4+~A3+~A2+A1)" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A5_lut_str" : "~A1*A2*A3*A4*A5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A_outmux" : "O5" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "clk" : "CLK" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "sync" : "ASYNC" },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "ce_used" : true },
+    { "y" : 13, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "sr_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D5_lut_str" : "0" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ff" : "FF" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffmux" : "XOR" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffsrinit" : false },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_cy0" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C5_lut_str" : "0" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ff" : "FF" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffmux" : "XOR" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffsrinit" : false },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_cy0" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B5_lut_str" : "0" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ff" : "FF" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffmux" : "XOR" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffsrinit" : false },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_cy0" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A5_lut_str" : "0" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ff" : "FF" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffmux" : "XOR" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffsrinit" : false },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_cy0" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "clk" : "CLK" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sync" : "ASYNC" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sr_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "cout_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "precyinit" : "0" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D6_lut_str" : "(A6+~A6)*(~A1*A2*A3*A4*A5+A1*~A5+A1*~A4+A1*~A3+A1*~A2)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D5_lut_str" : "A1" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ff" : "FF" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ffmux" : "X" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_ffsrinit" : false },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "D_outmux" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C6_lut_str" : "(A6+~A6)*(A1*A2*A3*A4+A5)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C5_lut_str" : "~A4*A5+~A3*A5+~A2*A5+~A1*A5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "C_outmux" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B6_lut_str" : "(A6+~A6)*(A1*A2*~A3*A4*A5+A3*~A5+A3*~A4+~A2*A3+~A1*A3)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B5_lut_str" : "A3" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "B_outmux" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A6_lut_str" : "(A6+~A6)*(A1*A2*A3*A4*~A5+~A4*A5+~A3*A5+~A2*A5+~A1*A5)" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A5_lut_str" : "A5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "A_outmux" : "O5" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "clk" : "CLK" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "sync" : "ASYNC" },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "ce_used" : true },
+    { "y" : 14, "x" : 28, "dev" : "LOGIC", "dev_idx" : 1, "sr_used" : true },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D5_lut_str" : "0" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ff" : "FF" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffmux" : "XOR" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_ffsrinit" : false },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "D_cy0" : "O5" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C5_lut_str" : "0" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ff" : "FF" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffmux" : "XOR" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_ffsrinit" : false },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "C_cy0" : "O5" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "(A6+~A6)*(A5)" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B5_lut_str" : "0" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ff" : "FF" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffmux" : "XOR" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_ffsrinit" : false },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "B_cy0" : "O5" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "(A6+~A6)*(~A5)" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A5_lut_str" : "1" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ff" : "FF" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffmux" : "XOR" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_ffsrinit" : false },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "A_cy0" : "O5" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "clk" : "CLK" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sync" : "ASYNC" },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "sr_used" : true },
+    { "y" : 15, "x" : 28, "dev" : "LOGIC", "dev_idx" : 0, "cout_used" : true },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 0, "B6_lut_str" : "A3*A5" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 0, "B_used" : true },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "D6_lut_str" : "(A6+~A6)*(0)" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "D5_lut_str" : "0" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "D_ff" : "FF" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "D_ffmux" : "X" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "D_ffsrinit" : false },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "D_outmux" : "O5" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "C6_lut_str" : "(A6+~A6)*(0)" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "C5_lut_str" : "0" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "C_ff" : "FF" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "C_ffmux" : "X" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "C_ffsrinit" : false },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "C_outmux" : "O5" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B6_lut_str" : "(A6+~A6)*(A1*A3)" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B5_lut_str" : "0" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B_used" : true },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B_ff" : "FF" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B_ffmux" : "X" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B_ffsrinit" : false },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "B_outmux" : "O5" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A6_lut_str" : "(A6+~A6)*(~A5+~A4+~A3+~A2+~A1)" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A5_lut_str" : "A1*A2*A3*A4*A5" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A_used" : true },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A_ff" : "FF" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A_ffmux" : "X" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A_ffsrinit" : false },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "A_outmux" : "O5" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "clk" : "CLK" },
+    { "y" : 13, "x" : 30, "dev" : "LOGIC", "dev_idx" : 1, "sync" : "ASYNC" },
+    { "y" : 14, "x" : 30, "dev" : "LOGIC", "dev_idx" : 0, "A6_lut_str" : "(A6+~A6)*(A3*A4*A5)" },
+    { "y" : 14, "x" : 30, "dev" : "LOGIC", "dev_idx" : 0, "A5_lut_str" : "A2*A3*A4*A5" },
+    { "y" : 14, "x" : 30, "dev" : "LOGIC", "dev_idx" : 0, "A_used" : true },
+    { "y" : 14, "x" : 30, "dev" : "LOGIC", "dev_idx" : 0, "A_outmux" : "O5" },
+    { "y" : 0, "x" : 38, "dev" : "IOB", "dev_idx" : 1, "istd" : "LVCMOS25" },
+    { "y" : 0, "x" : 38, "dev" : "IOB", "dev_idx" : 1, "bypass_mux" : "I" },
+    { "y" : 0, "x" : 38, "dev" : "IOB", "dev_idx" : 1, "imux" : "I_B" },
+    { "y" : 32, "x" : 44, "dev" : "IOB", "dev_idx" : 1, "istd" : "LVCMOS25" },
+    { "y" : 32, "x" : 44, "dev" : "IOB", "dev_idx" : 1, "bypass_mux" : "I" },
+    { "y" : 32, "x" : 44, "dev" : "IOB", "dev_idx" : 1, "imux" : "I" }
+  ],
+  "nets" : [
+    [
+      { "type" : "sw", "y" : 2, "x" : 21, "from" : "SW2E3", "to" : "SR1B0" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 21, "from" : "SW2E3", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 21, "from" : "WR1E1", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 21, "from" : "WR1E_S0", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 21, "from" : "SR1E0", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 22, "from" : "D1_OLOGIC_SITE", "to" : "OQ_OLOGIC_SITE" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 22, "from" : "OQ_OLOGIC_SITE", "to" : "TIOI_OUTER_O0" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 22, "from" : "D1_OLOGIC_SITE_S", "to" : "OQ_OLOGIC_SITE_S" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 22, "from" : "OQ_OLOGIC_SITE_S", "to" : "TIOI_OUTER_O1" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 22, "from" : "D1_OLOGIC_SITE", "to" : "OQ_OLOGIC_SITE" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 22, "from" : "OQ_OLOGIC_SITE", "to" : "TIOI_INNER_O0" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 22, "from" : "D1_OLOGIC_SITE_S", "to" : "OQ_OLOGIC_SITE_S" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 22, "from" : "OQ_OLOGIC_SITE_S", "to" : "TIOI_INNER_O1" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 25, "from" : "NR1E3", "to" : "NW2B3" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 25, "from" : "NR1E3", "to" : "WR1B0" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 25, "from" : "NR1E0", "to" : "WR1B1" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 25, "from" : "NR1E3", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 25, "from" : "NR1E0", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 25, "from" : "NL1E3", "to" : "NR1B3" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 25, "from" : "NR1E0", "to" : "NR1B0" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 25, "from" : "NL1E3", "to" : "LOGICIN_B53" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 25, "from" : "LOGICIN_B53", "to" : "LOGICIN_B13", "bidir" : true }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 25, "from" : "LOGICIN_B53", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 25, "from" : "LOGICIN_B13", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 4, "x" : 25, "from" : "NN4E0", "to" : "NL1B3" }
+    ],[
+      { "type" : "sw", "y" : 4, "x" : 25, "from" : "NN4E0", "to" : "NR1B0" }
+    ],[
+      { "type" : "sw", "y" : 8, "x" : 25, "from" : "NN4E0", "to" : "NN4B0" }
+    ],[
+      { "type" : "sw", "y" : 9, "x" : 25, "from" : "SW4E3", "to" : "SE2B3" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 25, "from" : "WR1E1", "to" : "SR1B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT11", "to" : "EE2B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT11", "to" : "SE2B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT11", "to" : "SR1B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT8", "to" : "EE2B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT8", "to" : "SE2B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT8", "to" : "SR1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT8", "to" : "ER1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT5", "to" : "EE2B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT5", "to" : "SE2B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT5", "to" : "NL1B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT5", "to" : "SR1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT5", "to" : "ER1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT14", "to" : "NN4B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT0", "to" : "NE2B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT0", "to" : "SE2B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT0", "to" : "ER1B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NW2E_S0", "to" : "LOGICIN_B50" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E_S0", "to" : "LOGICIN_B14" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NW2E3", "to" : "LOGICIN_B39" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E3", "to" : "LOGICIN_B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SW2E3", "to" : "LOGICIN_B61" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E_S0", "to" : "LOGICIN_B9" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NR1E3", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WL1E3", "to" : "LOGICIN_B46" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SW2E2", "to" : "LOGICIN_B19" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E3", "to" : "LOGICIN_B59" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WR1E2", "to" : "LOGICIN_B26" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NN2E2", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WR1E2", "to" : "LOGICIN_B51" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NW2E3", "to" : "LOGICIN_B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WL1E2", "to" : "LOGICIN_B32" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SW2E2", "to" : "LOGICIN_B10" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SW2E2", "to" : "LOGICIN_B22" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WR1E2", "to" : "LOGICIN_B18" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NW2E2", "to" : "LOGICIN_B48" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WR1E1", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E1", "to" : "LOGICIN_B4" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SW2E0", "to" : "LOGICIN_B30" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SW2E1", "to" : "LOGICIN_B20" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NW2E1", "to" : "LOGICIN_B43" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WL1E0", "to" : "LOGICIN_B17" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NW2E1", "to" : "LOGICIN_B47" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WW2E_N3", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E0", "to" : "LOGICIN_B5" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E1", "to" : "LOGICIN_B38" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NR1E0", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WR1E0", "to" : "LOGICIN_B45" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "WR1E0", "to" : "LOGICIN_B6" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "NL1E0", "to" : "LOGICIN_B56" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SR1E_N3", "to" : "LOGICIN_B16" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT11", "to" : "LOGICIN_B27" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT21", "to" : "LOGICIN_B37" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "GFAN0", "to" : "LOGICIN_B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT0", "to" : "LOGICIN_B24" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT5", "to" : "LOGICIN_B54" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT15", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_B35", "to" : "LOGICIN_B11" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT0", "to" : "LOGICIN_B35" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT0", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "VCC_WIRE", "to" : "LOGICIN_B12" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_N28", "to" : "LOGICIN_B25" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT18", "to" : "LOGICIN_B40" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "GFAN1", "to" : "LOGICIN_B8" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT4", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICOUT8", "to" : "LOGICIN_B58" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_B51", "to" : "LOGICIN_B7" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_B43", "to" : "LOGICIN_B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "FAN_B", "to" : "LOGICIN_B23" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_B61", "to" : "SR1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_B61", "to" : "SR0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "GCLK1", "to" : "CLK0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "GCLK1", "to" : "CLK1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "LOGICIN_B6", "to" : "GFAN0", "bidir" : true }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 25, "from" : "SR1E1", "to" : "GFAN1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "LOGICOUT9", "to" : "NR1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SR1E3", "to" : "ER1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E2", "to" : "NL1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E1", "to" : "NL1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E0", "to" : "NL1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "LOGICOUT12", "to" : "NR1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WL1E3", "to" : "LOGICIN_B27" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SR1E3", "to" : "LOGICIN_B50" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SR1E3", "to" : "LOGICIN_B28" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WR1E3", "to" : "LOGICIN_B39" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WR1E3", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WL1E3", "to" : "LOGICIN_B37" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WR1E2", "to" : "LOGICIN_B26" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SR1E2", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WR1E2", "to" : "LOGICIN_B40" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E3", "to" : "LOGICIN_B32" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WL1E1", "to" : "LOGICIN_B25" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E2", "to" : "LOGICIN_B13" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WL1E1", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SR1E0", "to" : "LOGICIN_B30" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WL1E0", "to" : "LOGICIN_B24" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E1", "to" : "LOGICIN_B47" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SW2E0", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WL1E0", "to" : "LOGICIN_B38" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "WR1E1", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "SW2E0", "to" : "LOGICIN_B6" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "NW2E0", "to" : "LOGICIN_B45" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "LOGICOUT15", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "LOGICIN_B13", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "LOGICIN_B6", "to" : "LOGICIN_B22" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "LOGICOUT18", "to" : "LOGICIN_B29" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 25, "from" : "FAN_B", "to" : "LOGICIN_B23" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 25, "from" : "WL1E1", "to" : "NN2B2" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 26, "from" : "D1_OLOGIC_SITE", "to" : "OQ_OLOGIC_SITE" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 26, "from" : "OQ_OLOGIC_SITE", "to" : "TIOI_OUTER_O0" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 26, "from" : "D1_OLOGIC_SITE_S", "to" : "OQ_OLOGIC_SITE_S" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 26, "from" : "OQ_OLOGIC_SITE_S", "to" : "TIOI_OUTER_O1" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 26, "from" : "D1_OLOGIC_SITE", "to" : "OQ_OLOGIC_SITE" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 26, "from" : "OQ_OLOGIC_SITE", "to" : "TIOI_INNER_O0" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 26, "from" : "D1_OLOGIC_SITE_S", "to" : "OQ_OLOGIC_SITE_S" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 26, "from" : "OQ_OLOGIC_SITE_S", "to" : "TIOI_INNER_O1" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "SE2E3", "to" : "SL1B3" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICOUT20", "to" : "SR1B3" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICOUT17", "to" : "SR1B2" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICOUT14", "to" : "SR1B1" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "SE2E3", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICIN_B35", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B35" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "LOGICOUT17", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "FAN_B", "to" : "SR1" }
+    ],[
+      { "type" : "sw", "y" : 11, "x" : 27, "from" : "GCLK1", "to" : "CLK1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "SL1E3", "to" : "SW2B3" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "SL1E3", "to" : "SL1B3" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT6", "to" : "SW2B2" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT6", "to" : "SS2B2" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT6", "to" : "SL1B2" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT17", "to" : "SW2B1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT17", "to" : "SL1B1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT2", "to" : "SW2B0" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT2", "to" : "SE2B0" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT14", "to" : "SS2B0" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT14", "to" : "WR1B1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT14", "to" : "SR1B1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "SR1E3", "to" : "LOGICIN_B14" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "SL1E3", "to" : "LOGICIN_B61" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "SR1E2", "to" : "LOGICIN_B19" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "SR1E1", "to" : "LOGICIN_B18" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "NR1E1", "to" : "LOGICIN_B11" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "NW2E0", "to" : "LOGICIN_B5" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "NE2E0", "to" : "LOGICIN_B7" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B50" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B53" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT6", "to" : "LOGICIN_B10" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICIN_B35", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B35" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICIN_B53", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B12" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICIN_B6", "to" : "LOGICIN_B3" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT3", "to" : "LOGICIN_B4" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT17", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT17", "to" : "LOGICIN_B43" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT2", "to" : "LOGICIN_B6" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICOUT23", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B59" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICIN_B43", "to" : "LOGICIN_B8" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "FAN_B", "to" : "LOGICIN_B58" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "FAN_B", "to" : "LOGICIN_B17" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR0" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "GCLK1", "to" : "CLK0" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 27, "from" : "GCLK1", "to" : "CLK1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NL1E3", "to" : "WR1B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT9", "to" : "WL1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SL1E3", "to" : "SL1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SL1E2", "to" : "SR1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "ER1E2", "to" : "SL1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT17", "to" : "EE2B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT3", "to" : "WR1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SR1E1", "to" : "WL1B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT3", "to" : "SR1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT3", "to" : "NR1B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SL1E1", "to" : "SL1B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NL1E0", "to" : "NW2B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT2", "to" : "SW2B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NR1E0", "to" : "WR1B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT2", "to" : "WL1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT2", "to" : "EL1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "WR1E3", "to" : "LOGICIN_B27" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "ER1E3", "to" : "LOGICIN_B14" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SL1E3", "to" : "LOGICIN_B61" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NR1E3", "to" : "LOGICIN_B9" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "ER1E2", "to" : "LOGICIN_B19" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NL1E3", "to" : "LOGICIN_B26" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SL1E2", "to" : "LOGICIN_B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NR1E2", "to" : "LOGICIN_B51" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "WR1E2", "to" : "LOGICIN_B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NR1E2", "to" : "LOGICIN_B22" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SR1E1", "to" : "LOGICIN_B18" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NR1E1", "to" : "LOGICIN_B25" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "ER1E1", "to" : "LOGICIN_B4" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SL1E1", "to" : "LOGICIN_B20" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "SW2E1", "to" : "LOGICIN_B11" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NL1E1", "to" : "LOGICIN_B17" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "NR1E0", "to" : "LOGICIN_B16" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B50" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT6", "to" : "LOGICIN_B53" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B53", "to" : "LOGICIN_B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B10" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B35", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B35" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B12" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_N52", "to" : "LOGICIN_B24" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT17", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT3", "to" : "LOGICIN_B43" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B6", "to" : "LOGICIN_B23" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT2", "to" : "LOGICIN_B5" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT2", "to" : "LOGICIN_B6" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT23", "to" : "LOGICIN_B8" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICOUT23", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B59" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B51", "to" : "LOGICIN_B7" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B43", "to" : "LOGICIN_B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "FAN_B", "to" : "LOGICIN_B58" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "GCLK1", "to" : "CLK0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 27, "from" : "GCLK1", "to" : "CLK1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "NR1E3", "to" : "NW2B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT23", "to" : "NR1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SL1E3", "to" : "SL1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E3", "to" : "ER1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT20", "to" : "NW2B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT8", "to" : "NE2B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT20", "to" : "WR1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT8", "to" : "NL1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT8", "to" : "WL1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT20", "to" : "NR1B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT8", "to" : "SL1B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E2", "to" : "ER1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT17", "to" : "NW2B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT5", "to" : "NE2B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT5", "to" : "WR1B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT5", "to" : "NL1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT17", "to" : "WL1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT17", "to" : "NR1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E1", "to" : "ER1B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT2", "to" : "NE2B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT14", "to" : "NL1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT2", "to" : "WR1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT14", "to" : "WL1B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT2", "to" : "NR1B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SS2E0", "to" : "ER1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E3", "to" : "LOGICIN_B27" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SR1E3", "to" : "LOGICIN_B14" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E3", "to" : "LOGICIN_B2" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SS2E2", "to" : "LOGICIN_B8" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SL1E3", "to" : "LOGICIN_B61" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SL1E2", "to" : "LOGICIN_B26" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SS2E2", "to" : "LOGICIN_B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SR1E2", "to" : "LOGICIN_B53" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SR1E2", "to" : "LOGICIN_B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SR1E2", "to" : "LOGICIN_B10" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "WR1E1", "to" : "LOGICIN_B0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SL1E1", "to" : "LOGICIN_B20" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "WL1E1", "to" : "LOGICIN_B11" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SS2E0", "to" : "LOGICIN_B17" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "ER1E0", "to" : "LOGICIN_B24" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E0", "to" : "LOGICIN_B5" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E0", "to" : "LOGICIN_B12" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "SE2E0", "to" : "LOGICIN_B16" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B50" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT5", "to" : "LOGICIN_B25" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT5", "to" : "LOGICIN_B13" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B35", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B35" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B53", "to" : "LOGICIN_B15" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B13", "to" : "LOGICIN_B9" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B13", "to" : "LOGICIN_B52" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT8", "to" : "LOGICIN_B22" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT17", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B6", "to" : "LOGICIN_B4" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B6", "to" : "LOGICIN_B23" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT2", "to" : "LOGICIN_B6" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT23", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B59" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT9", "to" : "LOGICIN_B19" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT8", "to" : "LOGICIN_B18" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICOUT2", "to" : "LOGICIN_B7" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "FAN_B", "to" : "LOGICIN_B58" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "GCLK1", "to" : "CLK0" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 27, "from" : "GCLK1", "to" : "CLK1" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT23", "to" : "NW2B3" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT23", "to" : "NR1B3" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT20", "to" : "NW2B2" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "SL1E2", "to" : "WL1B1" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT17", "to" : "NW2B1" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT14", "to" : "NW2B0" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "SL1E3", "to" : "LOGICIN_B61" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B50" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT20", "to" : "LOGICIN_B49" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICIN_B35", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT14", "to" : "LOGICIN_B35" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT17", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B42" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICOUT23", "to" : "FAN_B" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "VCC_WIRE", "to" : "LOGICIN_B59" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "FAN_B", "to" : "LOGICIN_B58" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "LOGICIN_B61", "to" : "SR1" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 27, "from" : "GCLK1", "to" : "CLK1" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 28, "from" : "XL_COUT", "to" : "XL_COUT_N" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 28, "from" : "XL_COUT", "to" : "XL_COUT_N" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 28, "from" : "XL_COUT", "to" : "XL_COUT_N" }
+    ],[
+      { "type" : "sw", "y" : 15, "x" : 28, "from" : "XL_COUT", "to" : "XL_COUT_N" }
+    ],[
+      { "type" : "sw", "y" : 3, "x" : 29, "from" : "WW4E_S0", "to" : "SS4B3" }
+    ],[
+      { "type" : "sw", "y" : 7, "x" : 29, "from" : "SS4E3", "to" : "SW4B3" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 29, "from" : "WR1E2", "to" : "SW2B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "EE2E3", "to" : "SL1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "NE2E2", "to" : "WR1B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "LOGICOUT15", "to" : "WR1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "LOGICOUT0", "to" : "NW2B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "EL1E3", "to" : "LOGICIN_B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "EE2E3", "to" : "LOGICIN_B39" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "EE2E3", "to" : "LOGICIN_B9" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "EE2E2", "to" : "LOGICIN_B3" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "NE2E2", "to" : "LOGICIN_B1" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "NE2E1", "to" : "LOGICIN_B41" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "EE2E1", "to" : "LOGICIN_B0" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "SE2E0", "to" : "LOGICIN_B5" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "NE2E0", "to" : "LOGICIN_B7" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "NE2E1", "to" : "LOGICIN_B12" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 29, "from" : "LOGICOUT3", "to" : "LOGICIN_B4" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "SL1E3", "to" : "WW2B3" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "LOGICOUT13", "to" : "WL1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "LOGICOUT12", "to" : "WR1B1" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "ER1E3", "to" : "LOGICIN_B31" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "ER1E2", "to" : "LOGICIN_B32" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "ER1E0", "to" : "LOGICIN_B30" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "ER1E1", "to" : "LOGICIN_B33" }
+    ],[
+      { "type" : "sw", "y" : 14, "x" : 29, "from" : "VCC_WIRE", "to" : "LOGICIN_B34" }
+    ],[
+      { "type" : "sw", "y" : 12, "x" : 31, "from" : "NR1E1", "to" : "WR1B2" }
+    ],[
+      { "type" : "sw", "y" : 13, "x" : 31, "from" : "EE2E1", "to" : "NR1B1" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 38, "from" : "LOGICOUT7", "to" : "WW4B0" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 39, "from" : "D_ILOGIC_IDATAIN_IODELAY_S", "to" : "D_ILOGIC_SITE_S" }
+    ],[
+      { "type" : "sw", "y" : 2, "x" : 39, "from" : "D_ILOGIC_SITE_S", "to" : "FABRICOUT_ILOGIC_SITE_S" }
+    ],[
+      { "type" : "sw", "y" : 36, "x" : 24, "from" : "CLKC_CKLR1", "to" : "CLKC_GCLK1" }
+    ],[
+      { "type" : "sw", "y" : 10, "x" : 24, "from" : "CLKV_GCLKH_MAIN1_FOLD", "to" : "CLKV_GCLKH_R1" }
+    ],[
+      { "type" : "sw", "y" : 10, "x" : 25, "from" : "HCLK_GCLK1_INT", "to" : "HCLK_GCLK1" }
+    ],[
+      { "type" : "sw", "y" : 10, "x" : 27, "from" : "HCLK_GCLK1_INT", "to" : "HCLK_GCLK1" }
+    ],[
+      { "type" : "sw", "y" : 36, "x" : 43, "from" : "REGH_RTERM_CLKPIN1", "to" : "REGH_RTERM_CKPIN1" }
+    ]
+  ]
+}

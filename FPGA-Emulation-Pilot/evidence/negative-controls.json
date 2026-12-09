@@ -1,0 +1,75 @@
+[
+  {
+    "control": "clock-order",
+    "case": "dual-clock",
+    "change": "Evaluate clock A before changing clock B at a shared edge.",
+    "first_mismatch": {
+      "label": "t167",
+      "time_ns": 167,
+      "rising_edges": [
+        5,
+        3
+      ],
+      "value": 1285,
+      "enable": 65535,
+      "expected_value": 1029,
+      "expected_enable": 65535,
+      "passed": false
+    },
+    "divergent_observations": 5,
+    "tested_samples": 19
+  },
+  {
+    "control": "rom-word",
+    "case": "mandelbrot-palettes",
+    "change": "Invert bit 0 of bank 0, address 63 in the generated palette HDL.",
+    "first_mismatch": {
+      "label": "rainbow_63_after",
+      "time_ns": 8,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 3057,
+      "enable": 4095,
+      "expected_value": 3056,
+      "expected_enable": 4095,
+      "passed": false
+    },
+    "divergent_observations": 2,
+    "tested_samples": 104
+  },
+  {
+    "control": "swap-sram-lanes",
+    "case": "mandelbrot-capture",
+    "change": "Swap DIO0 and DIO1 at the input of s6_capture.",
+    "first_mismatch": {
+      "index": 2,
+      "time_ns": 15,
+      "value": 1443450880,
+      "enable": 4294967295,
+      "expected_value": 1443454976,
+      "expected_enable": 4294967295
+    },
+    "expected_capture_byte": 150,
+    "observed_capture_byte": 149
+  },
+  {
+    "control": "tang-ff-alternate-image",
+    "case": "tang-ff",
+    "change": "Run the rising-edge synchronous-reset baseline image against the falling-edge asynchronous-preset holdout vectors.",
+    "first_mismatch": {
+      "label": "original_1",
+      "time_ns": 7,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 20,
+      "expected_enable": 30,
+      "passed": false
+    }
+  }
+]

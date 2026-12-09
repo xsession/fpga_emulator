@@ -1,0 +1,3 @@
+include $ORIGIN/Spartan6Replay.cs
+mach create "Papilio Pro Spartan-6"
+machine LoadPlatformDescription $ORIGIN/papilio-pro.repl

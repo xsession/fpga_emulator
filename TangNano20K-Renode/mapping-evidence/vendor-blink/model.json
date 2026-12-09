@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "part": "GW2AR-LV18QN88C8/I7",
+  "apycula": "0.36",
+  "bitstream_sha256": "3df3ada7d53e1541f6268b18a9081d0846e76244266dacac8af014538229d13e",
+  "adapter_sha256": "8249f6c41ea7c30129ae5af81dbea5570024cc35507bd9c3d763a3b1ea96a20f",
+  "decoded_verilog_sha256": "7f9fa97d0ec3e2b7015506f34a91345508c2150a9fe866e78a066080d1a7b752",
+  "simulation_verilog_sha256": "0f7e2e0aa8e9697aa226b011d94e87bff0e6fabd577a6302bf0b55829b5230d5",
+  "library_sha256": "0c6f346eff194aa6cee2daf9f557c0076ed8562fddb90fc3a22020c14dc4620a"
+}

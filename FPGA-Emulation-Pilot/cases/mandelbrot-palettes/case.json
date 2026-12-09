@@ -1,0 +1,25 @@
+{
+  "title": "Papilio Duo Mandelbrot palette RAMs",
+  "part": "XC6SLX9-TQG144",
+  "scope": "Inputs at the shared BRAM address and bank selector. Outputs at the RGB444 read port.",
+  "clock_hz": [
+    200000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "bitstream": {
+    "frontend": "xc6slx9-mandelbrot",
+    "image": "../mandelbrot-video/upstream/mandlebrottop.bit",
+    "map": "../../spartan6/capture-map.json",
+    "modules": ["palettes"]
+  },
+  "origin": "elkayem/Mandelbrot-Explorer mandlebrottop.bit",
+  "image_sha256": "ff774939f0e6814e089e2634825924b5ca0661e10ab63a872f1cf5186248d8c4",
+  "source": "https://github.com/elkayem/Mandelbrot-Explorer/tree/264d275543c7eb54e194099491bbfbe7d7740ba6",
+  "assumptions": [
+    "Clock A drives the recovered subsystem directly at the decoded PLL output rate.",
+    "The address and palette select enter at the test boundary."
+  ]
+}

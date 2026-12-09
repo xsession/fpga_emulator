@@ -1,0 +1,85 @@
+{
+  "renode": "1.17.1+20261123gite91f8232b",
+  "verilator": "5.032",
+  "g++": "14.2.0",
+  "python": "3.12.16",
+  "host": "Linux x86_64",
+  "machine": "FPGA-only, no CPU",
+  "observations": 372,
+  "cases": [
+    {
+      "case": "async-sram",
+      "samples": 15,
+      "trace_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "dual-clock",
+      "samples": 19,
+      "trace_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "mandelbrot-capture",
+      "samples": 10,
+      "trace_samples": 81920,
+      "passed": true
+    },
+    {
+      "case": "mandelbrot-palettes",
+      "samples": 104,
+      "trace_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "mandelbrot-video",
+      "samples": 78,
+      "trace_samples": 663168,
+      "passed": true
+    },
+    {
+      "case": "spartan-chaser",
+      "samples": 37,
+      "trace_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "tang-blink",
+      "samples": 7,
+      "trace_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "tang-ff",
+      "samples": 86,
+      "trace_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "tang-lut",
+      "samples": 16,
+      "trace_samples": 0,
+      "passed": true
+    }
+  ],
+  "version": "0.5.0",
+  "trace_samples": 745088,
+  "ghdl": "5.0.1",
+  "reference_vhdl_verified": true,
+  "bram_words_checked": 32768,
+  "hardware_correlated": false,
+  "tang_ff_campaign": {
+    "images": 12,
+    "register_modes": 8,
+    "pin_checks": 1032,
+    "data_pull_modes": [
+      "DOWN",
+      "NONE",
+      "UP"
+    ]
+  },
+  "tang_board_fixture": [
+    "PASS SPI NOR identification, page wrap, write protection, sector erase, SDHC reads, RGB565 decoding",
+    "PASS replacement HDL, SD SPI pins, SDRAM masked readback, WS2812 latch, LCD capture, I2S WAV capture"
+  ]
+}

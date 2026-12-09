@@ -1,0 +1,29 @@
+{
+  "title": "Papilio Duo Mandelbrot display controller, palette BRAMs and external SRAM",
+  "clock_hz": [
+    200000000,
+    0
+  ],
+  "hdl": [
+    "../../hdl/bidirectional_bus.sv",
+    "../../hdl/async_sram.sv",
+    "controller.v",
+    "top.sv"
+  ],
+  "bitstream": {
+    "frontend": "xc6slx9-mandelbrot",
+    "image": "upstream/mandlebrottop.bit",
+    "map": "../../spartan6/capture-map.json",
+    "modules": ["capture", "palettes"]
+  },
+  "assets": [
+    "frame.hex"
+  ],
+  "scope": "Bitstream-derived SRAM control state, capture registers and palette memories, with source-derived raster counters, address arithmetic, FIFO interface, pad strobes and cursor. A modeled 512 KiB external SRAM drives the resolved DIO pads. Outputs are VGA RGB444 and sync.",
+  "capture": {
+    "arm_ns": 16579200,
+    "period_ns": 25,
+    "count": 663168,
+    "golden_gzip": "frame.golden.gz"
+  }
+}

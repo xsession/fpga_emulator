@@ -1,0 +1,3 @@
+include $ORIGIN/TangNano20K.cs
+mach create "Sipeed Tang Nano 20K"
+machine LoadPlatformDescription $ORIGIN/tang-nano-20k.repl

@@ -1,0 +1,1127 @@
+{
+  "schema": 2,
+  "board": "Papilio Pro with LogicStart MegaWing",
+  "part": "XC6SLX9-TQG144",
+  "source_commit": "2e449bda8ce91f217087a9e098cf55f31f607aff",
+  "input_sha256": {
+    "knightrider.bit": "182f820858e316ed3392909ee893069340e8da076e792fa978cadb0d65d6477e",
+    "knight-rider.v": "1d4447025570c2378347062f31bbb245a2588cdcaa0de07190279f2ef6cce561",
+    "papilio-pro.ucf": "5ae52a4615e4be7f25d7fe11f3729146eb734ec1b774ee6a9fb0fd8d6869778e"
+  },
+  "fpgatools_commit": "b7fdb3e48edf7548ef4f2c38c66aa5bcc879c616",
+  "example": "chaser",
+  "clock_hz": 32000000,
+  "cycles_per_transition": 2097152,
+  "transition_cycle_numbers": [
+    2097152,
+    4194304,
+    6291456,
+    8388608,
+    10485760,
+    12582912,
+    14680064,
+    16777216,
+    18874368,
+    20971520,
+    23068672,
+    25165824,
+    27262976,
+    29360128,
+    31457280
+  ],
+  "reset_is_active_low": true,
+  "renode_sync_us": 10,
+  "renode_sample_cycle_tolerance": 320,
+  "reconstruction": {
+    "pads": {
+      "clk": "P94",
+      "reset_": "P114",
+      "led<0>": "P123",
+      "led<1>": "P124",
+      "led<2>": "P126",
+      "led<3>": "P127",
+      "led<4>": "P131",
+      "led<5>": "P132",
+      "led<6>": "P133",
+      "led<7>": "P134"
+    },
+    "decoded_verilog_sha256": "9e01e815523da90152ad9e438a4931c66a5927e9cee3731f7808dc73e318d8fc",
+    "floorplan_sha256": "f9a3a96575ef72d9d1b22601ba4edd24e984a2c21c3b55a9917b6194275ecde0",
+    "bidirectional_switches": [],
+    "clock_route": {
+      "package_pad": "P94",
+      "pad_function": "IO_L40N_GCLK10_1",
+      "regional_source": "CLK_E.CELL[5].OUT_CLKPAD_I[0]",
+      "regional_io_word_index": 760,
+      "configuration_fields": {
+        "right_iob_word": 32,
+        "bufgmux1_i0": 4,
+        "bufgmux1_i1": 0,
+        "select_routing_bits": 0,
+        "select_invert": 1,
+        "async_select": 0,
+        "init_out": 0
+      },
+      "buffer": "BUFGMUX1",
+      "selected_input": "I0",
+      "select_source": "inverted IMUX_LOGICIN[15] pull-up",
+      "global_clock": "GCLK1",
+      "components": {
+        "input": 435036,
+        "output": 481244,
+        "select": 470550,
+        "i1": 481209
+      },
+      "input_path_y_x_wire": [
+        [
+          32,
+          43,
+          "RTERM_IOB_IBUF1"
+        ],
+        [
+          32,
+          43,
+          "IOI_RTERM_CLKPIN1"
+        ],
+        [
+          36,
+          43,
+          "REGH_RTERM_CLKPIN1"
+        ],
+        [
+          36,
+          43,
+          "REGH_RTERM_CKPIN1"
+        ],
+        [
+          36,
+          35,
+          "REGH_DSP_IN_CKPIN1"
+        ],
+        [
+          36,
+          35,
+          "REGH_DSP_OUT_CKPIN1"
+        ],
+        [
+          36,
+          24,
+          "CLKC_CKLR1"
+        ],
+        [
+          36,
+          24,
+          "CLKC_GCLK1"
+        ],
+        [
+          36,
+          24,
+          "I0_GCLK_SITE1"
+        ]
+      ],
+      "select_path_y_x_wire": [
+        [
+          35,
+          21,
+          "LOGICIN_B15"
+        ],
+        [
+          36,
+          24,
+          "CLKC_SEL1_PLL"
+        ],
+        [
+          36,
+          24,
+          "S_GCLK_SITE1"
+        ]
+      ],
+      "spine_path_y_x_wire": [
+        [
+          36,
+          24,
+          "O_GCLK_SITE1"
+        ],
+        [
+          36,
+          24,
+          "CLKC_GCLK_MAIN1"
+        ],
+        [
+          19,
+          24,
+          "CLKV_GCLK_MAIN1_BUF"
+        ]
+      ],
+      "active_hclk_y_x": [
+        [
+          10,
+          25
+        ],
+        [
+          10,
+          27
+        ],
+        [
+          10,
+          29
+        ]
+      ],
+      "programmed_switches": [
+        {
+          "type": "sw",
+          "y": 11,
+          "x": 25,
+          "from": "GCLK1",
+          "to": "CLK0"
+        },
+        {
+          "type": "sw",
+          "y": 11,
+          "x": 25,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 12,
+          "x": 25,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 8,
+          "x": 27,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 9,
+          "x": 27,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 11,
+          "x": 27,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 12,
+          "x": 27,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 13,
+          "x": 27,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 14,
+          "x": 27,
+          "from": "GCLK1",
+          "to": "CLK1"
+        },
+        {
+          "type": "sw",
+          "y": 12,
+          "x": 29,
+          "from": "GCLK1",
+          "to": "CLK0"
+        },
+        {
+          "type": "sw",
+          "y": 36,
+          "x": 24,
+          "from": "CLKC_CKLR1",
+          "to": "CLKC_GCLK1"
+        },
+        {
+          "type": "sw",
+          "y": 10,
+          "x": 24,
+          "from": "CLKV_GCLKH_MAIN1_FOLD",
+          "to": "CLKV_GCLKH_R1"
+        },
+        {
+          "type": "sw",
+          "y": 36,
+          "x": 43,
+          "from": "REGH_RTERM_CLKPIN1",
+          "to": "REGH_RTERM_CKPIN1"
+        }
+      ],
+      "register_sites_y_x_type_index": [
+        [
+          8,
+          28,
+          "LOGIC",
+          0
+        ],
+        [
+          9,
+          28,
+          "LOGIC",
+          0
+        ],
+        [
+          11,
+          26,
+          "LOGIC",
+          0
+        ],
+        [
+          11,
+          26,
+          "LOGIC",
+          1
+        ],
+        [
+          11,
+          28,
+          "LOGIC",
+          0
+        ],
+        [
+          12,
+          26,
+          "LOGIC",
+          0
+        ],
+        [
+          12,
+          28,
+          "LOGIC",
+          0
+        ],
+        [
+          12,
+          30,
+          "LOGIC",
+          1
+        ],
+        [
+          13,
+          28,
+          "LOGIC",
+          0
+        ],
+        [
+          14,
+          28,
+          "LOGIC",
+          0
+        ]
+      ]
+    },
+    "pad_outputs": {
+      "P123": [
+        [
+          12,
+          26,
+          "LOGIC",
+          0
+        ],
+        "AQ"
+      ],
+      "P124": [
+        [
+          12,
+          26,
+          "LOGIC",
+          0
+        ],
+        "CQ"
+      ],
+      "P126": [
+        [
+          12,
+          26,
+          "LOGIC",
+          0
+        ],
+        "DQ"
+      ],
+      "P127": [
+        [
+          12,
+          30,
+          "LOGIC",
+          1
+        ],
+        "AQ"
+      ],
+      "P131": [
+        [
+          12,
+          30,
+          "LOGIC",
+          1
+        ],
+        "BQ"
+      ],
+      "P132": [
+        [
+          12,
+          30,
+          "LOGIC",
+          1
+        ],
+        "CQ"
+      ],
+      "P133": [
+        [
+          12,
+          30,
+          "LOGIC",
+          1
+        ],
+        "DQ"
+      ],
+      "P134": [
+        [
+          11,
+          26,
+          "LOGIC",
+          0
+        ],
+        "AQ"
+      ]
+    },
+    "routing": {
+      "switches": 369,
+      "site_links": 75484
+    },
+    "reachable_flip_flops": 30,
+    "reachable_lut_functions": 65
+  },
+  "native_samples": [
+    {
+      "label": "reset_boot",
+      "cycle": 0,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "edge_1_0",
+      "cycle": 2097151,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "edge_1_1",
+      "cycle": 2097152,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_1_2",
+      "cycle": 2097153,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_2_0",
+      "cycle": 4194303,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_2_1",
+      "cycle": 4194304,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "rtl_leds": 32,
+      "passed": true
+    },
+    {
+      "label": "edge_2_2",
+      "cycle": 4194305,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "rtl_leds": 32,
+      "passed": true
+    },
+    {
+      "label": "edge_3_0",
+      "cycle": 6291455,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "rtl_leds": 32,
+      "passed": true
+    },
+    {
+      "label": "edge_3_1",
+      "cycle": 6291456,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "rtl_leds": 16,
+      "passed": true
+    },
+    {
+      "label": "edge_3_2",
+      "cycle": 6291457,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "rtl_leds": 16,
+      "passed": true
+    },
+    {
+      "label": "edge_4_0",
+      "cycle": 8388607,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "rtl_leds": 16,
+      "passed": true
+    },
+    {
+      "label": "edge_4_1",
+      "cycle": 8388608,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "rtl_leds": 8,
+      "passed": true
+    },
+    {
+      "label": "edge_4_2",
+      "cycle": 8388609,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "rtl_leds": 8,
+      "passed": true
+    },
+    {
+      "label": "edge_5_0",
+      "cycle": 10485759,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "rtl_leds": 8,
+      "passed": true
+    },
+    {
+      "label": "edge_5_1",
+      "cycle": 10485760,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "rtl_leds": 4,
+      "passed": true
+    },
+    {
+      "label": "edge_5_2",
+      "cycle": 10485761,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "rtl_leds": 4,
+      "passed": true
+    },
+    {
+      "label": "edge_6_0",
+      "cycle": 12582911,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "rtl_leds": 4,
+      "passed": true
+    },
+    {
+      "label": "edge_6_1",
+      "cycle": 12582912,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "rtl_leds": 2,
+      "passed": true
+    },
+    {
+      "label": "edge_6_2",
+      "cycle": 12582913,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "rtl_leds": 2,
+      "passed": true
+    },
+    {
+      "label": "edge_7_0",
+      "cycle": 14680063,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "rtl_leds": 2,
+      "passed": true
+    },
+    {
+      "label": "edge_7_1",
+      "cycle": 14680064,
+      "expected_leds": 1,
+      "decoded_leds": 1,
+      "rtl_leds": 1,
+      "passed": true
+    },
+    {
+      "label": "edge_7_2",
+      "cycle": 14680065,
+      "expected_leds": 1,
+      "decoded_leds": 1,
+      "rtl_leds": 1,
+      "passed": true
+    },
+    {
+      "label": "edge_8_0",
+      "cycle": 16777215,
+      "expected_leds": 1,
+      "decoded_leds": 1,
+      "rtl_leds": 1,
+      "passed": true
+    },
+    {
+      "label": "edge_8_1",
+      "cycle": 16777216,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "rtl_leds": 2,
+      "passed": true
+    },
+    {
+      "label": "edge_8_2",
+      "cycle": 16777217,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "rtl_leds": 2,
+      "passed": true
+    },
+    {
+      "label": "edge_9_0",
+      "cycle": 18874367,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "rtl_leds": 2,
+      "passed": true
+    },
+    {
+      "label": "edge_9_1",
+      "cycle": 18874368,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "rtl_leds": 4,
+      "passed": true
+    },
+    {
+      "label": "edge_9_2",
+      "cycle": 18874369,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "rtl_leds": 4,
+      "passed": true
+    },
+    {
+      "label": "edge_10_0",
+      "cycle": 20971519,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "rtl_leds": 4,
+      "passed": true
+    },
+    {
+      "label": "edge_10_1",
+      "cycle": 20971520,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "rtl_leds": 8,
+      "passed": true
+    },
+    {
+      "label": "edge_10_2",
+      "cycle": 20971521,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "rtl_leds": 8,
+      "passed": true
+    },
+    {
+      "label": "edge_11_0",
+      "cycle": 23068671,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "rtl_leds": 8,
+      "passed": true
+    },
+    {
+      "label": "edge_11_1",
+      "cycle": 23068672,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "rtl_leds": 16,
+      "passed": true
+    },
+    {
+      "label": "edge_11_2",
+      "cycle": 23068673,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "rtl_leds": 16,
+      "passed": true
+    },
+    {
+      "label": "edge_12_0",
+      "cycle": 25165823,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "rtl_leds": 16,
+      "passed": true
+    },
+    {
+      "label": "edge_12_1",
+      "cycle": 25165824,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "rtl_leds": 32,
+      "passed": true
+    },
+    {
+      "label": "edge_12_2",
+      "cycle": 25165825,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "rtl_leds": 32,
+      "passed": true
+    },
+    {
+      "label": "edge_13_0",
+      "cycle": 27262975,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "rtl_leds": 32,
+      "passed": true
+    },
+    {
+      "label": "edge_13_1",
+      "cycle": 27262976,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_13_2",
+      "cycle": 27262977,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_14_0",
+      "cycle": 29360127,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_14_1",
+      "cycle": 29360128,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "edge_14_2",
+      "cycle": 29360129,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "edge_15_0",
+      "cycle": 31457279,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "edge_15_1",
+      "cycle": 31457280,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "edge_15_2",
+      "cycle": 31457281,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    },
+    {
+      "label": "reset_midrun",
+      "cycle": 31457281,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "reset_held",
+      "cycle": 31457282,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "restart_before",
+      "cycle": 33554433,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "rtl_leds": 128,
+      "passed": true
+    },
+    {
+      "label": "restart_after",
+      "cycle": 33554434,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "rtl_leds": 64,
+      "passed": true
+    }
+  ],
+  "renode_samples": [
+    {
+      "label": "boot",
+      "cycle": 0,
+      "expected_cycle": 0,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_1",
+      "cycle": 2096320,
+      "expected_cycle": 2096320,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_1",
+      "cycle": 2097920,
+      "expected_cycle": 2097920,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_2",
+      "cycle": 4193600,
+      "expected_cycle": 4193600,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_2",
+      "cycle": 4195200,
+      "expected_cycle": 4195200,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_3",
+      "cycle": 6290560,
+      "expected_cycle": 6290560,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_3",
+      "cycle": 6292160,
+      "expected_cycle": 6292160,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_4",
+      "cycle": 8387840,
+      "expected_cycle": 8387840,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_4",
+      "cycle": 8389440,
+      "expected_cycle": 8389440,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_5",
+      "cycle": 10484800,
+      "expected_cycle": 10484800,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_5",
+      "cycle": 10486400,
+      "expected_cycle": 10486400,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_6",
+      "cycle": 12582080,
+      "expected_cycle": 12582080,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_6",
+      "cycle": 12583680,
+      "expected_cycle": 12583680,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "before_7",
+      "cycle": 14679360,
+      "expected_cycle": 14679360,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "led0_high_cycles": 0,
+      "passed": true
+    },
+    {
+      "label": "after_7",
+      "cycle": 14680960,
+      "expected_cycle": 14680960,
+      "expected_leds": 1,
+      "decoded_leds": 1,
+      "led0_high_cycles": 897,
+      "passed": true
+    },
+    {
+      "label": "before_8",
+      "cycle": 16776320,
+      "expected_cycle": 16776320,
+      "expected_leds": 1,
+      "decoded_leds": 1,
+      "led0_high_cycles": 2096257,
+      "passed": true
+    },
+    {
+      "label": "after_8",
+      "cycle": 16777920,
+      "expected_cycle": 16777920,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_9",
+      "cycle": 18873600,
+      "expected_cycle": 18873600,
+      "expected_leds": 2,
+      "decoded_leds": 2,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_9",
+      "cycle": 18875200,
+      "expected_cycle": 18875200,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_10",
+      "cycle": 20970560,
+      "expected_cycle": 20970560,
+      "expected_leds": 4,
+      "decoded_leds": 4,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_10",
+      "cycle": 20972160,
+      "expected_cycle": 20972160,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_11",
+      "cycle": 23067840,
+      "expected_cycle": 23067840,
+      "expected_leds": 8,
+      "decoded_leds": 8,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_11",
+      "cycle": 23069440,
+      "expected_cycle": 23069440,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_12",
+      "cycle": 25165120,
+      "expected_cycle": 25165120,
+      "expected_leds": 16,
+      "decoded_leds": 16,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_12",
+      "cycle": 25166720,
+      "expected_cycle": 25166720,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_13",
+      "cycle": 27262080,
+      "expected_cycle": 27262080,
+      "expected_leds": 32,
+      "decoded_leds": 32,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_13",
+      "cycle": 27263680,
+      "expected_cycle": 27263680,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_14",
+      "cycle": 29359360,
+      "expected_cycle": 29359360,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_14",
+      "cycle": 29360960,
+      "expected_cycle": 29360960,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "before_15",
+      "cycle": 31456320,
+      "expected_cycle": 31456320,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "after_15",
+      "cycle": 31457920,
+      "expected_cycle": 31457920,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "reset_midrun",
+      "cycle": 31457920,
+      "expected_cycle": 31457920,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "reset_held",
+      "cycle": 31458560,
+      "expected_cycle": 31458560,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "restart_before",
+      "cycle": 33554880,
+      "expected_cycle": 33554880,
+      "expected_leds": 128,
+      "decoded_leds": 128,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    },
+    {
+      "label": "restart_after",
+      "cycle": 33556480,
+      "expected_cycle": 33556480,
+      "expected_leds": 64,
+      "decoded_leds": 64,
+      "led0_high_cycles": 2097152,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

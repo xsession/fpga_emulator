@@ -1,0 +1,23 @@
+flash: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x10000
+
+sram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x5000
+
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    priorityMask: 0xF0
+    systickFrequency: 72000000
+    IRQ -> cpu@0
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m3"
+    nvic: nvic
+
+usart2: UART.STM32_UART @ sysbus <0x40004400, +0x100>
+    -> nvic@38
+
+fpga: Miscellaneous.Spartan6Reference @ sysbus <0x60000000, +0x100>
+    initDelayUs: 300
+    doneDelayUs: 2200
+    responseDelayUs: 400
+    IRQ -> nvic@6

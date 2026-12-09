@@ -1,0 +1,267 @@
+{
+  "case": "dual-clock",
+  "title": "Two-clock register and output-enable fixture",
+  "clock_hz": [
+    27000000,
+    15000000
+  ],
+  "scope": "Source RTL. Clock B samples the previous value of a counter on coincident rising edges.",
+  "sha256": {
+    "case.json": "8b07c0803ed0eeabb4e6992a8ac3d630dea2a463e8ccdb576ee541e2fa6a315a",
+    "vectors.csv": "6cbcc71d146633db414f2ed32086eba1142e5f6201a23811bc2d86cd3c1bbd24",
+    "top.sv": "51df984a4d28426db9520829dbbf2b139109381bc1eb00881e45934159c2003a",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "t0",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 0,
+      "enable": 65535,
+      "expected_value": 0,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t18",
+      "time_ns": 18,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 0,
+      "enable": 65535,
+      "expected_value": 0,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t19",
+      "time_ns": 19,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 1,
+      "enable": 65535,
+      "expected_value": 1,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t33",
+      "time_ns": 33,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 1,
+      "enable": 65535,
+      "expected_value": 1,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t34",
+      "time_ns": 34,
+      "rising_edges": [
+        1,
+        1
+      ],
+      "value": 257,
+      "enable": 65535,
+      "expected_value": 257,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t166",
+      "time_ns": 166,
+      "rising_edges": [
+        4,
+        2
+      ],
+      "value": 772,
+      "enable": 65535,
+      "expected_value": 772,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t167",
+      "time_ns": 167,
+      "rising_edges": [
+        5,
+        3
+      ],
+      "value": 1029,
+      "enable": 65535,
+      "expected_value": 1029,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t499",
+      "time_ns": 499,
+      "rising_edges": [
+        13,
+        7
+      ],
+      "value": 3085,
+      "enable": 65535,
+      "expected_value": 3085,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t500",
+      "time_ns": 500,
+      "rising_edges": [
+        14,
+        8
+      ],
+      "value": 3342,
+      "enable": 65535,
+      "expected_value": 3342,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t501",
+      "time_ns": 501,
+      "rising_edges": [
+        14,
+        8
+      ],
+      "value": 3342,
+      "enable": 65535,
+      "expected_value": 3342,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t700",
+      "time_ns": 700,
+      "rising_edges": [
+        19,
+        11
+      ],
+      "value": 4883,
+      "enable": 65535,
+      "expected_value": 4883,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t799",
+      "time_ns": 799,
+      "rising_edges": [
+        22,
+        12
+      ],
+      "value": 4883,
+      "enable": 65535,
+      "expected_value": 4883,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t900",
+      "time_ns": 900,
+      "rising_edges": [
+        24,
+        14
+      ],
+      "value": 4883,
+      "enable": 65280,
+      "expected_value": 4883,
+      "expected_enable": 65280,
+      "passed": true
+    },
+    {
+      "label": "t999",
+      "time_ns": 999,
+      "rising_edges": [
+        27,
+        15
+      ],
+      "value": 4883,
+      "enable": 65280,
+      "expected_value": 4883,
+      "expected_enable": 65280,
+      "passed": true
+    },
+    {
+      "label": "t1000",
+      "time_ns": 1000,
+      "rising_edges": [
+        27,
+        15
+      ],
+      "value": 4883,
+      "enable": 65535,
+      "expected_value": 4883,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t1499",
+      "time_ns": 1499,
+      "rising_edges": [
+        40,
+        22
+      ],
+      "value": 7968,
+      "enable": 65535,
+      "expected_value": 7968,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t1500",
+      "time_ns": 1500,
+      "rising_edges": [
+        41,
+        23
+      ],
+      "value": 8225,
+      "enable": 65535,
+      "expected_value": 8225,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t1501",
+      "time_ns": 1501,
+      "rising_edges": [
+        41,
+        23
+      ],
+      "value": 8225,
+      "enable": 65535,
+      "expected_value": 8225,
+      "expected_enable": 65535,
+      "passed": true
+    },
+    {
+      "label": "t2000",
+      "time_ns": 2000,
+      "rising_edges": [
+        54,
+        30
+      ],
+      "value": 8481,
+      "enable": 65535,
+      "expected_value": 8481,
+      "expected_enable": 65535,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

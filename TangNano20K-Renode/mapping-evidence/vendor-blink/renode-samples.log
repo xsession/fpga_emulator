@@ -1,0 +1,7 @@
+[07:41:39.0814] [INFO] fpga: tang-test blink_0 cycles=270 leds=0 pin48=0 errors=0 conflict=0 uart=
+[07:41:43.3082] [INFO] fpga: tang-test blink_1 cycles=13499730 leds=0 pin48=0 errors=0 conflict=0 uart=
+[07:41:43.3094] [INFO] fpga: tang-test blink_2 cycles=13500270 leds=1 pin48=0 errors=0 conflict=0 uart=
+[07:41:47.2885] [INFO] fpga: tang-test blink_3 cycles=26999730 leds=1 pin48=0 errors=0 conflict=0 uart=
+[07:41:47.2894] [INFO] fpga: tang-test blink_4 cycles=27000270 leds=0 pin48=0 errors=0 conflict=0 uart=
+[07:41:51.2645] [INFO] fpga: tang-test blink_5 cycles=40499730 leds=0 pin48=0 errors=0 conflict=0 uart=
+[07:41:51.2655] [INFO] fpga: tang-test blink_6 cycles=40500270 leds=1 pin48=0 errors=0 conflict=0 uart=

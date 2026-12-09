@@ -1,0 +1,113 @@
+{
+  "image_sha256": "ff774939f0e6814e089e2634825924b5ca0661e10ab63a872f1cf5186248d8c4",
+  "reset_state": 3,
+  "states": {
+    "3": "rd0",
+    "8": "rd1",
+    "10": "rd2",
+    "9": "wr0",
+    "11": "wr1",
+    "4": "wr2",
+    "0": "id0",
+    "2": "id1",
+    "1": "id2",
+    "6": "vga1",
+    "5": "vga2"
+  },
+  "reachable_states": 11,
+  "state_condition_byte_combinations": 22528,
+  "address_nets": [
+    484996,
+    484995,
+    485006,
+    485005,
+    485016,
+    485015,
+    485026,
+    485025
+  ],
+  "capture_enable_net": 636292,
+  "pads": [
+    {
+      "lane": 0,
+      "logical_iob": 0,
+      "net": 421323,
+      "package": "P14",
+      "raw_ibuf": 1,
+      "west_row": 35
+    },
+    {
+      "lane": 1,
+      "logical_iob": 1,
+      "net": 421315,
+      "package": "P15",
+      "raw_ibuf": 0,
+      "west_row": 35
+    },
+    {
+      "lane": 2,
+      "logical_iob": 0,
+      "net": 435058,
+      "package": "P16",
+      "raw_ibuf": 1,
+      "west_row": 34
+    },
+    {
+      "lane": 3,
+      "logical_iob": 1,
+      "net": 435050,
+      "package": "P17",
+      "raw_ibuf": 0,
+      "west_row": 34
+    },
+    {
+      "lane": 4,
+      "logical_iob": 0,
+      "net": 483256,
+      "package": "P21",
+      "raw_ibuf": 1,
+      "west_row": 31
+    },
+    {
+      "lane": 5,
+      "logical_iob": 1,
+      "net": 483248,
+      "package": "P22",
+      "raw_ibuf": 0,
+      "west_row": 31
+    },
+    {
+      "lane": 6,
+      "logical_iob": 0,
+      "net": 497013,
+      "package": "P23",
+      "raw_ibuf": 1,
+      "west_row": 30
+    },
+    {
+      "lane": 7,
+      "logical_iob": 1,
+      "net": 497005,
+      "package": "P24",
+      "raw_ibuf": 0,
+      "west_row": 30
+    }
+  ],
+  "lut_init": {
+    "capture_a": "3000300022002200",
+    "capture_b": "00f0000000aa0000",
+    "capture_c": "0000f0000000a0a0",
+    "capture_d": "0000f0000000aa00",
+    "enable_a": "000f05a0a00aa05a",
+    "next0_a": "ffa005a0ffaa05a0",
+    "next0_b": "0dafcfcf0d0dcfcf",
+    "next0_c": "aaaafffff0e4e4e4",
+    "next1_d": "8fc80fc0f2a6f2a6"
+  },
+  "external_boundaries": [
+    "pixel write mode",
+    "two display-range conditions",
+    "package DIO[7:0]",
+    "200 MHz clock"
+  ]
+}

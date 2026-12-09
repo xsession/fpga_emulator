@@ -1,0 +1,26 @@
+{
+  "apycula": "0.32",
+  "register_bel": "X54Y46/DFF2",
+  "cases": [
+    {
+      "name": "ff-fall-sync-reset",
+      "expected": "DFFNRE",
+      "decoded": null
+    },
+    {
+      "name": "ff-fall-sync-set",
+      "expected": "DFFNSE",
+      "decoded": null
+    },
+    {
+      "name": "ff-fall-async-reset",
+      "expected": "DFFNCE",
+      "decoded": "DLCE"
+    },
+    {
+      "name": "ff-fall-async-set",
+      "expected": "DFFNPE",
+      "decoded": "DLPE"
+    }
+  ]
+}

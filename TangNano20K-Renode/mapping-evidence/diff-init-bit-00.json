@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "family": "GW2A-18C",
+  "database_sha256": "e9be6e9e596ff2a9dfef94572061d05a8f59033e55f63d884cd10db91caa3c30",
+  "apycula": "0.32",
+  "a": {
+    "name": "baseline.fs",
+    "sha256": "350af6ef4fd4bcc0c041bc299ef75292ae32d50d5b04d4480e7139b0af928e84"
+  },
+  "b": {
+    "name": "init-bit-00.fs",
+    "sha256": "9886f0fd720228899c84467682d67106d330a3043e5735fe5723f33ea37cae7b"
+  },
+  "bitmap_shape": [
+    1342,
+    3376
+  ],
+  "header_changed": false,
+  "footer_changed": true,
+  "changed_slots": [],
+  "changed_bits": 1,
+  "bits": [
+    {
+      "frame_bit": [
+        1142,
+        3295
+      ],
+      "from": 1,
+      "to": 0,
+      "region": "tile",
+      "tile": [
+        46,
+        54
+      ],
+      "tile_type": 13,
+      "tile_bit": [
+        20,
+        47
+      ]
+    }
+  ],
+  "tiles": [
+    {
+      "site": [
+        46,
+        54
+      ],
+      "count": 1
+    }
+  ],
+  "coordinates_truncated": false
+}

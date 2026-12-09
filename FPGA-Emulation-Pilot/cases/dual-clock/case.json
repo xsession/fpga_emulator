@@ -1,0 +1,15 @@
+{
+  "title": "Two-clock register and output-enable fixture",
+  "scope": "Source RTL. Clock B samples the previous value of a counter on coincident rising edges.",
+  "clock_hz": [
+    27000000,
+    15000000
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "origin": "Pilot source RTL",
+  "assumptions": [
+    "Ideal simultaneous sampling with nonblocking assignments."
+  ]
+}

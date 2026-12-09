@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "scenario": "retry-timeout",
+  "renode_version": "1.17.1 (1.17.1+20261123gite91f8232b)",
+  "input_sha256": {
+    "firmware/reference.elf": "54abdf5e2be97780ac855cd3ffcfa5db03a5dffe852f0600d54f917f15bc2967",
+    "renode/reference.repl": "aaeb94d512d906514eabf5b2e66a6cf84d41e8bcd8d3c21cd4aad3828b441ee1",
+    "renode/Spartan6Reference.cs": "d54ba70af886a69e9ec89bafcb4cc5f8e22ff141313a3d132c870f86116ed28e",
+    "renode/setup.resc": "133d0f90c3445bae714376d3f07e47f5a625bd954e5ad6be008b6e6e2f9560e2"
+  },
+  "fpga_time_domain": "Renode machine virtual time (microseconds)",
+  "fpga_events": [
+    {
+      "event": "reset",
+      "time_us": 0.4,
+      "details": "attempt=1 mode=FirstTimeout"
+    },
+    {
+      "event": "init_released",
+      "time_us": 300.4,
+      "details": "attempt=1"
+    },
+    {
+      "event": "reset",
+      "time_us": 8000.29,
+      "details": "attempt=2 mode=None"
+    },
+    {
+      "event": "init_released",
+      "time_us": 8300.29,
+      "details": "attempt=2"
+    },
+    {
+      "event": "done",
+      "time_us": 10200.29,
+      "details": "attempt=2"
+    },
+    {
+      "event": "command",
+      "time_us": 10200.29,
+      "details": "argument=0x12345678"
+    },
+    {
+      "event": "response",
+      "time_us": 10600.29,
+      "details": "result=0xB7910C22"
+    },
+    {
+      "event": "irq",
+      "time_us": 10600.29,
+      "details": "asserted=1"
+    },
+    {
+      "event": "irq",
+      "time_us": 10600.29,
+      "details": "asserted=0"
+    }
+  ],
+  "uart_lines": [
+    "SPARTAN6 LAB HOST",
+    "FPGA STARTUP TIMEOUT",
+    "FPGA RETRY",
+    "FPGA READY attempts=0x00000002",
+    "FPGA IRQ HANDLED",
+    "FPGA RESPONSE 0xB7910C22",
+    "LAB-OK"
+  ],
+  "diagnostics": [],
+  "runner_error": null,
+  "exit_code": 0
+}

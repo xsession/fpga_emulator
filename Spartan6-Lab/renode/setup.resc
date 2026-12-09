@@ -1,0 +1,4 @@
+include $ORIGIN/Spartan6Reference.cs
+mach create "Spartan6 Lab"
+machine LoadPlatformDescription $ORIGIN/reference.repl
+sysbus LoadELF $ORIGIN/../firmware/reference.elf

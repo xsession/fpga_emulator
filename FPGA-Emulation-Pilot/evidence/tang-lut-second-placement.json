@@ -1,0 +1,253 @@
+{
+  "case": "tang-lut",
+  "title": "Tang Nano 20K four-input LUT probe",
+  "clock_hz": [
+    27000000,
+    0
+  ],
+  "scope": "A routed four-input LUT on the Tang Nano 20K. Input bits 0 through 3 are QN88 pins 42, 48, 87 and 88. Output bit 0 is the raw active-low LED pad 15.",
+  "sha256": {
+    "case.json": "45117469e667b2ce6c92b50d1ca9ecf4a6eed8312a6ca29df1ac66d7d2fbe9a6",
+    "vectors/baseline.csv": "f5c7825ae4bad813a491271e5d305293c55657b8b1c26169e7b4b838541fc088",
+    "top.sv": "c02fa3abf014326f444c384480274808b27ecd47b01a9558de5a96175841cbfd",
+    "generated/gw_lut4.sv": "eac85da223d16cf83d87809b5f6ac5131ee953c5daf2fb0676038ce8237f324e",
+    "../../../TangNano20K-Renode/mapping-fixtures/lut_probe.cst": "0766e37539c3af7fd4db13638ff7d589703ba32a521d841521b067250ece4a7e",
+    "../../gowin/lut_probe.py": "a049d122d9d2c3f48275f1020c5505515ad1ef12b6b602cc2e950055b6a8ca83",
+    "../../gowin/frames.py": "27bf112cff8ff3630ca83619751a6bd215f3f3688e112538eb38a5f7de5bfe21",
+    "../../../TangNano20K-Renode/mapping-evidence/lut-sweep/lut-fuse-map.json": "49537550c087b08264928781ab3d573911e31fd4edaff51791e0ab0b7c07adfb",
+    "../../../TangNano20K-Renode/mapping-evidence/lut-sweep-fixed/lut-fuse-map.json": "3e7b4e9a70eb922160c51c7e37b85798aeff1e3809b6bb7ab9fbb4455a57eb5e",
+    "../../../TangNano20K-Renode/mapping-evidence/lut-sweep/routed.json": "2d1bd3285aa13a0933dfb669c1483d1c883c97b31f0562ed58dbc05fe3de9818",
+    "../../../TangNano20K-Renode/mapping-evidence/lut-sweep-fixed/routed.json": "1e12aed2fc29cbeaac2645418cd7b4cb3de458d7ba7940c4609446bd020e4cce",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "pads_00",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_01",
+      "time_ns": 7,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_03",
+      "time_ns": 14,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_02",
+      "time_ns": 21,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_06",
+      "time_ns": 28,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_07",
+      "time_ns": 35,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_05",
+      "time_ns": 42,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_04",
+      "time_ns": 49,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_12",
+      "time_ns": 56,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_13",
+      "time_ns": 63,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_15",
+      "time_ns": 70,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_14",
+      "time_ns": 77,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_10",
+      "time_ns": 84,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_11",
+      "time_ns": 91,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_09",
+      "time_ns": 98,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "pads_08",
+      "time_ns": 105,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "bitstream": {
+    "image_sha256": "350af6ef4fd4bcc0c041bc299ef75292ae32d50d5b04d4480e7139b0af928e84",
+    "map_sha256": "49537550c087b08264928781ab3d573911e31fd4edaff51791e0ab0b7c07adfb",
+    "routed_sha256": "2d1bd3285aa13a0933dfb669c1483d1c883c97b31f0562ed58dbc05fe3de9818",
+    "part": "GW2AR-LV18QN88C8/I7",
+    "frontend": "gw2a18c-lut-probe",
+    "bel": "X54Y46/LUT4",
+    "lut_init_hex": "6996",
+    "input_pins": [
+      42,
+      48,
+      87,
+      88
+    ],
+    "output_pin": 15,
+    "filename": "baseline.fs"
+  }
+}

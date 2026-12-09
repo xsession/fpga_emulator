@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "scenario": "reset-during-command",
+  "renode_version": "1.17.1 (1.17.1+20261123gite91f8232b)",
+  "input_sha256": {
+    "firmware/reference.elf": "54abdf5e2be97780ac855cd3ffcfa5db03a5dffe852f0600d54f917f15bc2967",
+    "renode/reference.repl": "aaeb94d512d906514eabf5b2e66a6cf84d41e8bcd8d3c21cd4aad3828b441ee1",
+    "renode/Spartan6Reference.cs": "d54ba70af886a69e9ec89bafcb4cc5f8e22ff141313a3d132c870f86116ed28e",
+    "renode/setup.resc": "133d0f90c3445bae714376d3f07e47f5a625bd954e5ad6be008b6e6e2f9560e2"
+  },
+  "fpga_time_domain": "Renode machine virtual time (microseconds)",
+  "fpga_events": [
+    {
+      "event": "reset",
+      "time_us": 0.4,
+      "details": "attempt=1 mode=ResetDuringFirstCommand"
+    },
+    {
+      "event": "init_released",
+      "time_us": 300.4,
+      "details": "attempt=1"
+    },
+    {
+      "event": "done",
+      "time_us": 2200.4,
+      "details": "attempt=1"
+    },
+    {
+      "event": "command",
+      "time_us": 2200.4,
+      "details": "argument=0x12345678"
+    },
+    {
+      "event": "external_reset",
+      "time_us": 2400.4,
+      "details": "attempt=1"
+    },
+    {
+      "event": "reset",
+      "time_us": 2400.4,
+      "details": "attempt=2 mode=None"
+    },
+    {
+      "event": "init_released",
+      "time_us": 2700.4,
+      "details": "attempt=2"
+    },
+    {
+      "event": "done",
+      "time_us": 4600.4,
+      "details": "attempt=2"
+    },
+    {
+      "event": "command",
+      "time_us": 4600.4,
+      "details": "argument=0x0F0FF00F"
+    },
+    {
+      "event": "response",
+      "time_us": 5000.4,
+      "details": "result=0xAAAAAA55"
+    },
+    {
+      "event": "irq",
+      "time_us": 5000.4,
+      "details": "asserted=1"
+    },
+    {
+      "event": "irq",
+      "time_us": 5000.4,
+      "details": "asserted=0"
+    }
+  ],
+  "uart_lines": [
+    "SPARTAN6 LAB HOST",
+    "FPGA READY attempts=0x00000001",
+    "FPGA COMMAND INTERRUPTED",
+    "FPGA READY attempts=0x00000002",
+    "FPGA IRQ HANDLED",
+    "FPGA RESPONSE 0xAAAAAA55",
+    "LAB-OK"
+  ],
+  "diagnostics": [],
+  "runner_error": null,
+  "exit_code": 0
+}

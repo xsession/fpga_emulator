@@ -1,0 +1,828 @@
+{
+  "schema": 1,
+  "part": "GW2AR-LV18QN88C8/I7",
+  "family": "GW2A-18C",
+  "provenance": "controlled offline packer experiment",
+  "apycula": "0.32",
+  "database_sha256": "e9be6e9e596ff2a9dfef94572061d05a8f59033e55f63d884cd10db91caa3c30",
+  "seed": 1,
+  "routed_sha256": "1e12aed2fc29cbeaac2645418cd7b4cb3de458d7ba7940c4609446bd020e4cce",
+  "cell": "u_probe",
+  "bel": "X40Y35/LUT2",
+  "requested_bel": "X40Y35/LUT2",
+  "tile": [
+    35,
+    40
+  ],
+  "baseline_init": 27030,
+  "unchanged_baseline_passed": true,
+  "unique_fuses_and_holdout_passed": true,
+  "variants": [
+    {
+      "name": "baseline",
+      "xor": 0,
+      "bitstream_sha256": "2654a332e4b170c90103b9c21ca6864b913624d04869f0d8b0afd601aeea29b3"
+    },
+    {
+      "name": "control",
+      "xor": 0,
+      "bitstream_sha256": "2654a332e4b170c90103b9c21ca6864b913624d04869f0d8b0afd601aeea29b3",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": false,
+      "changed_slots": [],
+      "changed_bits": 0,
+      "bits": [],
+      "tiles": [],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-00",
+      "xor": 1,
+      "bitstream_sha256": "6870dba19b5406c7b40a3d5b800be88c143168f277a96b0c17534cf2d836d7e8",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2424
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            16
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-01",
+      "xor": 2,
+      "bitstream_sha256": "550a6534c09358d40d236d8fd7e327f48a7c0667e3e798c717b6002c1c9c1b44",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2424
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            16
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-02",
+      "xor": 4,
+      "bitstream_sha256": "cfdb8ae00ed766d7a56a73ecd92de0d7e3f7dc7f0db6fec51e2f19bd96b189e8",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2425
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            17
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-03",
+      "xor": 8,
+      "bitstream_sha256": "3bcf8aef0ea860024f11234e01484d0a505db87af06789989e56d07087eb34f0",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2425
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            17
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-04",
+      "xor": 16,
+      "bitstream_sha256": "045a621e04ba8b0fba7412844cfa1df38fb1add42b93983b45ce19d7a8edfb01",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2426
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            18
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-05",
+      "xor": 32,
+      "bitstream_sha256": "1acd245142977eaf20f5b0be58be5322bf5f44470d9f5933260cc0fc8e8fe355",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2426
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            18
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-06",
+      "xor": 64,
+      "bitstream_sha256": "b8b94f349f75c8d0374cc843a25fd90c127604a53dd4477dbf0662d6fc281800",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2427
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            19
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-07",
+      "xor": 128,
+      "bitstream_sha256": "c429c9bdf8f4cee1fb49122dac9e63f474ba244a9af4b20e414bd29fe0cf7fe8",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2427
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            19
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-08",
+      "xor": 256,
+      "bitstream_sha256": "5c63156b3105a89bb2269a2e5fcfdb9535b4c3ade62d929584365fd1e3613064",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2428
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            20
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-09",
+      "xor": 512,
+      "bitstream_sha256": "78795fd62bcbeb9eab69bb3b2126eabe3a2929db9322bb11bd3e69ed44e81b12",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2428
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            20
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-10",
+      "xor": 1024,
+      "bitstream_sha256": "8b100480701010860c1fc2a013c63a421bb9e4ee9cc4218bde9f6666fdfc683d",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2429
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            21
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-11",
+      "xor": 2048,
+      "bitstream_sha256": "4934f61bd349f90f03cb1e1d3d2e85bd4fb5f931d7481e0fae46adf30596c2b5",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2429
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            21
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-12",
+      "xor": 4096,
+      "bitstream_sha256": "87d74e5fc7f36944b82273e8fb7d75aa07efbe2d2598cd6302643f4c61e94211",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2430
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            22
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-13",
+      "xor": 8192,
+      "bitstream_sha256": "2b4dbaa65f2befbd489e1a8ffe5a3698507353dc892dda6c6b932537dada7a8c",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2430
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            22
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-14",
+      "xor": 16384,
+      "bitstream_sha256": "751422747db6d4dca3592c4a0ba3aa870c050576e768794b144971509d4b4be7",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2431
+          ],
+          "from": 0,
+          "to": 1,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            23
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "init-bit-15",
+      "xor": 32768,
+      "bitstream_sha256": "1f723c40ae14c018eb69e9de7397c47bd8d2e92b33d9cbfc29dedc237ddf9cd1",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 1,
+      "bits": [
+        {
+          "frame_bit": [
+            873,
+            2431
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            23
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 1
+        }
+      ],
+      "coordinates_truncated": false
+    },
+    {
+      "name": "holdout",
+      "xor": 33825,
+      "bitstream_sha256": "ee6b57bccd2fafad5992be27ccc1d5a81ea8ce3ec51a9a43bb7ddbe13d52badc",
+      "bitmap_shape": [
+        1342,
+        3376
+      ],
+      "header_changed": false,
+      "footer_changed": true,
+      "changed_slots": [],
+      "changed_bits": 4,
+      "bits": [
+        {
+          "frame_bit": [
+            872,
+            2424
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            16
+          ]
+        },
+        {
+          "frame_bit": [
+            872,
+            2429
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            20,
+            21
+          ]
+        },
+        {
+          "frame_bit": [
+            873,
+            2426
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            18
+          ]
+        },
+        {
+          "frame_bit": [
+            873,
+            2431
+          ],
+          "from": 1,
+          "to": 0,
+          "region": "tile",
+          "tile": [
+            35,
+            40
+          ],
+          "tile_type": 12,
+          "tile_bit": [
+            21,
+            23
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "site": [
+            35,
+            40
+          ],
+          "count": 4
+        }
+      ],
+      "coordinates_truncated": false
+    }
+  ]
+}

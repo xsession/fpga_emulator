@@ -1,0 +1,19 @@
+{
+  "title": "Tang Nano 20K LED0",
+  "part": "GW2AR-LV18QN88C8/I7",
+  "scope": "Oscillator pad 4 through the decoded counter to the raw active-low pad 15.",
+  "clock_hz": [
+    27000000,
+    0
+  ],
+  "hdl": [
+    "model.v",
+    "top.sv"
+  ],
+  "origin": "Sipeed blink_led.fs",
+  "image_sha256": "3df3ada7d53e1541f6268b18a9081d0846e76244266dacac8af014538229d13e",
+  "source": "https://github.com/sipeed/TangNano-20K-example/tree/e23949a0a77381b94960cbc4e97a7c5e5ba8d222/led/blink_led",
+  "assumptions": [
+    "Carry-chain inputs X04 and X08 are high and CIN0 is low at R26C26. These ties were checked against the source RTL."
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "creator": "Next Generation Place and Route (Version nextpnr-0.11.1)",
+  "modules": {
+    "top": {
+      "settings": {
+        "route": "00000000000000000000000000000001",
+        "router/tmg_ripup": "0 ",
+        "router1/useEstimate": "1 ",
+        "router1/fullCleanupReroute": "1 ",
+        "router1/cleanupReroute": "1 ",
+        "router1/maxIterCnt": "200",
+        "place": "00000000000000000000000000000001",
+        "placer1/startTemp": "1.000000",
+        "placer1/minBelsForGridPick": "64",
+        "placer1/netShareWeight": "0.000000",
+        "placer1/constraintWeight": "10.000000",
+        "placerHeap/cellPlacementTimeout": "8",
+        "placerHeap/noCtrlSet": "0 ",
+        "placerHeap/netShareWeight": "0.000000",
+        "placerHeap/parallelRefine": "0 ",
+        "pack": "00000000000000000000000000000001",
+        "synth": "00000000000000000000000000000001",
+        "placerHeap/timingWeight": "10 ",
+        "placerHeap/criticalityExponent": "2",
+        "placerHeap/beta": "0.900000",
+        "placerHeap/alpha": "0.100000",
+        "seed": "0000100000011111110100000010000100001110101100100101111000000000",
+        "arch.type": " ",
+        "arch.name": "himbaechel",
+        "router": "default",
+        "placer": "heap",
+        "auto_freq": "00000000000000000000000000000000",
+        "timing_driven": "00000000000000000000000000000001",
+        "target_freq": "12000000.000000",
+        "cst.filename": "lut_probe.cst",
+        "packer.partno": "GW2AR-LV18QN88C8/I7",
+        "packer.chipdb": "GW2A-18C",
+        "packer.arch": "himbaechel/gowin"
+      },
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "lut_probe.v:1.1-5.10"
+      },
+      "ports": {
+        "led": {
+          "direction": "output",
+          "bits": [ 9503 ]
+        },
+        "a": {
+          "direction": "input",
+          "bits": [ 9516, 9518, 9520, 9522 ]
+        }
+      },
+      "cells": {
+        "GSR": {
+          "hide_name": 0,
+          "type": "GSR",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X50Y27/GSR"
+          },
+          "port_directions": {
+            "GSRI": "input"
+          },
+          "connections": {
+            "GSRI": [ 9534 ]
+          }
+        },
+        "$PACKER_VCC_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_VCC",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/VCC"
+          },
+          "port_directions": {
+            "V": "output"
+          },
+          "connections": {
+            "V": [ 9534 ]
+          }
+        },
+        "$PACKER_GND_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_GND",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/GND"
+          },
+          "port_directions": {
+            "G": "output"
+          },
+          "connections": {
+            "G": [ 9535 ]
+          }
+        },
+        "u_probe_I3_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X55Y29/IOBA",
+            "src": "lut_probe.v:1.35-1.36",
+            "&IO_TYPE=LVCMOS33": "00000000000000000000000000000001",
+            "&PULL_MODE=DOWN": "00000000000000000000000000000001",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9513 ],
+            "I": [ 9522 ]
+          }
+        },
+        "u_probe_I2_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X55Y29/IOBB",
+            "src": "lut_probe.v:1.35-1.36",
+            "&IO_TYPE=LVCMOS33": "00000000000000000000000000000001",
+            "&PULL_MODE=DOWN": "00000000000000000000000000000001",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9512 ],
+            "I": [ 9520 ]
+          }
+        },
+        "u_probe_I1_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X55Y48/IOBB",
+            "src": "lut_probe.v:1.35-1.36",
+            "&IO_TYPE=LVCMOS33": "00000000000000000000000000000001",
+            "&PULL_MODE=NONE": "00000000000000000000000000000001",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9511 ],
+            "I": [ 9518 ]
+          }
+        },
+        "u_probe_I0_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X41Y54/IOBB",
+            "src": "lut_probe.v:1.35-1.36",
+            "&IO_TYPE=LVCMOS33": "00000000000000000000000000000001",
+            "&PULL_MODE=NONE": "00000000000000000000000000000001",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9510 ],
+            "I": [ 9516 ]
+          }
+        },
+        "u_probe": {
+          "hide_name": 0,
+          "type": "LUT4",
+          "parameters": {
+            "INIT": "0110100110010110"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000001",
+            "NEXTPNR_BEL": "X54Y46/LUT4",
+            "src": "lut_probe.v:2.29-4.6",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "I3": "input",
+            "I2": "input",
+            "I1": "input",
+            "I0": "input",
+            "F": "output"
+          },
+          "connections": {
+            "I3": [ 9513 ],
+            "I2": [ 9512 ],
+            "I1": [ 9511 ],
+            "I0": [ 9510 ],
+            "F": [ 9507 ]
+          }
+        },
+        "led_OBUF_O": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X0Y46/IOBA",
+            "src": "lut_probe.v:1.50-1.53",
+            "&IO_TYPE=LVCMOS33": "00000000000000000000000000000001",
+            "&PULL_MODE=NONE": "00000000000000000000000000000001",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9503 ],
+            "I": [ 9507 ]
+          }
+        }
+      },
+      "netnames": {
+        "$PACKER_GND": {
+          "hide_name": 1,
+          "bits": [ 9535 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "$PACKER_VCC": {
+          "hide_name": 1,
+          "bits": [ 9534 ] ,
+          "attributes": {
+            "ROUTING": "X50Y27/C4;X50Y27/C4/N221;1;X50Y28/N220;X50Y28/N220/VCC;1;X50Y28/VCC;;1"
+          }
+        },
+        "a[3]": {
+          "hide_name": 0,
+          "bits": [ 9522 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "lut_probe.v:1.35-1.36"
+          }
+        },
+        "a[2]": {
+          "hide_name": 0,
+          "bits": [ 9520 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "lut_probe.v:1.35-1.36"
+          }
+        },
+        "a[1]": {
+          "hide_name": 0,
+          "bits": [ 9518 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "lut_probe.v:1.35-1.36"
+          }
+        },
+        "a[0]": {
+          "hide_name": 0,
+          "bits": [ 9516 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "lut_probe.v:1.35-1.36"
+          }
+        },
+        "u_probe_I3": {
+          "hide_name": 0,
+          "bits": [ 9513 ] ,
+          "attributes": {
+            "ROUTING": "X55Y29/F6;;1;X55Y29/W130;X55Y29/W130/F6;1;X54Y29/S830;X54Y29/S830/W131;1;X54Y37/S830;X54Y37/S830/S838;1;X54Y45/S260;X54Y45/S260/S838;1;X54Y46/D4;X54Y46/D4/S261;1"
+          }
+        },
+        "u_probe_I2": {
+          "hide_name": 0,
+          "bits": [ 9512 ] ,
+          "attributes": {
+            "ROUTING": "X55Y29/Q6;;1;X55Y29/S830;X55Y29/S830/Q6;1;X55Y37/S830;X55Y37/S830/S838;1;X55Y45/S100;X55Y45/S100/S838;1;X55Y46/W240;X55Y46/W240/S101;1;X54Y46/C4;X54Y46/C4/W241;1"
+          }
+        },
+        "u_probe_I1": {
+          "hide_name": 0,
+          "bits": [ 9511 ] ,
+          "attributes": {
+            "ROUTING": "X55Y48/Q6;;1;X55Y48/W130;X55Y48/W130/Q6;1;X54Y48/N270;X54Y48/N270/W131;1;X54Y46/B4;X54Y46/B4/N272;1"
+          }
+        },
+        "u_probe_I0": {
+          "hide_name": 0,
+          "bits": [ 9510 ] ,
+          "attributes": {
+            "ROUTING": "X41Y54/Q6;;1;X41Y54/N830;X41Y54/N830/Q6;1;X41Y46/E830;X41Y46/E830/N838;1;X49Y46/E800;X49Y46/E800/E838;1;X54Y46/E100;X54Y46/E100/W808;1;X54Y46/A4;X54Y46/A4/E100;1"
+          }
+        },
+        "led": {
+          "hide_name": 0,
+          "bits": [ 9503 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "lut_probe.v:1.50-1.53"
+          }
+        },
+        "u_probe_F": {
+          "hide_name": 0,
+          "bits": [ 9507 ] ,
+          "attributes": {
+            "ROUTING": "X54Y46/F4;;1;X54Y46/W820;X54Y46/W820/F4;1;X46Y46/W830;X46Y46/W830/W828;1;X38Y46/W800;X38Y46/W800/W838;1;X30Y46/W800;X30Y46/W800/W808;1;X22Y46/W800;X22Y46/W800/W808;1;X14Y46/W800;X14Y46/W800/W808;1;X6Y46/W800;X6Y46/W800/W808;1;X1Y46/W130;X1Y46/W130/E808;1;X0Y46/A0;X0Y46/A0/W131;1"
+          }
+        }
+      }
+    }
+  }
+}

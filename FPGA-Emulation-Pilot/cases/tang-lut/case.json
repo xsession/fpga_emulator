@@ -1,0 +1,14 @@
+{
+  "title": "Tang Nano 20K four-input LUT probe",
+  "part": "GW2AR-LV18QN88C8/I7",
+  "clock_hz": [27000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "gw2a18c-lut-probe",
+    "image": "../../../TangNano20K-Renode/mapping-evidence/lut-sweep-fixed/holdout.fs",
+    "maps": ["../../../TangNano20K-Renode/mapping-evidence/lut-sweep/lut-fuse-map.json",
+             "../../../TangNano20K-Renode/mapping-evidence/lut-sweep-fixed/lut-fuse-map.json"],
+    "constraints": "../../../TangNano20K-Renode/mapping-fixtures/lut_probe.cst"
+  },
+  "scope": "A routed four-input LUT on the Tang Nano 20K. Input bits 0 through 3 are QN88 pins 42, 48, 87 and 88. Output bit 0 is the raw active-low LED pad 15."
+}

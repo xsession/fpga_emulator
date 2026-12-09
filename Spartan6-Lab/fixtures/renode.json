@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "cases": {
+    "normal": {
+      "exit_code": 0,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA READY attempts=0x00000001",
+        "FPGA IRQ HANDLED",
+        "FPGA RESPONSE 0xB7910C22",
+        "LAB-OK"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=None",
+        "init_released attempt=1",
+        "done attempt=1",
+        "command argument=0x12345678",
+        "response result=0xB7910C22",
+        "irq asserted=1",
+        "irq asserted=0"
+      ],
+      "timing_us": [
+        ["reset attempt=1 mode=None", "init_released attempt=1", 290, 310],
+        ["reset attempt=1 mode=None", "done attempt=1", 2190, 2210],
+        ["command argument=0x12345678", "response result=0xB7910C22", 390, 410],
+        ["irq asserted=1", "irq asserted=0", 0, 100]
+      ]
+    },
+    "retry-timeout": {
+      "exit_code": 0,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA STARTUP TIMEOUT",
+        "FPGA RETRY",
+        "FPGA READY attempts=0x00000002",
+        "FPGA IRQ HANDLED",
+        "FPGA RESPONSE 0xB7910C22",
+        "LAB-OK"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=FirstTimeout",
+        "init_released attempt=1",
+        "reset attempt=2 mode=None",
+        "init_released attempt=2",
+        "done attempt=2",
+        "command argument=0x12345678",
+        "response result=0xB7910C22",
+        "irq asserted=1",
+        "irq asserted=0"
+      ]
+    },
+    "persistent-timeout": {
+      "exit_code": 1,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA STARTUP TIMEOUT",
+        "FPGA RETRY",
+        "FPGA STARTUP TIMEOUT",
+        "LAB-FAIL startup retry limit reached"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=AlwaysTimeout",
+        "init_released attempt=1",
+        "reset attempt=2 mode=AlwaysTimeout",
+        "init_released attempt=2"
+      ]
+    },
+    "retry-config-error": {
+      "exit_code": 0,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA CONFIG ERROR",
+        "FPGA RETRY",
+        "FPGA READY attempts=0x00000002",
+        "FPGA IRQ HANDLED",
+        "FPGA RESPONSE 0xB7910C22",
+        "LAB-OK"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=FirstConfigError",
+        "init_released attempt=1",
+        "configuration_error attempt=1",
+        "reset attempt=2 mode=None",
+        "init_released attempt=2",
+        "done attempt=2",
+        "command argument=0x12345678",
+        "response result=0xB7910C22",
+        "irq asserted=1",
+        "irq asserted=0"
+      ]
+    },
+    "ready-before-deadline": {
+      "exit_code": 0,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA READY attempts=0x00000001",
+        "FPGA IRQ HANDLED",
+        "FPGA RESPONSE 0xB7910C22",
+        "LAB-OK"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=ReadyBeforeDeadline",
+        "init_released attempt=1",
+        "done attempt=1",
+        "command argument=0x12345678",
+        "response result=0xB7910C22",
+        "irq asserted=1",
+        "irq asserted=0"
+      ],
+      "timing_us": [
+        ["reset attempt=1 mode=ReadyBeforeDeadline", "done attempt=1", 7590, 7610]
+      ]
+    },
+    "ready-after-deadline": {
+      "exit_code": 0,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA STARTUP TIMEOUT",
+        "FPGA RETRY",
+        "FPGA READY attempts=0x00000002",
+        "FPGA IRQ HANDLED",
+        "FPGA RESPONSE 0xB7910C22",
+        "LAB-OK"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=ReadyAfterDeadline",
+        "init_released attempt=1",
+        "reset attempt=2 mode=None",
+        "init_released attempt=2",
+        "done attempt=2",
+        "command argument=0x12345678",
+        "response result=0xB7910C22",
+        "irq asserted=1",
+        "irq asserted=0"
+      ],
+      "timing_us": [
+        ["reset attempt=1 mode=ReadyAfterDeadline", "reset attempt=2 mode=None", 7990, 8399],
+        ["reset attempt=2 mode=None", "done attempt=2", 2190, 2210]
+      ]
+    },
+    "reset-during-command": {
+      "exit_code": 0,
+      "uart": [
+        "SPARTAN6 LAB HOST",
+        "FPGA READY attempts=0x00000001",
+        "FPGA COMMAND INTERRUPTED",
+        "FPGA READY attempts=0x00000002",
+        "FPGA IRQ HANDLED",
+        "FPGA RESPONSE 0xAAAAAA55",
+        "LAB-OK"
+      ],
+      "fpga": [
+        "reset attempt=1 mode=ResetDuringFirstCommand",
+        "init_released attempt=1",
+        "done attempt=1",
+        "command argument=0x12345678",
+        "external_reset attempt=1",
+        "reset attempt=2 mode=None",
+        "init_released attempt=2",
+        "done attempt=2",
+        "command argument=0x0F0FF00F",
+        "response result=0xAAAAAA55",
+        "irq asserted=1",
+        "irq asserted=0"
+      ],
+      "timing_us": [
+        ["command argument=0x12345678", "external_reset attempt=1", 190, 210],
+        ["command argument=0x0F0FF00F", "response result=0xAAAAAA55", 390, 410],
+        ["irq asserted=1", "irq asserted=0", 0, 100]
+      ]
+    }
+  }
+}

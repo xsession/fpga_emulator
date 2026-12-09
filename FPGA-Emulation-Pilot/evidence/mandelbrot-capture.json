@@ -1,0 +1,197 @@
+{
+  "case": "mandelbrot-capture",
+  "title": "Papilio Duo SRAM pin to palette sweep",
+  "clock_hz": [
+    200000000,
+    0
+  ],
+  "scope": "A test fixture drives the eight resolved SRAM data pads and the three decoded branch inputs. The recovered FSM, SRAM capture registers and palette memories produce the observed state, address and RGB. Each byte runs through every bank and the three fallback selector values.",
+  "sha256": {
+    "case.json": "79f495c640971615ab816134fe33f57714c484ddf3549db65d0af95163483a37",
+    "vectors.csv": "9d63bd6b15445f5e3eeecc17a493caae83b0a5b8a27c94649883f9abcc40b862",
+    "../../hdl/bidirectional_bus.sv": "e0c8c7558ccf97e48ff69e0343611c4887ad390bb147626da0c4ffae797238fc",
+    "top.sv": "babe10aeae872008d79727e2ba598d9c2d8ed8b8dc59d724a7745c1e7e2d9e47",
+    "generated/s6_capture.sv": "475175848ff0d5bcc3412541c6b565306567d12d179dc216a5cbc405b8d46cb9",
+    "../../spartan6/palette_rom.sv": "229e48e4689f82ebc75f192d3d586d3bfafe50220092ed97ff54820237995574",
+    "../../spartan6/capture-map.json": "df5fb42a37cab12f552a3906252d465affab79e9adb144b4e7825cef38e28848",
+    "../../spartan6/decode_capture.py": "9e2f790a543c36a69b970e48b81897ff9e348618a651a10a7afc3d3f959f9efc",
+    "../../spartan6/mandelbrot_image.py": "f2fa9c02254533cbcf9e8de07b7dfd22735effd4d0a90d30cf89427e1df3041d",
+    "generated/s6_palettes.hex": "46fe563c5fa3a234eb748aeeb3da9a2a8636d135378d962a10af86eab52a7fe8",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "startup",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 2202009600,
+      "enable": 4294967295,
+      "expected_value": 2202009600,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "read_enable",
+      "time_ns": 10,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 1790967808,
+      "enable": 4294967295,
+      "expected_value": 1790967808,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "read_latched",
+      "time_ns": 15,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 1443454976,
+      "enable": 4294967295,
+      "expected_value": 1443454976,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "clocked_color",
+      "time_ns": 20,
+      "rising_edges": [
+        4,
+        0
+      ],
+      "value": 2500419807,
+      "enable": 4294967295,
+      "expected_value": 2500419807,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "write_cleared",
+      "time_ns": 40,
+      "rising_edges": [
+        8,
+        0
+      ],
+      "value": 1447035103,
+      "enable": 4294967295,
+      "expected_value": 1447035103,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "complement_latched",
+      "time_ns": 65,
+      "rising_edges": [
+        13,
+        0
+      ],
+      "value": 1443270656,
+      "enable": 4294967295,
+      "expected_value": 1443270656,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "idle_cleared",
+      "time_ns": 90,
+      "rising_edges": [
+        18,
+        0
+      ],
+      "value": 1442840819,
+      "enable": 4294967295,
+      "expected_value": 1442840819,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "bank_switch",
+      "time_ns": 25600,
+      "rising_edges": [
+        5120,
+        0
+      ],
+      "value": 2202009600,
+      "enable": 4294967295,
+      "expected_value": 2202009600,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "rainbow_fallback",
+      "time_ns": 332800,
+      "rising_edges": [
+        66560,
+        0
+      ],
+      "value": 2202009600,
+      "enable": 4294967295,
+      "expected_value": 2202009600,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "wrapped",
+      "time_ns": 409600,
+      "rising_edges": [
+        81920,
+        0
+      ],
+      "value": 2202009600,
+      "enable": 4294967295,
+      "expected_value": 2202009600,
+      "expected_enable": 4294967295,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "bitstream": {
+    "frontend": "xc6slx9-mandelbrot",
+    "image_sha256": "ff774939f0e6814e089e2634825924b5ca0661e10ab63a872f1cf5186248d8c4",
+    "map_sha256": "df5fb42a37cab12f552a3906252d465affab79e9adb144b4e7825cef38e28848",
+    "capture": {
+      "reachable_states": 11,
+      "state_condition_byte_combinations": 22528
+    },
+    "palettes": {
+      "blocks_unpacked": 32,
+      "words_per_block": 1024,
+      "bits_per_word": 18,
+      "banks": [
+        "rainbow",
+        "roygold",
+        "polar",
+        "wild",
+        "tropic",
+        "stargate",
+        "rosewht",
+        "rose1",
+        "flowers3",
+        "candy",
+        "candy1",
+        "anet",
+        "caramel"
+      ],
+      "words_per_bank": 512,
+      "visible_entries_per_bank": 256
+    },
+    "filename": "mandlebrottop.bit"
+  },
+  "capture": {
+    "first_ns": 5,
+    "period_ns": 5,
+    "samples": 81920,
+    "sha256": "2669d5e349dd564fded7944a3b52d46613313fc925dc22fb2afe17d42b6711f7",
+    "golden_gzip_sha256": "f1ecab1546fd05889f4d80ac5896d4de5fbb7c512ce0b11062ebfc6c6cae9ca4",
+    "passed": true
+  }
+}

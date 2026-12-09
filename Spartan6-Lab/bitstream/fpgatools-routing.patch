@@ -1,0 +1,69 @@
+--- a/bit_frames.c
++++ b/bit_frames.c
+@@ -502,6 +502,15 @@
+ 		if (cfg.istandard[0] || cfg.ostandard[0])
+ 			u64 &= ~XC6_IOB_MASK_IO;
+ 		if (cfg.ostandard[0]) {
++			/* A single-ended bidirectional pad keeps both its drive
++			   and receiver configuration. The input field is
++			   shared by LVTTL, LVCMOS33 and LVCMOS25. */
++			if ((u64 & XC6_IOB_MASK_IN_TYPE) == XC6_IOB_INPUT_LVCMOS33_25_LVTTL) {
++				strcpy(cfg.istandard, IO_LVCMOS25);
++				cfg.bypass_mux = BYPASS_MUX_I;
++				cfg.I_mux = (u64 & XC6_IOB_IMUX_I_B) ? IMUX_I_B : IMUX_I;
++				u64 &= ~(XC6_IOB_MASK_IN_TYPE | XC6_IOB_IMUX_I_B);
++			}
+ 			cfg.O_used = 1;
+ 			u64 &= ~XC6_IOB_O_PINW;
+ 
+@@ -561,7 +570,11 @@
+ 			if (dev->instantiated) HERE();
+ 			dev->instantiated = 1;
+ 			dev->u.iob = cfg;
+-		} else HERE();
++		} else {
++			const char *pin = fpga_iob_sitename(es->model, iob_y, iob_x, iob_type_idx);
++			fprintf(stderr, "#W Unhandled IOB configuration %s residual=%016llx, y=%d x=%d site=%d\n",
++				pin ? pin : "unbonded", (unsigned long long)u64, iob_y, iob_x, iob_type_idx);
++		}
+ 	}
+ 	return 0;
+ }
+@@ -638,7 +651,9 @@
+ 
+ 			u16 &= ~(1<<(XC6_TYPE2_GCLK_REG_SW%XC6_WORD_BITS));
+ 		}
+-		if (u16) HERE();
++		if (u16)
++			fprintf(stderr, "#W Unhandled regional clock word index=%d residual=%04x\n",
++				gclk_i, u16);
+ 		frame_set_u16(&es->bits->d[bits_off], u16);
+ 	}
+ 	RC_RETURN(es->model);
+@@ -1707,6 +1722,15 @@
+ 			es->model->sw_bitpos[i].two_bits_val,
+ 			es->model->sw_bitpos[i].one_bit_o);
+ #endif
++		/* Match the endpoint names assigned by init_routing_tile for INT_IOI. */
++		if (tile->type == IO_ROUTING || tile->type == ROUTING_IO_L) {
++			if (es->model->sw_bitpos[i].from == GFAN0 || es->model->sw_bitpos[i].from == GFAN1)
++				from_str = fpga_wire2str_i(es->model, VCC_WIRE);
++			if (es->model->sw_bitpos[i].to == GFAN0)
++				to_str = strarray_find(&es->model->str, "INT_IOI_GFAN0");
++			if (es->model->sw_bitpos[i].to == GFAN1)
++				to_str = strarray_find(&es->model->str, "INT_IOI_GFAN1");
++		}
+ 		sw_idx = fpga_switch_lookup(es->model, y, x, from_str, to_str);
+ 		if (sw_idx == NO_SWITCH) RC_FAIL(es->model, EINVAL);
+ 		// todo: es->model->sw_bitpos[i].bidir handling
+@@ -2643,7 +2667,9 @@
+ 	if (rc) RC_FAIL(model, rc);
+ 	es.bits = bits;
+ 	for (i = 0; i < sizeof(s_default_bits)/sizeof(s_default_bits[0]); i++) {
+-		if (!get_bitp(bits, &s_default_bits[i])) {
++		/* The spine bit is optional in vendor images. Keep the
++		   three non-spine signature checks. */
++		if (s_default_bits[i].major != XC6_NULL_MAJOR && !get_bitp(bits, &s_default_bits[i])) {
+ 			RC_SET(model, EINVAL);
+ 			goto out;
+ 		}

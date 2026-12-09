@@ -1,0 +1,1168 @@
+{
+  "case": "tang-ff",
+  "title": "Tang Nano 20K flip-flop and data-pad pulls",
+  "clock_hz": [
+    27000000,
+    0
+  ],
+  "scope": "A package-driven clock, data, asynchronous or synchronous control and enable feed the routed register at X54Y46/DFF2. The connector observes raw pin 15 and the validity of Q and the data pad. Input pad 48 can be driven or released to its configured digital pull.",
+  "sha256": {
+    "case.json": "71715e314f4f9a01bef8522149406c0ebbf756b89d6dc9b80cae477a5b218932",
+    "vectors.csv": "660208fbe373bae1909c252902aa5caf203325fa7e49e341f2bb53a75a78c4e8",
+    "top.sv": "34673c9ff6d32615266747b5fa39d8bf2531db9e4d3dfa7e9f74d6b2cc7f7fef",
+    "generated/gw_ff.sv": "e37622185925c6a76695b99360f96a9b26d254c040227aed2cf0a6ffa302e54e",
+    "../../../TangNano20K-Renode/mapping-fixtures/feature_probe.cst": "13c1389bfaaf1e0702c4dd870e8a4829987b11bb7eff07bf5d24db39781d6107",
+    "../../gowin/ff_probe.py": "067f4f69d4c4b2a986430b410c15cbac212531fab77550ba92012e6df4690a23",
+    "../../gowin/frames.py": "27bf112cff8ff3630ca83619751a6bd215f3f3688e112538eb38a5f7de5bfe21",
+    "../../../TangNano20K-Renode/mapping-evidence/feature-sweep/feature-fuse-map.json": "cd7aa779c958f1ac0838b69abcbf42eb729ef0c04f0cb9a45784b8a4d8042578",
+    "../../../TangNano20K-Renode/mapping-evidence/feature-sweep/routed.json": "2f12b69e116f81f0cb1dfd1ab2b5d0075935ee38577ff7cd965e7e45bf486625",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "original_0",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 20,
+      "enable": 30,
+      "expected_value": 20,
+      "expected_enable": 30,
+      "passed": true
+    },
+    {
+      "label": "original_1",
+      "time_ns": 7,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 20,
+      "enable": 30,
+      "expected_value": 20,
+      "expected_enable": 30,
+      "passed": true
+    },
+    {
+      "label": "original_2",
+      "time_ns": 14,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_3",
+      "time_ns": 21,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_4",
+      "time_ns": 28,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_5",
+      "time_ns": 35,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_6",
+      "time_ns": 42,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_7",
+      "time_ns": 49,
+      "rising_edges": [
+        1,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_8",
+      "time_ns": 56,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_9",
+      "time_ns": 63,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_10",
+      "time_ns": 70,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_11",
+      "time_ns": 77,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_12",
+      "time_ns": 84,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_13",
+      "time_ns": 91,
+      "rising_edges": [
+        2,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_14",
+      "time_ns": 98,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_15",
+      "time_ns": 105,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_16",
+      "time_ns": 112,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_17",
+      "time_ns": 119,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_18",
+      "time_ns": 126,
+      "rising_edges": [
+        3,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_19",
+      "time_ns": 133,
+      "rising_edges": [
+        4,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_20",
+      "time_ns": 140,
+      "rising_edges": [
+        4,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "original_21",
+      "time_ns": 147,
+      "rising_edges": [
+        4,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0000_0",
+      "time_ns": 154,
+      "rising_edges": [
+        4,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0000_1",
+      "time_ns": 161,
+      "rising_edges": [
+        4,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0000_2",
+      "time_ns": 168,
+      "rising_edges": [
+        5,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0000_3",
+      "time_ns": 175,
+      "rising_edges": [
+        5,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0001_0",
+      "time_ns": 182,
+      "rising_edges": [
+        5,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0001_1",
+      "time_ns": 189,
+      "rising_edges": [
+        5,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0001_2",
+      "time_ns": 196,
+      "rising_edges": [
+        5,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0001_3",
+      "time_ns": 203,
+      "rising_edges": [
+        5,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0010_0",
+      "time_ns": 210,
+      "rising_edges": [
+        6,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0010_1",
+      "time_ns": 217,
+      "rising_edges": [
+        6,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0010_2",
+      "time_ns": 224,
+      "rising_edges": [
+        6,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0010_3",
+      "time_ns": 231,
+      "rising_edges": [
+        6,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0011_0",
+      "time_ns": 238,
+      "rising_edges": [
+        6,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0011_1",
+      "time_ns": 245,
+      "rising_edges": [
+        7,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0011_2",
+      "time_ns": 252,
+      "rising_edges": [
+        7,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0011_3",
+      "time_ns": 259,
+      "rising_edges": [
+        7,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0100_0",
+      "time_ns": 266,
+      "rising_edges": [
+        7,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0100_1",
+      "time_ns": 273,
+      "rising_edges": [
+        7,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0100_2",
+      "time_ns": 280,
+      "rising_edges": [
+        8,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0100_3",
+      "time_ns": 287,
+      "rising_edges": [
+        8,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0101_0",
+      "time_ns": 294,
+      "rising_edges": [
+        8,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0101_1",
+      "time_ns": 301,
+      "rising_edges": [
+        8,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0101_2",
+      "time_ns": 308,
+      "rising_edges": [
+        8,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0101_3",
+      "time_ns": 315,
+      "rising_edges": [
+        9,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0110_0",
+      "time_ns": 322,
+      "rising_edges": [
+        9,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0110_1",
+      "time_ns": 329,
+      "rising_edges": [
+        9,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0110_2",
+      "time_ns": 336,
+      "rising_edges": [
+        9,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0110_3",
+      "time_ns": 343,
+      "rising_edges": [
+        9,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0111_0",
+      "time_ns": 350,
+      "rising_edges": [
+        9,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0111_1",
+      "time_ns": 357,
+      "rising_edges": [
+        10,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0111_2",
+      "time_ns": 364,
+      "rising_edges": [
+        10,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_0111_3",
+      "time_ns": 371,
+      "rising_edges": [
+        10,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1000_0",
+      "time_ns": 378,
+      "rising_edges": [
+        10,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1000_1",
+      "time_ns": 385,
+      "rising_edges": [
+        10,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1000_2",
+      "time_ns": 392,
+      "rising_edges": [
+        11,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1000_3",
+      "time_ns": 399,
+      "rising_edges": [
+        11,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1001_0",
+      "time_ns": 406,
+      "rising_edges": [
+        11,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1001_1",
+      "time_ns": 413,
+      "rising_edges": [
+        11,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1001_2",
+      "time_ns": 420,
+      "rising_edges": [
+        11,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1001_3",
+      "time_ns": 427,
+      "rising_edges": [
+        12,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1010_0",
+      "time_ns": 434,
+      "rising_edges": [
+        12,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1010_1",
+      "time_ns": 441,
+      "rising_edges": [
+        12,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1010_2",
+      "time_ns": 448,
+      "rising_edges": [
+        12,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1010_3",
+      "time_ns": 455,
+      "rising_edges": [
+        12,
+        0
+      ],
+      "value": 28,
+      "enable": 31,
+      "expected_value": 28,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1011_0",
+      "time_ns": 462,
+      "rising_edges": [
+        12,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1011_1",
+      "time_ns": 469,
+      "rising_edges": [
+        13,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1011_2",
+      "time_ns": 476,
+      "rising_edges": [
+        13,
+        0
+      ],
+      "value": 30,
+      "enable": 31,
+      "expected_value": 30,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1011_3",
+      "time_ns": 483,
+      "rising_edges": [
+        13,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1100_0",
+      "time_ns": 490,
+      "rising_edges": [
+        13,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1100_1",
+      "time_ns": 497,
+      "rising_edges": [
+        13,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1100_2",
+      "time_ns": 504,
+      "rising_edges": [
+        14,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1100_3",
+      "time_ns": 511,
+      "rising_edges": [
+        14,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1101_0",
+      "time_ns": 518,
+      "rising_edges": [
+        14,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1101_1",
+      "time_ns": 525,
+      "rising_edges": [
+        14,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1101_2",
+      "time_ns": 532,
+      "rising_edges": [
+        14,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1101_3",
+      "time_ns": 539,
+      "rising_edges": [
+        15,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1110_0",
+      "time_ns": 546,
+      "rising_edges": [
+        15,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1110_1",
+      "time_ns": 553,
+      "rising_edges": [
+        15,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1110_2",
+      "time_ns": 560,
+      "rising_edges": [
+        15,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1110_3",
+      "time_ns": 567,
+      "rising_edges": [
+        15,
+        0
+      ],
+      "value": 29,
+      "enable": 31,
+      "expected_value": 29,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1111_0",
+      "time_ns": 574,
+      "rising_edges": [
+        15,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1111_1",
+      "time_ns": 581,
+      "rising_edges": [
+        16,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1111_2",
+      "time_ns": 588,
+      "rising_edges": [
+        16,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    },
+    {
+      "label": "pad_1111_3",
+      "time_ns": 595,
+      "rising_edges": [
+        16,
+        0
+      ],
+      "value": 31,
+      "enable": 31,
+      "expected_value": 31,
+      "expected_enable": 31,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "bitstream": {
+    "image_sha256": "1bff0a61151696595f3d71772b72d27b9301b6fb57359dddca0a96adb4070eab",
+    "map_sha256": "cd7aa779c958f1ac0838b69abcbf42eb729ef0c04f0cb9a45784b8a4d8042578",
+    "routed_sha256": "2f12b69e116f81f0cb1dfd1ab2b5d0075935ee38577ff7cd965e7e45bf486625",
+    "part": "GW2AR-LV18QN88C8/I7",
+    "frontend": "gw2a18c-ff-probe",
+    "bel": "X54Y46/DFF2",
+    "data_pad_bel": "X55Y48/IOBB",
+    "pins": {
+      "clk": 42,
+      "d": 48,
+      "control": 87,
+      "ce": 88,
+      "q": 15
+    },
+    "controls": {
+      "falling": true,
+      "asynchronous": true,
+      "set_high": true,
+      "pull": "UP"
+    },
+    "startup": "Q is unknown until a defined capture or control",
+    "filename": "holdout.fs"
+  }
+}

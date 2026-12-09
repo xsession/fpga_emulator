@@ -1,0 +1,112 @@
+{
+  "case": "tang-blink",
+  "title": "Tang Nano 20K LED0",
+  "clock_hz": [
+    27000000,
+    0
+  ],
+  "scope": "Oscillator pad 4 through the decoded counter to the raw active-low pad 15.",
+  "sha256": {
+    "case.json": "986e858ca774c154df0fb3e702b2fc71d55e7a7ca48c4d0fa13ba3250d1ed0e3",
+    "vectors.csv": "954500135d4b1b8313ccb4faa221766d6cfe8ec658be53668c4ccd59259bca14",
+    "model.v": "0f7e2e0aa8e9697aa226b011d94e87bff0e6fabd577a6302bf0b55829b5230d5",
+    "top.sv": "081911f8047ff02a5b09005db756d18d5692dc8c5800c267cb419800489f5c3b",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "boot",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "before_1",
+      "time_ns": 500000055,
+      "rising_edges": [
+        13500001,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "after_1",
+      "time_ns": 500000056,
+      "rising_edges": [
+        13500002,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "before_2",
+      "time_ns": 1000000092,
+      "rising_edges": [
+        27000002,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "after_2",
+      "time_ns": 1000000093,
+      "rising_edges": [
+        27000003,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "before_3",
+      "time_ns": 1500000129,
+      "rising_edges": [
+        40500003,
+        0
+      ],
+      "value": 1,
+      "enable": 1,
+      "expected_value": 1,
+      "expected_enable": 1,
+      "passed": true
+    },
+    {
+      "label": "after_3",
+      "time_ns": 1500000130,
+      "rising_edges": [
+        40500004,
+        0
+      ],
+      "value": 0,
+      "enable": 1,
+      "expected_value": 0,
+      "expected_enable": 1,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

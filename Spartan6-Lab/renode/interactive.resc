@@ -1,0 +1,2 @@
+include $ORIGIN/setup.resc
+showAnalyzer sysbus.usart2

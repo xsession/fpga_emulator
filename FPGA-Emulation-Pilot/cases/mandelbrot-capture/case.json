@@ -1,0 +1,13 @@
+{
+  "title": "Papilio Duo SRAM pin to palette sweep",
+  "clock_hz": [200000000, 0],
+  "hdl": ["../../hdl/bidirectional_bus.sv", "top.sv"],
+  "bitstream": {
+    "frontend": "xc6slx9-mandelbrot",
+    "image": "../mandelbrot-video/upstream/mandlebrottop.bit",
+    "map": "../../spartan6/capture-map.json",
+    "modules": ["capture", "palettes"]
+  },
+  "scope": "A test fixture drives the eight resolved SRAM data pads and the three decoded branch inputs. The recovered FSM, SRAM capture registers and palette memories produce the observed state, address and RGB. Each byte runs through every bank and the three fallback selector values.",
+  "capture": {"arm_ns": 0, "period_ns": 5, "count": 81920, "golden_gzip": "sweep.golden.gz"}
+}

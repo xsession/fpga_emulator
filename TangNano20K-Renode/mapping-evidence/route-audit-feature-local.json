@@ -1,0 +1,1912 @@
+{
+  "schema": 1,
+  "part": "GW2AR-LV18QN88C8/I7",
+  "family": "GW2A-18C",
+  "database_sha256": "e9be6e9e596ff2a9dfef94572061d05a8f59033e55f63d884cd10db91caa3c30",
+  "apycula": "0.32",
+  "routed_sha256": "2f12b69e116f81f0cb1dfd1ab2b5d0075935ee38577ff7cd965e7e45bf486625",
+  "bitstream_sha256": "5d70760448ff81b3f2b89f63f2f296c708c0b6b7630afafb087414040126273b",
+  "net": null,
+  "strict": true,
+  "passed": true,
+  "counts": {
+    "records": 33,
+    "records_with_required_bits": 32,
+    "records_by_kind": {
+      "data_mux": 32,
+      "dff_local_or_passthrough": 1
+    },
+    "unresolved_records": 0,
+    "distinct_required_bits": 116,
+    "distinct_missing_bits": 0
+  },
+  "missing_frame_bits": [],
+  "routes": [
+    {
+      "net": "u_probe$conn$D",
+      "pip": "X54Y46/XD2/F2",
+      "wire": "X54Y46/XD2",
+      "strength": "1",
+      "kind": "dff_local_or_passthrough",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "F2",
+      "destination": "XD2",
+      "bits": []
+    },
+    {
+      "net": "$PACKER_VCC",
+      "pip": "X50Y27/C4/E230",
+      "wire": "X50Y27/C4",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        27,
+        50
+      ],
+      "source": "E230",
+      "destination": "C4",
+      "bits": [
+        {
+          "tile_bit": [
+            16,
+            42
+          ],
+          "frame_bit": [
+            674,
+            3050
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            16,
+            43
+          ],
+          "frame_bit": [
+            674,
+            3051
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            17,
+            45
+          ],
+          "frame_bit": [
+            675,
+            3053
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            19,
+            43
+          ],
+          "frame_bit": [
+            677,
+            3051
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "$PACKER_VCC",
+      "pip": "X50Y27/E230/VCC",
+      "wire": "X50Y27/E230",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        27,
+        50
+      ],
+      "source": "VCC",
+      "destination": "E230",
+      "bits": [
+        {
+          "tile_bit": [
+            16,
+            29
+          ],
+          "frame_bit": [
+            674,
+            3037
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            16,
+            30
+          ],
+          "frame_bit": [
+            674,
+            3038
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            17,
+            27
+          ],
+          "frame_bit": [
+            675,
+            3035
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            18,
+            31
+          ],
+          "frame_bit": [
+            676,
+            3039
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X54Y46/E810/Q2",
+      "wire": "X54Y46/E810",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "Q2",
+      "destination": "E810",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            15
+          ],
+          "frame_bit": [
+            1122,
+            3263
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            1,
+            17
+          ],
+          "frame_bit": [
+            1123,
+            3265
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X49Y46/W820/W818",
+      "wire": "X49Y46/W820",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        49
+      ],
+      "source": "W818",
+      "destination": "W820",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            25
+          ],
+          "frame_bit": [
+            1122,
+            2973
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            26
+          ],
+          "frame_bit": [
+            1122,
+            2974
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            23
+          ],
+          "frame_bit": [
+            1124,
+            2971
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            27
+          ],
+          "frame_bit": [
+            1124,
+            2975
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X41Y46/W820/W828",
+      "wire": "X41Y46/W820",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        41
+      ],
+      "source": "W828",
+      "destination": "W820",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            25
+          ],
+          "frame_bit": [
+            1122,
+            2493
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            26
+          ],
+          "frame_bit": [
+            1122,
+            2494
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            24
+          ],
+          "frame_bit": [
+            1124,
+            2492
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            27
+          ],
+          "frame_bit": [
+            1124,
+            2495
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X33Y46/W820/W828",
+      "wire": "X33Y46/W820",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        33
+      ],
+      "source": "W828",
+      "destination": "W820",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            25
+          ],
+          "frame_bit": [
+            1122,
+            2013
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            26
+          ],
+          "frame_bit": [
+            1122,
+            2014
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            24
+          ],
+          "frame_bit": [
+            1124,
+            2012
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            27
+          ],
+          "frame_bit": [
+            1124,
+            2015
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X25Y46/W830/W828",
+      "wire": "X25Y46/W830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        25
+      ],
+      "source": "W828",
+      "destination": "W830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            34
+          ],
+          "frame_bit": [
+            1122,
+            1542
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            35
+          ],
+          "frame_bit": [
+            1122,
+            1543
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            32
+          ],
+          "frame_bit": [
+            1124,
+            1540
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            36
+          ],
+          "frame_bit": [
+            1124,
+            1544
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X17Y46/W830/W838",
+      "wire": "X17Y46/W830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        17
+      ],
+      "source": "W838",
+      "destination": "W830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            34
+          ],
+          "frame_bit": [
+            1122,
+            1062
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            35
+          ],
+          "frame_bit": [
+            1122,
+            1063
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            33
+          ],
+          "frame_bit": [
+            1124,
+            1061
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            36
+          ],
+          "frame_bit": [
+            1124,
+            1064
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X9Y46/W800/W838",
+      "wire": "X9Y46/W800",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        9
+      ],
+      "source": "W838",
+      "destination": "W800",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            7
+          ],
+          "frame_bit": [
+            1122,
+            555
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            8
+          ],
+          "frame_bit": [
+            1122,
+            556
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            5
+          ],
+          "frame_bit": [
+            1124,
+            553
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            9
+          ],
+          "frame_bit": [
+            1124,
+            557
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X1Y46/W130/W808",
+      "wire": "X1Y46/W130",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        1
+      ],
+      "source": "W808",
+      "destination": "W130",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            43
+          ],
+          "frame_bit": [
+            1122,
+            111
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            44
+          ],
+          "frame_bit": [
+            1122,
+            112
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            43
+          ],
+          "frame_bit": [
+            1124,
+            111
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            3,
+            41
+          ],
+          "frame_bit": [
+            1125,
+            109
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "u_probe_Q",
+      "pip": "X0Y46/A0/W131",
+      "wire": "X0Y46/A0",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        0
+      ],
+      "source": "W131",
+      "destination": "A0",
+      "bits": [
+        {
+          "tile_bit": [
+            16,
+            8
+          ],
+          "frame_bit": [
+            1138,
+            8
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            16,
+            9
+          ],
+          "frame_bit": [
+            1138,
+            9
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            16,
+            12
+          ],
+          "frame_bit": [
+            1138,
+            12
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            17,
+            11
+          ],
+          "frame_bit": [
+            1139,
+            11
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "d_IBUF_I_O",
+      "pip": "X55Y48/EW20/Q6",
+      "wire": "X55Y48/EW20",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        48,
+        55
+      ],
+      "source": "Q6",
+      "destination": "EW20",
+      "bits": [
+        {
+          "tile_bit": [
+            4,
+            7
+          ],
+          "frame_bit": [
+            1174,
+            3315
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            4,
+            8
+          ],
+          "frame_bit": [
+            1174,
+            3316
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            6,
+            5
+          ],
+          "frame_bit": [
+            1176,
+            3313
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            6,
+            9
+          ],
+          "frame_bit": [
+            1176,
+            3317
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "d_IBUF_I_O",
+      "pip": "X54Y48/N220/W121",
+      "wire": "X54Y48/N220",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        48,
+        54
+      ],
+      "source": "W121",
+      "destination": "N220",
+      "bits": [
+        {
+          "tile_bit": [
+            12,
+            39
+          ],
+          "frame_bit": [
+            1182,
+            3287
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            15,
+            37
+          ],
+          "frame_bit": [
+            1185,
+            3285
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "d_IBUF_I_O",
+      "pip": "X54Y46/D2/N222",
+      "wire": "X54Y46/D2",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "N222",
+      "destination": "D2",
+      "bits": [
+        {
+          "tile_bit": [
+            12,
+            33
+          ],
+          "frame_bit": [
+            1134,
+            3281
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            12,
+            34
+          ],
+          "frame_bit": [
+            1134,
+            3282
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            13,
+            31
+          ],
+          "frame_bit": [
+            1135,
+            3279
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            15,
+            34
+          ],
+          "frame_bit": [
+            1137,
+            3282
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "control_IBUF_I_O",
+      "pip": "X55Y29/S830/Q6",
+      "wire": "X55Y29/S830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        29,
+        55
+      ],
+      "source": "Q6",
+      "destination": "S830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            37
+          ],
+          "frame_bit": [
+            708,
+            3345
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            38
+          ],
+          "frame_bit": [
+            708,
+            3346
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            38
+          ],
+          "frame_bit": [
+            710,
+            3346
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            3,
+            38
+          ],
+          "frame_bit": [
+            711,
+            3346
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "control_IBUF_I_O",
+      "pip": "X55Y37/S830/S838",
+      "wire": "X55Y37/S830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        37,
+        55
+      ],
+      "source": "S838",
+      "destination": "S830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            37
+          ],
+          "frame_bit": [
+            904,
+            3345
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            38
+          ],
+          "frame_bit": [
+            904,
+            3346
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            37
+          ],
+          "frame_bit": [
+            906,
+            3345
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            40
+          ],
+          "frame_bit": [
+            906,
+            3348
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "control_IBUF_I_O",
+      "pip": "X55Y45/S100/S838",
+      "wire": "X55Y45/S100",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        45,
+        55
+      ],
+      "source": "S838",
+      "destination": "S100",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            57
+          ],
+          "frame_bit": [
+            1096,
+            3365
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            58
+          ],
+          "frame_bit": [
+            1096,
+            3366
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            1,
+            57
+          ],
+          "frame_bit": [
+            1097,
+            3365
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            3,
+            55
+          ],
+          "frame_bit": [
+            1099,
+            3363
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "control_IBUF_I_O",
+      "pip": "X55Y46/E200/S101",
+      "wire": "X55Y46/E200",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        55
+      ],
+      "source": "S101",
+      "destination": "E200",
+      "bits": [
+        {
+          "tile_bit": [
+            16,
+            39
+          ],
+          "frame_bit": [
+            1138,
+            3347
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            19,
+            37
+          ],
+          "frame_bit": [
+            1141,
+            3345
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "control_IBUF_I_O",
+      "pip": "X54Y46/X05/W202",
+      "wire": "X54Y46/X05",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "W202",
+      "destination": "X05",
+      "bits": [
+        {
+          "tile_bit": [
+            4,
+            16
+          ],
+          "frame_bit": [
+            1126,
+            3264
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            4,
+            17
+          ],
+          "frame_bit": [
+            1126,
+            3265
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            5,
+            15
+          ],
+          "frame_bit": [
+            1127,
+            3263
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            6,
+            15
+          ],
+          "frame_bit": [
+            1128,
+            3263
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "control_IBUF_I_O",
+      "pip": "X54Y46/LSR1/X05",
+      "wire": "X54Y46/LSR1",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "X05",
+      "destination": "LSR1",
+      "bits": [
+        {
+          "tile_bit": [
+            4,
+            2
+          ],
+          "frame_bit": [
+            1126,
+            3250
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            6,
+            4
+          ],
+          "frame_bit": [
+            1128,
+            3252
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "clk_IBUF_I_O",
+      "pip": "X41Y54/S830/Q6",
+      "wire": "X41Y54/S830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        54,
+        41
+      ],
+      "source": "Q6",
+      "destination": "S830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            37
+          ],
+          "frame_bit": [
+            1314,
+            2505
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            38
+          ],
+          "frame_bit": [
+            1314,
+            2506
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            38
+          ],
+          "frame_bit": [
+            1316,
+            2506
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            3,
+            38
+          ],
+          "frame_bit": [
+            1317,
+            2506
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "clk_IBUF_I_O",
+      "pip": "X41Y47/E830/N838",
+      "wire": "X41Y47/E830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        47,
+        41
+      ],
+      "source": "N838",
+      "destination": "E830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            32
+          ],
+          "frame_bit": [
+            1146,
+            2500
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            33
+          ],
+          "frame_bit": [
+            1146,
+            2501
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            1,
+            36
+          ],
+          "frame_bit": [
+            1147,
+            2504
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            35
+          ],
+          "frame_bit": [
+            1148,
+            2503
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "clk_IBUF_I_O",
+      "pip": "X49Y47/E800/E838",
+      "wire": "X49Y47/E800",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        47,
+        49
+      ],
+      "source": "E838",
+      "destination": "E800",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            5
+          ],
+          "frame_bit": [
+            1146,
+            2953
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            6
+          ],
+          "frame_bit": [
+            1146,
+            2954
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            1,
+            5
+          ],
+          "frame_bit": [
+            1147,
+            2953
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            3,
+            8
+          ],
+          "frame_bit": [
+            1149,
+            2956
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "clk_IBUF_I_O",
+      "pip": "X54Y47/N200/W808",
+      "wire": "X54Y47/N200",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        47,
+        54
+      ],
+      "source": "W808",
+      "destination": "N200",
+      "bits": [
+        {
+          "tile_bit": [
+            12,
+            48
+          ],
+          "frame_bit": [
+            1158,
+            3296
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            12,
+            50
+          ],
+          "frame_bit": [
+            1158,
+            3298
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            12,
+            51
+          ],
+          "frame_bit": [
+            1158,
+            3299
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            15,
+            48
+          ],
+          "frame_bit": [
+            1161,
+            3296
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "clk_IBUF_I_O",
+      "pip": "X54Y46/X01/N201",
+      "wire": "X54Y46/X01",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "N201",
+      "destination": "X01",
+      "bits": [
+        {
+          "tile_bit": [
+            4,
+            15
+          ],
+          "frame_bit": [
+            1126,
+            3263
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            7,
+            15
+          ],
+          "frame_bit": [
+            1129,
+            3263
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "clk_IBUF_I_O",
+      "pip": "X54Y46/CLK1/X01",
+      "wire": "X54Y46/CLK1",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "X01",
+      "destination": "CLK1",
+      "bits": [
+        {
+          "tile_bit": [
+            4,
+            43
+          ],
+          "frame_bit": [
+            1126,
+            3291
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            4,
+            46
+          ],
+          "frame_bit": [
+            1126,
+            3294
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            5,
+            44
+          ],
+          "frame_bit": [
+            1127,
+            3292
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            6,
+            44
+          ],
+          "frame_bit": [
+            1128,
+            3292
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "ce_IBUF_I_O",
+      "pip": "X55Y29/W130/F6",
+      "wire": "X55Y29/W130",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        29,
+        55
+      ],
+      "source": "F6",
+      "destination": "W130",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            44
+          ],
+          "frame_bit": [
+            708,
+            3352
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            43
+          ],
+          "frame_bit": [
+            710,
+            3351
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "ce_IBUF_I_O",
+      "pip": "X54Y29/S830/W131",
+      "wire": "X54Y29/S830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        29,
+        54
+      ],
+      "source": "W131",
+      "destination": "S830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            37
+          ],
+          "frame_bit": [
+            708,
+            3285
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            38
+          ],
+          "frame_bit": [
+            708,
+            3286
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            40
+          ],
+          "frame_bit": [
+            710,
+            3288
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            3,
+            38
+          ],
+          "frame_bit": [
+            711,
+            3286
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "ce_IBUF_I_O",
+      "pip": "X54Y37/S830/S838",
+      "wire": "X54Y37/S830",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        37,
+        54
+      ],
+      "source": "S838",
+      "destination": "S830",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            37
+          ],
+          "frame_bit": [
+            904,
+            3285
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            38
+          ],
+          "frame_bit": [
+            904,
+            3286
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            37
+          ],
+          "frame_bit": [
+            906,
+            3285
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            40
+          ],
+          "frame_bit": [
+            906,
+            3288
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "ce_IBUF_I_O",
+      "pip": "X54Y45/S250/S838",
+      "wire": "X54Y45/S250",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        45,
+        54
+      ],
+      "source": "S838",
+      "destination": "S250",
+      "bits": [
+        {
+          "tile_bit": [
+            16,
+            17
+          ],
+          "frame_bit": [
+            1112,
+            3265
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            16,
+            20
+          ],
+          "frame_bit": [
+            1112,
+            3268
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            17,
+            17
+          ],
+          "frame_bit": [
+            1113,
+            3265
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            18,
+            17
+          ],
+          "frame_bit": [
+            1114,
+            3265
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "ce_IBUF_I_O",
+      "pip": "X54Y46/X06/S251",
+      "wire": "X54Y46/X06",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "S251",
+      "destination": "X06",
+      "bits": [
+        {
+          "tile_bit": [
+            4,
+            27
+          ],
+          "frame_bit": [
+            1126,
+            3275
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            4,
+            28
+          ],
+          "frame_bit": [
+            1126,
+            3276
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            6,
+            26
+          ],
+          "frame_bit": [
+            1128,
+            3274
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            7,
+            28
+          ],
+          "frame_bit": [
+            1129,
+            3276
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    },
+    {
+      "net": "ce_IBUF_I_O",
+      "pip": "X54Y46/CE1/X06",
+      "wire": "X54Y46/CE1",
+      "strength": "1",
+      "kind": "data_mux",
+      "tile": [
+        46,
+        54
+      ],
+      "source": "X06",
+      "destination": "CE1",
+      "bits": [
+        {
+          "tile_bit": [
+            0,
+            2
+          ],
+          "frame_bit": [
+            1122,
+            3250
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            0,
+            3
+          ],
+          "frame_bit": [
+            1122,
+            3251
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            1
+          ],
+          "frame_bit": [
+            1124,
+            3249
+          ],
+          "expected": 1,
+          "observed": 1
+        },
+        {
+          "tile_bit": [
+            2,
+            4
+          ],
+          "frame_bit": [
+            1124,
+            3252
+          ],
+          "expected": 1,
+          "observed": 1
+        }
+      ]
+    }
+  ]
+}

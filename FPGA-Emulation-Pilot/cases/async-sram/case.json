@@ -1,0 +1,6 @@
+{
+  "title": "Asynchronous SRAM and bidirectional bus conformance",
+  "clock_hz": [1000000, 0],
+  "hdl": ["../../hdl/async_sram.sv", "../../hdl/bidirectional_bus.sv", "top.sv"],
+  "scope": "Five address pins, eight bidirectional lanes, CE/OE/WE. Value comparison is masked by known bits. The high three bytes expose the memory driver, overlapping enables and conflicting levels."
+}

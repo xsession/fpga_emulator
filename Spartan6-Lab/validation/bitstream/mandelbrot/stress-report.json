@@ -1,0 +1,3049 @@
+{
+  "schema": 3,
+  "board": "Papilio Duo LX9",
+  "package": "XC6SLX9-TQG144",
+  "source_url": "https://github.com/elkayem/Mandelbrot-Explorer.git",
+  "source_commit": "264d275543c7eb54e194099491bbfbe7d7740ba6",
+  "fpgatools_commit": "b7fdb3e48edf7548ef4f2c38c66aa5bcc879c616",
+  "image_sha256": "ff774939f0e6814e089e2634825924b5ca0661e10ab63a872f1cf5186248d8c4",
+  "full_fabric_decode": {
+    "exit_code": 1,
+    "floorplan_written": false,
+    "required_bits_clear_row_major_minor_bit": [
+      [
+        0,
+        0,
+        3,
+        66
+      ],
+      [
+        2,
+        0,
+        3,
+        66
+      ]
+    ],
+    "errors": [
+      "#E Internal error in bit_frames.c:2647"
+    ],
+    "first_blocker": "Pinned fpgatools default-bit check before routing extraction"
+  },
+  "routing_export": {
+    "programmed_switches": 23250,
+    "bidirectional_switches": 279,
+    "floorplan_sha256": "a1a6e7838b520c6ff9ad7c1a60e73455c6d1735af18cf9c48351a1d511600db1",
+    "routing_patch_sha256": "bc37f2f0398c0c5cd3dfd2e9ab9c51e83eae8215140b0f090c638b0b08b16922",
+    "sram_data_pins_with_decoded_input_and_output": {
+      "DIO[0]": "P14",
+      "DIO[1]": "P15",
+      "DIO[2]": "P16",
+      "DIO[3]": "P17",
+      "DIO[4]": "P21",
+      "DIO[5]": "P22",
+      "DIO[6]": "P23",
+      "DIO[7]": "P24"
+    },
+    "palette_clock_routes": [
+      {
+        "palette": "rainbow",
+        "bram_tile_y_x": [
+          35,
+          35
+        ],
+        "bram_half": 0,
+        "bram_clock_input": "BRAM_CLK0_INT1",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            34,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "roygold",
+        "bram_tile_y_x": [
+          31,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            29,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "polar",
+        "bram_tile_y_x": [
+          31,
+          35
+        ],
+        "bram_half": 0,
+        "bram_clock_input": "BRAM_CLK0_INT1",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            30,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "wild",
+        "bram_tile_y_x": [
+          35,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            33,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "tropic",
+        "bram_tile_y_x": [
+          22,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            20,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "stargate",
+        "bram_tile_y_x": [
+          26,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            24,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "rosewht",
+        "bram_tile_y_x": [
+          26,
+          35
+        ],
+        "bram_half": 0,
+        "bram_clock_input": "BRAM_CLK0_INT1",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            25,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "rose1",
+        "bram_tile_y_x": [
+          22,
+          35
+        ],
+        "bram_half": 0,
+        "bram_clock_input": "BRAM_CLK0_INT1",
+        "switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            27,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            21,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "flowers3",
+        "bram_tile_y_x": [
+          49,
+          35
+        ],
+        "bram_half": 0,
+        "bram_clock_input": "BRAM_CLK0_INT1",
+        "switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            45,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            48,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "candy",
+        "bram_tile_y_x": [
+          49,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            45,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            47,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "candy1",
+        "bram_tile_y_x": [
+          44,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            45,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            42,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "anet",
+        "bram_tile_y_x": [
+          44,
+          35
+        ],
+        "bram_half": 0,
+        "bram_clock_input": "BRAM_CLK0_INT1",
+        "switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            45,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            43,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "palette": "caramel",
+        "bram_tile_y_x": [
+          40,
+          35
+        ],
+        "bram_half": 1,
+        "bram_clock_input": "BRAM_CLK0_INT2",
+        "switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_R12"
+          ],
+          [
+            45,
+            33,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            38,
+            33,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      }
+    ],
+    "remaining_diagnostics": [
+      "#W Unhandled regional clock word index=10 residual=0002"
+    ]
+  },
+  "clock_route": {
+    "board_clock_pad": "P94",
+    "board_clock_hz": 32000000,
+    "input": "East ILOGIC DFB \u2192 BUFIO2[1] bypass \u2192 north PLL CLKIN1",
+    "feedback": "PLL CLKFBOUT \u2192 CMT channel 2 \u2192 BUFGMUX2 I0 \u2192 east BUFIO2FB[1] \u2192 CLKFBIN",
+    "output": "PLL CLKOUT0 \u2192 CMT channel 11 \u2192 BUFGMUX12 I0 \u2192 GCLK12",
+    "fields": {
+      "bufio2_1_pad_input": 2,
+      "bufio2_1_enabled": 1,
+      "bufio2_1_cmt_enabled": 1,
+      "bufio2_1_divide_bypass_n": 0,
+      "bufio2fb_1_input": 2,
+      "bufio2fb_1_enabled": 1,
+      "bufio2fb_1_divide_bypass_n": 0,
+      "pll_enabled": 1,
+      "pll_clkin_pair": 10,
+      "pll_clkin_static": 0,
+      "pll_clkin_dynamic": 0,
+      "pll_feedback_input": 10,
+      "pll_feedback_enabled": 1,
+      "pll_divclk_enabled": 1,
+      "pll_clkout0_enabled": 1,
+      "pll_cmt_out2": 10,
+      "pll_cmt_out11": 18,
+      "pll_forward_2": 1,
+      "pll_forward_11": 1,
+      "dcm_forward_2": 0,
+      "dcm_forward_11": 0,
+      "bufg2_i0_mux": 2,
+      "bufg12_i0_mux": 2,
+      "bufg2_select_pullup_mux": 0,
+      "bufg12_select_pullup_mux": 0,
+      "bufg2_select_invert_n": 0,
+      "bufg12_select_invert_n": 0
+    },
+    "counter_high_low_bypass": {
+      "feedback": [
+        12,
+        13,
+        0
+      ],
+      "input": [
+        1,
+        1,
+        1
+      ],
+      "output0": [
+        2,
+        2,
+        0
+      ]
+    },
+    "multiply": 25,
+    "input_divide": 1,
+    "output0_divide": 4,
+    "output0_hz": 200000000
+  },
+  "hard_blocks": {
+    "palette_ports": [
+      {
+        "palette": "rainbow",
+        "tile_row_from_south": 32,
+        "half": 0,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 459156,
+          "enable_a": 459137,
+          "reset_a": 459156,
+          "write_enable_a0": 431951,
+          "write_enable_a1": 431951
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "roygold",
+        "tile_row_from_south": 36,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 417022,
+          "enable_a": 400883,
+          "reset_a": 387227,
+          "write_enable_a0": 373552,
+          "write_enable_a1": 373552
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "polar",
+        "tile_row_from_south": 36,
+        "half": 0,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 400902,
+          "enable_a": 400883,
+          "reset_a": 400902,
+          "write_enable_a0": 373552,
+          "write_enable_a1": 373552
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "wild",
+        "tile_row_from_south": 32,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 474694,
+          "enable_a": 459137,
+          "reset_a": 445697,
+          "write_enable_a0": 431951,
+          "write_enable_a1": 431951
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "tropic",
+        "tile_row_from_south": 44,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 297510,
+          "enable_a": 282081,
+          "reset_a": 267035,
+          "write_enable_a0": 251966,
+          "write_enable_a1": 251966
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "stargate",
+        "tile_row_from_south": 40,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 355230,
+          "enable_a": 337606,
+          "reset_a": 324660,
+          "write_enable_a0": 311695,
+          "write_enable_a1": 311695
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "rosewht",
+        "tile_row_from_south": 40,
+        "half": 0,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 337625,
+          "enable_a": 337606,
+          "reset_a": 337625,
+          "write_enable_a0": 311695,
+          "write_enable_a1": 311695
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "rose1",
+        "tile_row_from_south": 44,
+        "half": 0,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 282100,
+          "enable_a": 282081,
+          "reset_a": 282100,
+          "write_enable_a0": 251966,
+          "write_enable_a1": 251966
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "flowers3",
+        "tile_row_from_south": 20,
+        "half": 0,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 642242,
+          "enable_a": 642223,
+          "reset_a": 642242,
+          "write_enable_a0": 615507,
+          "write_enable_a1": 615507
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "candy",
+        "tile_row_from_south": 20,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 658433,
+          "enable_a": 642223,
+          "reset_a": 628847,
+          "write_enable_a0": 615507,
+          "write_enable_a1": 615507
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "candy1",
+        "tile_row_from_south": 24,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 596737,
+          "enable_a": 578745,
+          "reset_a": 565440,
+          "write_enable_a0": 551710,
+          "write_enable_a1": 551710
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "anet",
+        "tile_row_from_south": 24,
+        "half": 0,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 578764,
+          "enable_a": 578745,
+          "reset_a": 578764,
+          "write_enable_a0": 551710,
+          "write_enable_a1": 551710
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      },
+      {
+        "palette": "caramel",
+        "tile_row_from_south": 28,
+        "half": 1,
+        "read_width": 18,
+        "ram_mode": "TDP",
+        "port_b_width": 0,
+        "port_a_clock_edge": "rising",
+        "port_a_output_register": false,
+        "init_a": 0,
+        "srval_a": 0,
+        "address_nets_lsb_first": [
+          484996,
+          484995,
+          485006,
+          485005,
+          485016,
+          485015,
+          485026,
+          485025
+        ],
+        "control_nets": {
+          "address_bit_8": 537111,
+          "enable_a": 521323,
+          "reset_a": 507641,
+          "write_enable_a0": 493895,
+          "write_enable_a1": 493895
+        },
+        "control_levels": {
+          "address_bit_8": 0,
+          "enable_a": 1,
+          "reset_a": 0,
+          "write_enable_a0": 0,
+          "write_enable_a1": 0
+        },
+        "configuration_fields": {
+          "combine": 0,
+          "ram_mode": 1,
+          "width_a": 4,
+          "width_b": 7,
+          "output_register_a": 0,
+          "clock_a_noninverted": 1,
+          "enable_a_noninverted": 1,
+          "reset_a_inverted": 0,
+          "reset_a_async": 0,
+          "array_reset_a_enabled": 1,
+          "write_enable_a_noninverted": 3
+        }
+      }
+    ],
+    "dsp48a1_sites": [
+      {
+        "tile_row_from_south": 0,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 0,
+          "A0REG": 0,
+          "A1REG": 0,
+          "B0REG": 0,
+          "B1REG": 0,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 0,
+          "PREG": 0,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 931556,
+            "constant": null
+          },
+          {
+            "net": 931533,
+            "constant": null
+          },
+          {
+            "net": 917648,
+            "constant": null
+          },
+          {
+            "net": 917621,
+            "constant": null
+          },
+          {
+            "net": 931530,
+            "constant": null
+          },
+          {
+            "net": 917668,
+            "constant": null
+          },
+          {
+            "net": 931541,
+            "constant": null
+          },
+          {
+            "net": 917630,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": []
+      },
+      {
+        "tile_row_from_south": 4,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 0,
+          "A0REG": 0,
+          "A1REG": 0,
+          "B0REG": 0,
+          "B1REG": 0,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 0,
+          "PREG": 0,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 873075,
+            "constant": null
+          },
+          {
+            "net": 873052,
+            "constant": null
+          },
+          {
+            "net": 859396,
+            "constant": null
+          },
+          {
+            "net": 859369,
+            "constant": null
+          },
+          {
+            "net": 873049,
+            "constant": null
+          },
+          {
+            "net": 859416,
+            "constant": null
+          },
+          {
+            "net": 873060,
+            "constant": null
+          },
+          {
+            "net": 859378,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": []
+      },
+      {
+        "tile_row_from_south": 8,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 0,
+          "A0REG": 0,
+          "A1REG": 0,
+          "B0REG": 0,
+          "B1REG": 0,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 0,
+          "PREG": 0,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 809358,
+            "constant": null
+          },
+          {
+            "net": 809335,
+            "constant": null
+          },
+          {
+            "net": 795990,
+            "constant": null
+          },
+          {
+            "net": 795963,
+            "constant": null
+          },
+          {
+            "net": 809332,
+            "constant": null
+          },
+          {
+            "net": 796010,
+            "constant": null
+          },
+          {
+            "net": 809343,
+            "constant": null
+          },
+          {
+            "net": 795972,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": []
+      },
+      {
+        "tile_row_from_south": 12,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 0,
+          "A0REG": 0,
+          "A1REG": 0,
+          "B0REG": 0,
+          "B1REG": 0,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 0,
+          "PREG": 0,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 751881,
+            "constant": null
+          },
+          {
+            "net": 751858,
+            "constant": null
+          },
+          {
+            "net": 738568,
+            "constant": null
+          },
+          {
+            "net": 738541,
+            "constant": null
+          },
+          {
+            "net": 751855,
+            "constant": null
+          },
+          {
+            "net": 738588,
+            "constant": null
+          },
+          {
+            "net": 751866,
+            "constant": null
+          },
+          {
+            "net": 738550,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": []
+      },
+      {
+        "tile_row_from_south": 16,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 0,
+          "A1REG": 1,
+          "B0REG": 0,
+          "B1REG": 1,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 694722,
+            "constant": 1
+          },
+          {
+            "net": 694741,
+            "constant": 0
+          },
+          {
+            "net": 680995,
+            "constant": 0
+          },
+          {
+            "net": 680995,
+            "constant": 0
+          },
+          {
+            "net": 694741,
+            "constant": 0
+          },
+          {
+            "net": 680995,
+            "constant": 0
+          },
+          {
+            "net": 694741,
+            "constant": 0
+          },
+          {
+            "net": 680995,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": 1,
+        "clock_switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            45,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            51,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 20,
+        "register_fields": {
+          "B_INPUT_CASCADE": 1,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 1,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 636830,
+            "constant": 1
+          },
+          {
+            "net": 636849,
+            "constant": 0
+          },
+          {
+            "net": 623435,
+            "constant": 1
+          },
+          {
+            "net": 623148,
+            "constant": null
+          },
+          {
+            "net": 636849,
+            "constant": 0
+          },
+          {
+            "net": 623454,
+            "constant": 0
+          },
+          {
+            "net": 636849,
+            "constant": 0
+          },
+          {
+            "net": 623454,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            45,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            47,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 24,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 573368,
+            "constant": 1
+          },
+          {
+            "net": 573387,
+            "constant": 0
+          },
+          {
+            "net": 560044,
+            "constant": 1
+          },
+          {
+            "net": 560063,
+            "constant": 0
+          },
+          {
+            "net": 573387,
+            "constant": 0
+          },
+          {
+            "net": 560063,
+            "constant": 0
+          },
+          {
+            "net": 573387,
+            "constant": 0
+          },
+          {
+            "net": 560063,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": 5,
+        "clock_switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            45,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            42,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 28,
+        "register_fields": {
+          "B_INPUT_CASCADE": 1,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 1,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 515946,
+            "constant": 1
+          },
+          {
+            "net": 515965,
+            "constant": 0
+          },
+          {
+            "net": 502245,
+            "constant": 1
+          },
+          {
+            "net": 501958,
+            "constant": null
+          },
+          {
+            "net": 515965,
+            "constant": 0
+          },
+          {
+            "net": 502264,
+            "constant": 0
+          },
+          {
+            "net": 515965,
+            "constant": 0
+          },
+          {
+            "net": 260313,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": [
+          [
+            45,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            45,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            38,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 32,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 0,
+          "A1REG": 1,
+          "B0REG": 0,
+          "B1REG": 1,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 453760,
+            "constant": 1
+          },
+          {
+            "net": 453779,
+            "constant": 0
+          },
+          {
+            "net": 440320,
+            "constant": 0
+          },
+          {
+            "net": 440320,
+            "constant": 0
+          },
+          {
+            "net": 453779,
+            "constant": 0
+          },
+          {
+            "net": 440320,
+            "constant": 0
+          },
+          {
+            "net": 453779,
+            "constant": 0
+          },
+          {
+            "net": 440320,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": 1,
+        "clock_switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            27,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            33,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 36,
+        "register_fields": {
+          "B_INPUT_CASCADE": 1,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 1,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 395506,
+            "constant": 1
+          },
+          {
+            "net": 395525,
+            "constant": 0
+          },
+          {
+            "net": 381831,
+            "constant": 1
+          },
+          {
+            "net": 381544,
+            "constant": null
+          },
+          {
+            "net": 395525,
+            "constant": 0
+          },
+          {
+            "net": 381850,
+            "constant": 0
+          },
+          {
+            "net": 395525,
+            "constant": 0
+          },
+          {
+            "net": 381850,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            27,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            29,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 40,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 332213,
+            "constant": 1
+          },
+          {
+            "net": 332232,
+            "constant": 0
+          },
+          {
+            "net": 319248,
+            "constant": 1
+          },
+          {
+            "net": 319267,
+            "constant": 0
+          },
+          {
+            "net": 332232,
+            "constant": 0
+          },
+          {
+            "net": 319267,
+            "constant": 0
+          },
+          {
+            "net": 332232,
+            "constant": 0
+          },
+          {
+            "net": 319267,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": 5,
+        "clock_switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            27,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            24,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 44,
+        "register_fields": {
+          "B_INPUT_CASCADE": 1,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 1,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 276688,
+            "constant": 1
+          },
+          {
+            "net": 276707,
+            "constant": 0
+          },
+          {
+            "net": 261623,
+            "constant": 1
+          },
+          {
+            "net": 261336,
+            "constant": null
+          },
+          {
+            "net": 276707,
+            "constant": 0
+          },
+          {
+            "net": 261642,
+            "constant": 0
+          },
+          {
+            "net": 276707,
+            "constant": 0
+          },
+          {
+            "net": 260290,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": [
+          [
+            27,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            27,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            20,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 48,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 0,
+          "A1REG": 1,
+          "B0REG": 0,
+          "B1REG": 1,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 216967,
+            "constant": 1
+          },
+          {
+            "net": 216986,
+            "constant": 0
+          },
+          {
+            "net": 204037,
+            "constant": 0
+          },
+          {
+            "net": 204037,
+            "constant": 0
+          },
+          {
+            "net": 216986,
+            "constant": 0
+          },
+          {
+            "net": 204037,
+            "constant": 0
+          },
+          {
+            "net": 216986,
+            "constant": 0
+          },
+          {
+            "net": 204037,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": 1,
+        "clock_switches_y_x_from_to": [
+          [
+            10,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            10,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            16,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 52,
+        "register_fields": {
+          "B_INPUT_CASCADE": 1,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 1,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 160417,
+            "constant": 1
+          },
+          {
+            "net": 160436,
+            "constant": 0
+          },
+          {
+            "net": 146742,
+            "constant": 1
+          },
+          {
+            "net": 146455,
+            "constant": null
+          },
+          {
+            "net": 160436,
+            "constant": 0
+          },
+          {
+            "net": 146761,
+            "constant": 0
+          },
+          {
+            "net": 160436,
+            "constant": 0
+          },
+          {
+            "net": 146761,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": [
+          [
+            10,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            10,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK12"
+          ],
+          [
+            12,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 56,
+        "register_fields": {
+          "B_INPUT_CASCADE": 0,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 0,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 96450,
+            "constant": 1
+          },
+          {
+            "net": 96469,
+            "constant": 0
+          },
+          {
+            "net": 83078,
+            "constant": 1
+          },
+          {
+            "net": 83097,
+            "constant": 0
+          },
+          {
+            "net": 96469,
+            "constant": 0
+          },
+          {
+            "net": 83097,
+            "constant": 0
+          },
+          {
+            "net": 96469,
+            "constant": 0
+          },
+          {
+            "net": 83097,
+            "constant": 0
+          }
+        ],
+        "constant_opmode": 5,
+        "clock_switches_y_x_from_to": [
+          [
+            10,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            10,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            7,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      },
+      {
+        "tile_row_from_south": 60,
+        "register_fields": {
+          "B_INPUT_CASCADE": 1,
+          "CARRYINSEL_OPMODE5": 1,
+          "A0REG": 1,
+          "A1REG": 1,
+          "B0REG": 1,
+          "B1REG": 1,
+          "CREG": 1,
+          "DREG": 0,
+          "MREG": 1,
+          "PREG": 1,
+          "OPMODEREG": 0,
+          "CARRYINREG": 0,
+          "CARRYOUTREG": 0,
+          "RSTTYPE_ASYNC": 0,
+          "CLK_INVERTED": 0
+        },
+        "opmode_lsb_first": [
+          {
+            "net": 39108,
+            "constant": 1
+          },
+          {
+            "net": 39127,
+            "constant": 0
+          },
+          {
+            "net": 24879,
+            "constant": 1
+          },
+          {
+            "net": 24592,
+            "constant": null
+          },
+          {
+            "net": 39127,
+            "constant": 0
+          },
+          {
+            "net": 24898,
+            "constant": 0
+          },
+          {
+            "net": 39127,
+            "constant": 0
+          },
+          {
+            "net": 135633,
+            "constant": null
+          }
+        ],
+        "constant_opmode": null,
+        "clock_switches_y_x_from_to": [
+          [
+            10,
+            24,
+            "CLKV_GCLKH_MAIN12_FOLD",
+            "CLKV_GCLKH_L12"
+          ],
+          [
+            10,
+            16,
+            "HCLK_GCLK12_INT",
+            "HCLK_GCLK_UP12"
+          ],
+          [
+            3,
+            16,
+            "GCLK12",
+            "CLK0"
+          ]
+        ]
+      }
+    ],
+    "palette_address_output_endpoints_y_x_slice_pin": [
+      [
+        [
+          37,
+          6,
+          1,
+          "AQ"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "AMUX"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "BQ"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "BMUX"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "CQ"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "CMUX"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "DQ"
+        ]
+      ],
+      [
+        [
+          37,
+          6,
+          1,
+          "DMUX"
+        ]
+      ]
+    ],
+    "dsp_sites_with_mreg": 12,
+    "dsp_sites_with_cascaded_b": 6
+  },
+  "full_design_replayed": false,
+  "rom_clock_hz": 200000000,
+  "rom_clock_source": "Renode clock at decoded PLL output rate",
+  "bram_blocks_examined": 32,
+  "bram_blocks_with_nonzero_init": 7,
+  "palettes": [
+    {
+      "palette": "rainbow",
+      "configuration_row": 2,
+      "bram_block": 4,
+      "base_word": 0,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "roygold",
+      "configuration_row": 2,
+      "bram_block": 5,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "polar",
+      "configuration_row": 2,
+      "bram_block": 5,
+      "base_word": 0,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "wild",
+      "configuration_row": 2,
+      "bram_block": 4,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "tropic",
+      "configuration_row": 2,
+      "bram_block": 7,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "stargate",
+      "configuration_row": 2,
+      "bram_block": 6,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "rosewht",
+      "configuration_row": 2,
+      "bram_block": 6,
+      "base_word": 0,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "rose1",
+      "configuration_row": 2,
+      "bram_block": 7,
+      "base_word": 0,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "flowers3",
+      "configuration_row": 1,
+      "bram_block": 5,
+      "base_word": 0,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "candy",
+      "configuration_row": 1,
+      "bram_block": 5,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "candy1",
+      "configuration_row": 1,
+      "bram_block": 6,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "anet",
+      "configuration_row": 1,
+      "bram_block": 6,
+      "base_word": 0,
+      "matching_rgb444_values": 256
+    },
+    {
+      "palette": "caramel",
+      "configuration_row": 1,
+      "bram_block": 7,
+      "base_word": 512,
+      "matching_rgb444_values": 256
+    }
+  ],
+  "decoded_verilog_sha256": "945cef5d7b619eb335d28a06d9a8a9cef3fc66e8c09ac793f1a4375a57cb511a",
+  "native_rgb_and_clock_hold_checks": 6656,
+  "native_powerup_checks": 13,
+  "renode_rom_samples": [
+    {
+      "label": "p0_a1_before",
+      "cycle": 4000,
+      "rgb444": 0,
+      "reference": 0
+    },
+    {
+      "label": "p0_a1_after",
+      "cycle": 8000,
+      "rgb444": 0,
+      "reference": 0
+    },
+    {
+      "label": "p0_a63_before",
+      "cycle": 8000,
+      "rgb444": 0,
+      "reference": 0
+    },
+    {
+      "label": "p0_a63_after",
+      "cycle": 12000,
+      "rgb444": 3056,
+      "reference": 3056
+    },
+    {
+      "label": "p0_a128_before",
+      "cycle": 12000,
+      "rgb444": 3056,
+      "reference": 3056
+    },
+    {
+      "label": "p0_a128_after",
+      "cycle": 16000,
+      "rgb444": 250,
+      "reference": 250
+    },
+    {
+      "label": "p0_a255_before",
+      "cycle": 16000,
+      "rgb444": 250,
+      "reference": 250
+    },
+    {
+      "label": "p0_a255_after",
+      "cycle": 20000,
+      "rgb444": 3850,
+      "reference": 3850
+    },
+    {
+      "label": "p1_a1_before",
+      "cycle": 20000,
+      "rgb444": 1946,
+      "reference": 1946
+    },
+    {
+      "label": "p1_a1_after",
+      "cycle": 24000,
+      "rgb444": 2921,
+      "reference": 2921
+    },
+    {
+      "label": "p1_a63_before",
+      "cycle": 24000,
+      "rgb444": 2921,
+      "reference": 2921
+    },
+    {
+      "label": "p1_a63_after",
+      "cycle": 28000,
+      "rgb444": 1229,
+      "reference": 1229
+    },
+    {
+      "label": "p1_a128_before",
+      "cycle": 28000,
+      "rgb444": 1229,
+      "reference": 1229
+    },
+    {
+      "label": "p1_a128_after",
+      "cycle": 32000,
+      "rgb444": 579,
+      "reference": 579
+    },
+    {
+      "label": "p1_a255_before",
+      "cycle": 32000,
+      "rgb444": 579,
+      "reference": 579
+    },
+    {
+      "label": "p1_a255_after",
+      "cycle": 36000,
+      "rgb444": 1946,
+      "reference": 1946
+    },
+    {
+      "label": "p2_a1_before",
+      "cycle": 36000,
+      "rgb444": 3387,
+      "reference": 3387
+    },
+    {
+      "label": "p2_a1_after",
+      "cycle": 40000,
+      "rgb444": 3757,
+      "reference": 3757
+    },
+    {
+      "label": "p2_a63_before",
+      "cycle": 40000,
+      "rgb444": 3757,
+      "reference": 3757
+    },
+    {
+      "label": "p2_a63_after",
+      "cycle": 44000,
+      "rgb444": 2218,
+      "reference": 2218
+    },
+    {
+      "label": "p2_a128_before",
+      "cycle": 44000,
+      "rgb444": 2218,
+      "reference": 2218
+    },
+    {
+      "label": "p2_a128_after",
+      "cycle": 48000,
+      "rgb444": 3793,
+      "reference": 3793
+    },
+    {
+      "label": "p2_a255_before",
+      "cycle": 48000,
+      "rgb444": 3793,
+      "reference": 3793
+    },
+    {
+      "label": "p2_a255_after",
+      "cycle": 52000,
+      "rgb444": 3387,
+      "reference": 3387
+    },
+    {
+      "label": "p3_a1_before",
+      "cycle": 52000,
+      "rgb444": 3143,
+      "reference": 3143
+    },
+    {
+      "label": "p3_a1_after",
+      "cycle": 56000,
+      "rgb444": 3795,
+      "reference": 3795
+    },
+    {
+      "label": "p3_a63_before",
+      "cycle": 56000,
+      "rgb444": 3795,
+      "reference": 3795
+    },
+    {
+      "label": "p3_a63_after",
+      "cycle": 60000,
+      "rgb444": 3477,
+      "reference": 3477
+    },
+    {
+      "label": "p3_a128_before",
+      "cycle": 60000,
+      "rgb444": 3477,
+      "reference": 3477
+    },
+    {
+      "label": "p3_a128_after",
+      "cycle": 64000,
+      "rgb444": 1579,
+      "reference": 1579
+    },
+    {
+      "label": "p3_a255_before",
+      "cycle": 64000,
+      "rgb444": 1579,
+      "reference": 1579
+    },
+    {
+      "label": "p3_a255_after",
+      "cycle": 68000,
+      "rgb444": 3143,
+      "reference": 3143
+    },
+    {
+      "label": "p4_a1_before",
+      "cycle": 68000,
+      "rgb444": 2885,
+      "reference": 2885
+    },
+    {
+      "label": "p4_a1_after",
+      "cycle": 72000,
+      "rgb444": 4028,
+      "reference": 4028
+    },
+    {
+      "label": "p4_a63_before",
+      "cycle": 72000,
+      "rgb444": 4028,
+      "reference": 4028
+    },
+    {
+      "label": "p4_a63_after",
+      "cycle": 76000,
+      "rgb444": 1948,
+      "reference": 1948
+    },
+    {
+      "label": "p4_a128_before",
+      "cycle": 76000,
+      "rgb444": 1948,
+      "reference": 1948
+    },
+    {
+      "label": "p4_a128_after",
+      "cycle": 80000,
+      "rgb444": 1276,
+      "reference": 1276
+    },
+    {
+      "label": "p4_a255_before",
+      "cycle": 80000,
+      "rgb444": 1276,
+      "reference": 1276
+    },
+    {
+      "label": "p4_a255_after",
+      "cycle": 84000,
+      "rgb444": 2885,
+      "reference": 2885
+    },
+    {
+      "label": "p5_a1_before",
+      "cycle": 84000,
+      "rgb444": 910,
+      "reference": 910
+    },
+    {
+      "label": "p5_a1_after",
+      "cycle": 88000,
+      "rgb444": 1694,
+      "reference": 1694
+    },
+    {
+      "label": "p5_a63_before",
+      "cycle": 88000,
+      "rgb444": 1694,
+      "reference": 1694
+    },
+    {
+      "label": "p5_a63_after",
+      "cycle": 92000,
+      "rgb444": 4011,
+      "reference": 4011
+    },
+    {
+      "label": "p5_a128_before",
+      "cycle": 92000,
+      "rgb444": 4011,
+      "reference": 4011
+    },
+    {
+      "label": "p5_a128_after",
+      "cycle": 96000,
+      "rgb444": 4074,
+      "reference": 4074
+    },
+    {
+      "label": "p5_a255_before",
+      "cycle": 96000,
+      "rgb444": 4074,
+      "reference": 4074
+    },
+    {
+      "label": "p5_a255_after",
+      "cycle": 100000,
+      "rgb444": 910,
+      "reference": 910
+    },
+    {
+      "label": "p6_a1_before",
+      "cycle": 100000,
+      "rgb444": 4015,
+      "reference": 4015
+    },
+    {
+      "label": "p6_a1_after",
+      "cycle": 104000,
+      "rgb444": 4041,
+      "reference": 4041
+    },
+    {
+      "label": "p6_a63_before",
+      "cycle": 104000,
+      "rgb444": 4041,
+      "reference": 4041
+    },
+    {
+      "label": "p6_a63_after",
+      "cycle": 108000,
+      "rgb444": 4094,
+      "reference": 4094
+    },
+    {
+      "label": "p6_a128_before",
+      "cycle": 108000,
+      "rgb444": 4094,
+      "reference": 4094
+    },
+    {
+      "label": "p6_a128_after",
+      "cycle": 112000,
+      "rgb444": 2629,
+      "reference": 2629
+    },
+    {
+      "label": "p6_a255_before",
+      "cycle": 112000,
+      "rgb444": 2629,
+      "reference": 2629
+    },
+    {
+      "label": "p6_a255_after",
+      "cycle": 116000,
+      "rgb444": 4015,
+      "reference": 4015
+    },
+    {
+      "label": "p7_a1_before",
+      "cycle": 116000,
+      "rgb444": 1981,
+      "reference": 1981
+    },
+    {
+      "label": "p7_a1_after",
+      "cycle": 120000,
+      "rgb444": 1997,
+      "reference": 1997
+    },
+    {
+      "label": "p7_a63_before",
+      "cycle": 120000,
+      "rgb444": 1997,
+      "reference": 1997
+    },
+    {
+      "label": "p7_a63_after",
+      "cycle": 124000,
+      "rgb444": 1297,
+      "reference": 1297
+    },
+    {
+      "label": "p7_a128_before",
+      "cycle": 124000,
+      "rgb444": 1297,
+      "reference": 1297
+    },
+    {
+      "label": "p7_a128_after",
+      "cycle": 128000,
+      "rgb444": 2822,
+      "reference": 2822
+    },
+    {
+      "label": "p7_a255_before",
+      "cycle": 128000,
+      "rgb444": 2822,
+      "reference": 2822
+    },
+    {
+      "label": "p7_a255_after",
+      "cycle": 132000,
+      "rgb444": 1981,
+      "reference": 1981
+    },
+    {
+      "label": "p8_a1_before",
+      "cycle": 132000,
+      "rgb444": 1874,
+      "reference": 1874
+    },
+    {
+      "label": "p8_a1_after",
+      "cycle": 136000,
+      "rgb444": 2715,
+      "reference": 2715
+    },
+    {
+      "label": "p8_a63_before",
+      "cycle": 136000,
+      "rgb444": 2715,
+      "reference": 2715
+    },
+    {
+      "label": "p8_a63_after",
+      "cycle": 140000,
+      "rgb444": 1827,
+      "reference": 1827
+    },
+    {
+      "label": "p8_a128_before",
+      "cycle": 140000,
+      "rgb444": 1827,
+      "reference": 1827
+    },
+    {
+      "label": "p8_a128_after",
+      "cycle": 144000,
+      "rgb444": 3729,
+      "reference": 3729
+    },
+    {
+      "label": "p8_a255_before",
+      "cycle": 144000,
+      "rgb444": 3729,
+      "reference": 3729
+    },
+    {
+      "label": "p8_a255_after",
+      "cycle": 148000,
+      "rgb444": 1874,
+      "reference": 1874
+    },
+    {
+      "label": "p9_a1_before",
+      "cycle": 148000,
+      "rgb444": 1430,
+      "reference": 1430
+    },
+    {
+      "label": "p9_a1_after",
+      "cycle": 152000,
+      "rgb444": 3202,
+      "reference": 3202
+    },
+    {
+      "label": "p9_a63_before",
+      "cycle": 152000,
+      "rgb444": 3202,
+      "reference": 3202
+    },
+    {
+      "label": "p9_a63_after",
+      "cycle": 156000,
+      "rgb444": 2489,
+      "reference": 2489
+    },
+    {
+      "label": "p9_a128_before",
+      "cycle": 156000,
+      "rgb444": 2489,
+      "reference": 2489
+    },
+    {
+      "label": "p9_a128_after",
+      "cycle": 160000,
+      "rgb444": 3222,
+      "reference": 3222
+    },
+    {
+      "label": "p9_a255_before",
+      "cycle": 160000,
+      "rgb444": 3222,
+      "reference": 3222
+    },
+    {
+      "label": "p9_a255_after",
+      "cycle": 164000,
+      "rgb444": 1430,
+      "reference": 1430
+    },
+    {
+      "label": "p10_a1_before",
+      "cycle": 164000,
+      "rgb444": 215,
+      "reference": 215
+    },
+    {
+      "label": "p10_a1_after",
+      "cycle": 168000,
+      "rgb444": 3750,
+      "reference": 3750
+    },
+    {
+      "label": "p10_a63_before",
+      "cycle": 168000,
+      "rgb444": 3750,
+      "reference": 3750
+    },
+    {
+      "label": "p10_a63_after",
+      "cycle": 172000,
+      "rgb444": 3686,
+      "reference": 3686
+    },
+    {
+      "label": "p10_a128_before",
+      "cycle": 172000,
+      "rgb444": 3686,
+      "reference": 3686
+    },
+    {
+      "label": "p10_a128_after",
+      "cycle": 176000,
+      "rgb444": 1846,
+      "reference": 1846
+    },
+    {
+      "label": "p10_a255_before",
+      "cycle": 176000,
+      "rgb444": 1846,
+      "reference": 1846
+    },
+    {
+      "label": "p10_a255_after",
+      "cycle": 180000,
+      "rgb444": 215,
+      "reference": 215
+    },
+    {
+      "label": "p11_a1_before",
+      "cycle": 180000,
+      "rgb444": 2151,
+      "reference": 2151
+    },
+    {
+      "label": "p11_a1_after",
+      "cycle": 184000,
+      "rgb444": 2151,
+      "reference": 2151
+    },
+    {
+      "label": "p11_a63_before",
+      "cycle": 184000,
+      "rgb444": 2151,
+      "reference": 2151
+    },
+    {
+      "label": "p11_a63_after",
+      "cycle": 188000,
+      "rgb444": 2420,
+      "reference": 2420
+    },
+    {
+      "label": "p11_a128_before",
+      "cycle": 188000,
+      "rgb444": 2420,
+      "reference": 2420
+    },
+    {
+      "label": "p11_a128_after",
+      "cycle": 192000,
+      "rgb444": 3400,
+      "reference": 3400
+    },
+    {
+      "label": "p11_a255_before",
+      "cycle": 192000,
+      "rgb444": 3400,
+      "reference": 3400
+    },
+    {
+      "label": "p11_a255_after",
+      "cycle": 196000,
+      "rgb444": 2151,
+      "reference": 2151
+    },
+    {
+      "label": "p12_a1_before",
+      "cycle": 196000,
+      "rgb444": 2267,
+      "reference": 2267
+    },
+    {
+      "label": "p12_a1_after",
+      "cycle": 200000,
+      "rgb444": 2700,
+      "reference": 2700
+    },
+    {
+      "label": "p12_a63_before",
+      "cycle": 200000,
+      "rgb444": 2700,
+      "reference": 2700
+    },
+    {
+      "label": "p12_a63_after",
+      "cycle": 204000,
+      "rgb444": 3783,
+      "reference": 3783
+    },
+    {
+      "label": "p12_a128_before",
+      "cycle": 204000,
+      "rgb444": 3783,
+      "reference": 3783
+    },
+    {
+      "label": "p12_a128_after",
+      "cycle": 208000,
+      "rgb444": 2452,
+      "reference": 2452
+    },
+    {
+      "label": "p12_a255_before",
+      "cycle": 208000,
+      "rgb444": 2452,
+      "reference": 2452
+    },
+    {
+      "label": "p12_a255_after",
+      "cycle": 212000,
+      "rgb444": 2267,
+      "reference": 2267
+    }
+  ],
+  "palette_replay_passed": true
+}

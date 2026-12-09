@@ -1,0 +1,3 @@
+/build/
+/firmware/build-*/
+__pycache__/

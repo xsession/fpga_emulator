@@ -1,0 +1,11 @@
+label,time_ns,drive,outputs,enable
+startup,0,,0x83400000,0xffffffff
+read_enable,10,,0x6ac00000,0xffffffff
+read_latched,15,,0x56096000,0xffffffff
+clocked_color,20,,0x950960df,0xffffffff
+write_cleared,40,,0x564000df,0xffffffff
+complement_latched,65,,0x56069000,0xffffffff
+idle_cleared,90,,0x560000f3,0xffffffff
+bank_switch,25600,,0x83400000,0xffffffff
+rainbow_fallback,332800,,0x83400000,0xffffffff
+wrapped,409600,,0x83400000,0xffffffff

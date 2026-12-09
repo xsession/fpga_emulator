@@ -1,0 +1,217 @@
+{
+  "case": "async-sram",
+  "title": "Asynchronous SRAM and bidirectional bus conformance",
+  "clock_hz": [
+    1000000,
+    0
+  ],
+  "scope": "Five address pins, eight bidirectional lanes, CE/OE/WE. Value comparison is masked by known bits. The high three bytes expose the memory driver, overlapping enables and conflicting levels.",
+  "sha256": {
+    "case.json": "a737cce1399b4ac67bfec0d01b017827238684ad8bb05277ea56072787c16e38",
+    "vectors.csv": "377ed574f72487ba6a44c8fdcacdb7f1f299df73ba34018673b54bbf546f4f69",
+    "../../hdl/async_sram.sv": "3155657aeb839ad4b358d496635c2a2e0683a46e5e3eddb468aea44bed2317ad",
+    "../../hdl/bidirectional_bus.sv": "e0c8c7558ccf97e48ff69e0343611c4887ad390bb147626da0c4ffae797238fc",
+    "top.sv": "d62547acf7f496ce5206689066aea4ae3e2d42617d1de24e3833c5b3fd14e2b5",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "float",
+      "time_ns": 1,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 0,
+      "enable": 4294967040,
+      "expected_value": 0,
+      "expected_enable": 4294967040,
+      "passed": true
+    },
+    {
+      "label": "initial_unknown_5",
+      "time_ns": 2,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 65280,
+      "enable": 4294967040,
+      "expected_value": 65280,
+      "expected_enable": 4294967040,
+      "passed": true
+    },
+    {
+      "label": "write5",
+      "time_ns": 3,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 60,
+      "enable": 4294967295,
+      "expected_value": 60,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "update_open_write",
+      "time_ns": 4,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 165,
+      "enable": 4294967295,
+      "expected_value": 165,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "end_on_we",
+      "time_ns": 5,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 165,
+      "enable": 4294967295,
+      "expected_value": 165,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "read5",
+      "time_ns": 6,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 65445,
+      "enable": 4294967295,
+      "expected_value": 65445,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "same_drivers",
+      "time_ns": 7,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 1048485,
+      "enable": 4294967295,
+      "expected_value": 1048485,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "conflicting_drivers",
+      "time_ns": 8,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 252706720,
+      "enable": 4294967280,
+      "expected_value": 252706720,
+      "expected_enable": 4294967280,
+      "passed": true
+    },
+    {
+      "label": "disable_chip",
+      "time_ns": 9,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 0,
+      "enable": 4294967040,
+      "expected_value": 0,
+      "expected_enable": 4294967040,
+      "passed": true
+    },
+    {
+      "label": "write_partial_9",
+      "time_ns": 10,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 11,
+      "enable": 4294967055,
+      "expected_value": 11,
+      "expected_enable": 4294967055,
+      "passed": true
+    },
+    {
+      "label": "end_on_ce",
+      "time_ns": 11,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 11,
+      "enable": 4294967055,
+      "expected_value": 11,
+      "expected_enable": 4294967055,
+      "passed": true
+    },
+    {
+      "label": "read9",
+      "time_ns": 12,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 65291,
+      "enable": 4294967055,
+      "expected_value": 65291,
+      "expected_enable": 4294967055,
+      "passed": true
+    },
+    {
+      "label": "hold_address5",
+      "time_ns": 13,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 65445,
+      "enable": 4294967295,
+      "expected_value": 65445,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "we_overrides_oe",
+      "time_ns": 14,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 152,
+      "enable": 4294967295,
+      "expected_value": 152,
+      "expected_enable": 4294967295,
+      "passed": true
+    },
+    {
+      "label": "finish",
+      "time_ns": 15,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 65432,
+      "enable": 4294967295,
+      "expected_value": 65432,
+      "expected_enable": 4294967295,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

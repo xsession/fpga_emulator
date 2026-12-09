@@ -1,0 +1,502 @@
+{
+  "case": "spartan-chaser",
+  "title": "Papilio Pro LED chaser",
+  "clock_hz": [
+    32000000,
+    0
+  ],
+  "scope": "Routed design clock and user reset to eight active-high LED pins.",
+  "sha256": {
+    "case.json": "3dafddd5bbf0a7d1920c2fdbce7148ced38806a946f3b4adc7c080fe4d32e226",
+    "vectors.csv": "3aff0e53e5b1a41e599f74431503903a5345bf840088f932c5fcebdccb05df67",
+    "model.v": "9e01e815523da90152ad9e438a4931c66a5927e9cee3731f7808dc73e318d8fc",
+    "top.sv": "10f1f5ba437218aeb83ecb12974221f8dccea6188df2d9f52342fe18a83c5606",
+    "runtime/model.cpp": "0de54bb27af0276bc17c1b34a9cad1145f9b7f6f8aaebcc262678c0c65ef0253",
+    "runtime/FpgaPins.cs": "74fd61fe9f41d150420a8ef643079d7f0caa7ffc88ef87281e777c46b2df333a",
+    "runtime/board.repl": "c09426dabd932f9ec599539599e5579f995047122d666052c2d470a96776e651"
+  },
+  "samples": [
+    {
+      "label": "assert_reset",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "release_reset",
+      "time_ns": 0,
+      "rising_edges": [
+        0,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_1",
+      "time_ns": 65535984,
+      "rising_edges": [
+        2097151,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_1",
+      "time_ns": 65535985,
+      "rising_edges": [
+        2097152,
+        0
+      ],
+      "value": 64,
+      "enable": 255,
+      "expected_value": 64,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_2",
+      "time_ns": 131071984,
+      "rising_edges": [
+        4194303,
+        0
+      ],
+      "value": 64,
+      "enable": 255,
+      "expected_value": 64,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_2",
+      "time_ns": 131071985,
+      "rising_edges": [
+        4194304,
+        0
+      ],
+      "value": 32,
+      "enable": 255,
+      "expected_value": 32,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_3",
+      "time_ns": 196607984,
+      "rising_edges": [
+        6291455,
+        0
+      ],
+      "value": 32,
+      "enable": 255,
+      "expected_value": 32,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_3",
+      "time_ns": 196607985,
+      "rising_edges": [
+        6291456,
+        0
+      ],
+      "value": 16,
+      "enable": 255,
+      "expected_value": 16,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_4",
+      "time_ns": 262143984,
+      "rising_edges": [
+        8388607,
+        0
+      ],
+      "value": 16,
+      "enable": 255,
+      "expected_value": 16,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_4",
+      "time_ns": 262143985,
+      "rising_edges": [
+        8388608,
+        0
+      ],
+      "value": 8,
+      "enable": 255,
+      "expected_value": 8,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_5",
+      "time_ns": 327679984,
+      "rising_edges": [
+        10485759,
+        0
+      ],
+      "value": 8,
+      "enable": 255,
+      "expected_value": 8,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_5",
+      "time_ns": 327679985,
+      "rising_edges": [
+        10485760,
+        0
+      ],
+      "value": 4,
+      "enable": 255,
+      "expected_value": 4,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_6",
+      "time_ns": 393215984,
+      "rising_edges": [
+        12582911,
+        0
+      ],
+      "value": 4,
+      "enable": 255,
+      "expected_value": 4,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_6",
+      "time_ns": 393215985,
+      "rising_edges": [
+        12582912,
+        0
+      ],
+      "value": 2,
+      "enable": 255,
+      "expected_value": 2,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_7",
+      "time_ns": 458751984,
+      "rising_edges": [
+        14680063,
+        0
+      ],
+      "value": 2,
+      "enable": 255,
+      "expected_value": 2,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_7",
+      "time_ns": 458751985,
+      "rising_edges": [
+        14680064,
+        0
+      ],
+      "value": 1,
+      "enable": 255,
+      "expected_value": 1,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_8",
+      "time_ns": 524287984,
+      "rising_edges": [
+        16777215,
+        0
+      ],
+      "value": 1,
+      "enable": 255,
+      "expected_value": 1,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_8",
+      "time_ns": 524287985,
+      "rising_edges": [
+        16777216,
+        0
+      ],
+      "value": 2,
+      "enable": 255,
+      "expected_value": 2,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_9",
+      "time_ns": 589823984,
+      "rising_edges": [
+        18874367,
+        0
+      ],
+      "value": 2,
+      "enable": 255,
+      "expected_value": 2,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_9",
+      "time_ns": 589823985,
+      "rising_edges": [
+        18874368,
+        0
+      ],
+      "value": 4,
+      "enable": 255,
+      "expected_value": 4,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_10",
+      "time_ns": 655359984,
+      "rising_edges": [
+        20971519,
+        0
+      ],
+      "value": 4,
+      "enable": 255,
+      "expected_value": 4,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_10",
+      "time_ns": 655359985,
+      "rising_edges": [
+        20971520,
+        0
+      ],
+      "value": 8,
+      "enable": 255,
+      "expected_value": 8,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_11",
+      "time_ns": 720895984,
+      "rising_edges": [
+        23068671,
+        0
+      ],
+      "value": 8,
+      "enable": 255,
+      "expected_value": 8,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_11",
+      "time_ns": 720895985,
+      "rising_edges": [
+        23068672,
+        0
+      ],
+      "value": 16,
+      "enable": 255,
+      "expected_value": 16,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_12",
+      "time_ns": 786431984,
+      "rising_edges": [
+        25165823,
+        0
+      ],
+      "value": 16,
+      "enable": 255,
+      "expected_value": 16,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_12",
+      "time_ns": 786431985,
+      "rising_edges": [
+        25165824,
+        0
+      ],
+      "value": 32,
+      "enable": 255,
+      "expected_value": 32,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_13",
+      "time_ns": 851967984,
+      "rising_edges": [
+        27262975,
+        0
+      ],
+      "value": 32,
+      "enable": 255,
+      "expected_value": 32,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_13",
+      "time_ns": 851967985,
+      "rising_edges": [
+        27262976,
+        0
+      ],
+      "value": 64,
+      "enable": 255,
+      "expected_value": 64,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_14",
+      "time_ns": 917503984,
+      "rising_edges": [
+        29360127,
+        0
+      ],
+      "value": 64,
+      "enable": 255,
+      "expected_value": 64,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_14",
+      "time_ns": 917503985,
+      "rising_edges": [
+        29360128,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_15",
+      "time_ns": 983039984,
+      "rising_edges": [
+        31457279,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_15",
+      "time_ns": 983039985,
+      "rising_edges": [
+        31457280,
+        0
+      ],
+      "value": 64,
+      "enable": 255,
+      "expected_value": 64,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "async_reset",
+      "time_ns": 983039985,
+      "rising_edges": [
+        31457280,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "held",
+      "time_ns": 983040085,
+      "rising_edges": [
+        31457283,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "release_midrun",
+      "time_ns": 983040085,
+      "rising_edges": [
+        31457283,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "before_restart",
+      "time_ns": 1048576078,
+      "rising_edges": [
+        33554434,
+        0
+      ],
+      "value": 128,
+      "enable": 255,
+      "expected_value": 128,
+      "expected_enable": 255,
+      "passed": true
+    },
+    {
+      "label": "after_restart",
+      "time_ns": 1048576079,
+      "rising_edges": [
+        33554435,
+        0
+      ],
+      "value": 64,
+      "enable": 255,
+      "expected_value": 64,
+      "expected_enable": 255,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
