@@ -16,7 +16,7 @@ import tempfile
 from spartan6 import mandelbrot_image
 from gowin import ff_probe, frames, lut_probe
 from lattice import icestorm, trellis
-from xilinx import xray
+from xilinx import spartan6 as s6_combine, xray
 import netlist_entry
 
 ROOT = Path(__file__).resolve().parent
@@ -150,6 +150,10 @@ def import_bitstream(case, spec, image, output):
         constraints = case / spec['constraints']
         inputs = [constraints, Path(xray.__file__)]
         recovered, memories, report = xray.build(source_image, constraints, output, spec['part'])
+    elif spec['frontend'] == s6_combine.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(s6_combine.__file__)]
+        recovered, memories, report = s6_combine.build(source_image, constraints, output, spec['part'])
     else:
         raise ValueError(f"Unknown bitstream frontend: {spec['frontend']}")
     report['filename'] = source_image.name

@@ -59,6 +59,7 @@ Seven cases share one probe design, `hdl/family_probe.v`: a counter with a carry
 | `ice40-probe`, `ice40-ram` | iCE40 HX1K `.bin` | `iceunpack`, then `icebox_vlog` writes the LUTs, registers, carry cells and routes as Verilog. Block RAM runs on the Yosys `SB_RAM40_4K` model. |
 | `ecp5-probe` | ECP5 LFE5U-25F `.bit` | `ecpunpack`, then `lattice/trellis.py` joins the programmed arcs with the fixed connections and default settings of every tile in the Trellis database, follows each output pad back to its sources and writes the reached slices as Verilog. |
 | `artix7-probe`, `spartan6-probe` | Netlist of 7-series or Spartan-6 primitives | Each primitive runs on the Yosys Xilinx simulation library. |
+| `spartan6-chaser-image` | Spartan-6 XC6SLX9 `.bit` made by ISE | `xilinx/spartan6.py` lays the frames out on the device grid of the Project Combine database, decodes every routing multiplexer and cell setting, follows wires across cells and the clock spine, and writes the logic that the named pads depend on. Pin names come from a UCF file. |
 | `artix7-harness` | Artix-7 XC7A35T `.bit` made by Vivado | `xilinx/xray.py` splits the image into frames, names the set bits with the Project X-Ray database, joins programmed and fixed connections across tiles and writes the slices reached from the output pads as Verilog. |
 | `artix7-routed`, `spartan7-routed` | XC7A35T and XC7S50 `.bit` of the probe design, placed and routed by nextpnr-xilinx | The same reader; the Spartan-7 case uses the Spartan-7 part of the database. |
 | `artix7-regfile` | XC7A35T `.bit` of `hdl/family_ram.v` built as 1,024 registers | The same reader. |
@@ -75,9 +76,12 @@ python3 run.py --case ice40-probe --image my_design.bin
 python3 run.py --case ecp5-probe --image my_design.bit
 python3 run.py --case arria10-probe --library /opt/quartus/eda/sim_lib/twentynm_atoms.v
 XRAY_DB=/path/to/prjxray-db python3 run.py --case artix7-harness --image my_design.bit
+PRJCOMBINE_SPARTAN6=/path/to/spartan6.txt python3 run.py --case spartan6-chaser-image --image my_design.bit
 ```
 
 The 7-series reader needs a checkout of the [Project X-Ray database](https://github.com/f4pga/prjxray-db) (CC0; the `artix7` and `spartan7` directories are enough, about 250 MB). The case names the exact part, for example `xc7a35tcsg324-1`; XC7A35T, XC7A50T, XC7A100T, XC7A200T and XC7S50 are described there. Images may be packed with gzip. Compressed or encrypted bitstreams are not read.
+
+The Spartan-6 reader needs one file of [Project Combine](https://github.com/prjunnamed/prjcombine), `databases/spartan6.txt` (0BSD, 2 MB); it was written against commit `234343d2` (SHA-256 `013c6f0d…8e46d9`, the value in `xilinx/spartan6.py`). The case names device and package, for example `xc6slx9-tqg144`, and a UCF file with `NET name LOC="pin"` lines names the pads. A later write of single frames in the image is applied on top of the first.
 
 For your own design, copy a case directory, replace the image or netlist and the pin file, and adapt `top.sv` and the vectors. The pin file (`.pcf`, `.lpf` or `.xdc`) only names the pads; the logic comes from the image.
 
@@ -103,7 +107,7 @@ For your own design, copy a case directory, replace the image or netlist and the
 - **7-series block behaviour not exercised.** The set and reset pins of `ODDR` and `IDDR` are decoded but no test drives them: nextpnr-xilinx refuses a design that does. Block RAM ports on two different clocks, latches and inverted slice clocks were not in any test design. One-bit and zero-width block RAM ports read alike in the database.
 - **PLL and MMCM in the emulator.** Renode steps the design on the edges of its input clocks, so the reader writes a PLL output only when it is the input clock or an even division of it with no phase shift, and takes lock as the eighth input edge. Any other output stops the import with its ratio. `xray.build(..., timed=True)` writes an `xc7_clock_synth` instance instead, for simulators that keep time. The reset polarity bit is read as nextpnr-xilinx writes it, which is the reverse of what its database name suggests; this was not confirmed on a device.
 - **The block models.** They follow the published primitive descriptions, not vendor simulation sources. Write collisions between block RAM ports, timing and the PLL loop are not modelled.
-- **Spartan-6 from an arbitrary bitstream.** The existing Spartan-6 cases decode chosen cones of two known designs. The Project Combine database describes the family's tiles and configuration bits, and the lab used it for chosen sites; a general reader on it, like the one for 7-series, is not written. Only the netlist entry is general, and a post-route `netgen -sim` netlist uses SIMPRIM cells that need the ISE library through `--library`.
+- **Spartan-6 hard blocks from a bitstream.** `xilinx/spartan6.py` reads the fabric of any image for a device without transceivers: logic, carry, registers, pads and the global clock path. It stops with the name of the block when an output depends on block RAM, DSP48A1, DCM, PLL, an input register, IODELAY or SERDES. LUT memories and shift registers are written after the 7-series layout and marked `unverified` in the report, because no vendor tool was at hand to make a reference. It was checked on two public XC6SLX9 images only; other devices of the family use the same code but no image of them was tried. Compressed and encrypted images are not read.
 - **Vivado, ISE and Quartus output.** The test netlists were built with Yosys in the vendor's cell names. No netlist written by Vivado, ISE or Quartus has been run.
 - **The Arria 10 atoms.** The models follow the open ALM description that Yosys keeps for Cyclone V. They were not compared with the Quartus simulation library. A real post-fit netlist may also leave cell inputs open and rely on the library's defaults; pass the Quartus library with `--library` in that case.
 - **ECP5 beyond the probe.** One device (LFE5U-25F) and one design were tried. Open routing inputs are taken as high, and clock buffers on the global network as enabled.
@@ -115,7 +119,7 @@ For your own design, copy a case directory, replace the image or netlist and the
 | `tang-blink` | 27 MHz | Clock mapped to QN88 pin 4 | Lane 0 gives the raw level of pin 15. Low lights LED0. |
 | `tang-lut` | 27 MHz board clock | Four combinational inputs on QN88 pins 42, 48, 87 and 88 | Raw pin 15 for each of the 16 input values |
 | `tang-ff` | 27 MHz board clock | External clock on pin 42, data on 48, control on 87 and enable on 88 | Q on pin 15, with known-state and data-pad probes |
-| `spartan-chaser` | 32 MHz | Clock P94 and active-low reset on input lane 0 | Eight active-high LEDs |
+| `spartan-chaser`, `spartan6-chaser-image` | 32 MHz | Clock P94 and active-low reset on input lane 0 | Eight active-high LEDs |
 | `mandelbrot-palettes` | 200 MHz | Eight address bits and a four-bit bank selector supplied at the palette subsystem | Twelve RGB bits from a selected synchronous read port |
 | `dual-clock` | 27 MHz | Clock B runs at 15 MHz. Input bit 0 enables counting and bit 1 enables the low output byte. | Counter and its value sampled by clock B |
 | `async-sram` | 1 MHz | Five address bits, CE/OE/WE and an eight-lane resolved bus | Known data, enables, overlap and contention |

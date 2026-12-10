@@ -1,0 +1,25 @@
+{
+  "title": "Papilio Pro LED chaser, read from the image",
+  "part": "XC6SLX9-TQG144",
+  "scope": "The whole routed design from the configuration image alone, through the Project Combine database: clock pad P94 over the clock spine and rows, reset pad with its inverter, 21-bit counter on carry chains, eight LED registers and their output cells.",
+  "clock_hz": [
+    32000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "bitstream": {
+    "frontend": "spartan6-combine",
+    "image": "../spartan-chaser/knightrider.bit",
+    "part": "xc6slx9-tqg144",
+    "constraints": "pins.ucf"
+  },
+  "origin": "Matt DeFano knightrider.bit, the image of the spartan-chaser case",
+  "image_sha256": "182f820858e316ed3392909ee893069340e8da076e792fa978cadb0d65d6477e",
+  "source": "https://github.com/defano/digital-design/tree/2e449bda8ce91f217087a9e098cf55f31f607aff/knight-rider",
+  "assumptions": [
+    "Registers start at their configured value.",
+    "The external board oscillator runs at the nominal 32 MHz. Pad and routing delays are zero."
+  ]
+}

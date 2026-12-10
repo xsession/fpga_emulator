@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 import netlist_entry
 from lattice import icestorm, trellis
 from tools import family_probe, xc7_block_cases, xc7_patch
-from xilinx import xray
+from xilinx import spartan6 as combine, xray
 
 FIXTURES = ROOT / 'tests/fixtures'
 TRELLIS = shutil.which('ecpunpack')
@@ -21,6 +21,9 @@ ICESTORM = shutil.which('iceunpack') and shutil.which('icebox_vlog')
 YOSYS = shutil.which('yosys-config')
 XRAY = (Path(os.environ.get('XRAY_DB', '')) / 'artix7/xc7a50t/tilegrid.json').is_file() and \
     (Path(os.environ['XRAY_DB']) / 'spartan7/xc7s50/tilegrid.json').is_file()
+COMBINE = (Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')) / 'spartan6.txt').is_file() or \
+    Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')).is_file()
+LAB = ROOT.parent / 'Spartan6-Lab/bitstream/example'
 
 
 class ReferenceModelTests(unittest.TestCase):
@@ -389,3 +392,132 @@ class SevenSeriesFormatTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Spartan6TextTests(unittest.TestCase):
+    def test_blocks_statements_and_second_bodies_are_read(self):
+        root = combine.parse_text("""
+            intdb {  // comment
+                wire A: mux;
+                tile_slot INT {
+                    tile_class T {
+                        cell CELL;
+                        bitrect MAIN: Vertical (22, rev 64);
+                        switchbox S {
+                            mux A @[MAIN[1][2], !MAIN[3][4]] {
+                                B = 0b10,
+                                off = 0b00,
+                            }
+                            permabuf C = D;
+                        }
+                        test_mux M @[MAIN[0][0]] {
+                            primary = 0b0,
+                        } {
+                            OUT[0] = OUT_BEL[0] || [OUT_TEST[0]];
+                        }
+                    }
+                }
+            }""")
+        tile = combine.TileClass('INT', root.one('intdb').one('tile_slot INT').one('tile_class T'))
+        self.assertEqual(tile.rects['MAIN'], ('Vertical', 22, False, 64, True))
+        self.assertEqual(tile.muxes['A'], ([('MAIN', 1, 2, False), ('MAIN', 3, 4, True)], {2: 'B', 0: 'off'}))
+        self.assertEqual(tile.fixed, {'C': 'D', 'OUT[0]': 'OUT_BEL[0]'})
+
+    def test_indexed_rectangles_and_constraints(self):
+        self.assertEqual(combine.bit_list('@[MAIN[2][3][4], !CLK[0][5][6]]'),
+                         [('MAIN[2]', 3, 4, False), ('CLK[0]', 5, 6, True)])
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'pins.ucf'
+            path.write_text('NET CLK LOC="P94" | IOSTANDARD=LVTTL;\nNET "LED<0>" LOC = P123;\n# NET X LOC="P1";\n')
+            self.assertEqual(combine.read_constraints(path), [('CLK', 'P94'), ('LED<0>', 'P123')])
+
+    def test_an_image_without_a_synchronisation_word_is_refused(self):
+        with self.assertRaisesRegex(combine.Unsupported, 'synchronisation'):
+            combine.configuration(bytes(64))
+
+
+@unittest.skipUnless(COMBINE, 'PRJCOMBINE_SPARTAN6 does not point at the Project Combine Spartan-6 database')
+class Spartan6ImageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = combine.Database()
+
+    def build(self, image, constraints, temp):
+        return combine.build(image, constraints, Path(temp), 'xc6slx9-tqg144')
+
+    def test_database_is_the_pinned_one_and_names_the_device(self):
+        self.assertEqual(self.db.sha256, combine.DATABASE_SHA256)
+        self.assertEqual(self.db.device(0x24001093)[0], 'xc6slx9')
+        self.assertEqual(self.db.classes['INT'].rects['MAIN'][1], 22)
+        with self.assertRaisesRegex(combine.Unsupported, 'identification code'):
+            self.db.device(0x12345678)
+
+    def test_pad_section_and_clock_path_of_the_chaser(self):
+        design = combine.Design(self.db, (ROOT / 'cases/spartan-chaser/knightrider.bit').read_bytes())
+        self.assertEqual((design.width, design.height, design.pad_section), (17, 64, 14336))
+        source = design.source('IMUX_CLK[1]', 10, 57)
+        self.assertEqual((source[0], source[1].kind, source[2:]), ('bel', 'CLKC', ('BUFGMUX[1]', 'O')))
+        netlist = combine.Netlist(design)
+        self.assertEqual(netlist.pad_cell('IOB_E35_0'), (16, 35, 0))
+        self.assertEqual(netlist.pad_cell('IOB_N15_2'), (15, 63, 0))
+        self.assertEqual(netlist.pad_cell('IOB_S14_1'), (14, 1, 1))
+        pad = netlist.tile_at((16, 35), ('IOB',))
+        self.assertNotEqual(netlist.attribute(pad, 'IOB[0]', 'IBUF_MODE'), 'NONE')
+        self.assertEqual(netlist.attribute(netlist.tile_at((9, 62), ('IOB',)), 'IOB[0]', 'OUTPUT_ENABLE'), 1)
+
+    def test_chaser_netlist(self):
+        case = ROOT / 'cases/spartan6-chaser-image'
+        with tempfile.TemporaryDirectory() as temp:
+            (source,), _, report = self.build(ROOT / 'cases/spartan-chaser/knightrider.bit', case / 'pins.ucf', temp)
+            text = source.read_text()
+        self.assertEqual((report['luts'], report['carry_chains'], report['flip_flops'], report['inputs_assumed_high']),
+                         (45, 11, 30, 0))
+        self.assertIn('input CLK;', text)
+        self.assertRegex(text, r"reg x9y55_s0_aq = 1'b1;")              # LED 7 starts lit
+        self.assertRegex(text, r'posedge x\d+y\d+_s\d_\wq_clk, posedge')   # asynchronous reset
+        self.assertIn('wire x15y63_pad0 = RESET_;', text)
+
+    @unittest.skipUnless(shutil.which('iverilog') and LAB.is_dir(), 'Icarus Verilog or the lab images are missing')
+    def test_breathing_led_matches_its_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (source,), _, report = self.build(LAB / 'breathingled.bit', LAB / 'papilio-pro.ucf', temp)
+            bench = Path(temp) / 'bench.v'
+            leds = ', '.join(f'.\\LED<{i}> (b[{i}])' for i in range(8))
+            bench.write_text(f"""`timescale 1ns/1ps
+module bench;
+reg clk = 0, rst = 1; wire [7:0] a, b; integer i, bad = 0, changes = 0; reg [7:0] last = 0;
+breathingled gold(.clk(clk), .reset_(rst), .led(a));
+s6_design dut(.CLK(clk), .RESET_(rst), {leds});
+initial begin
+  #3 rst = 0; #20 rst = 1;
+  for (i = 0; i < 300000; i = i + 1) begin
+    #5 clk = 1; #1 if (a !== b) bad = bad + 1;
+    if (b !== last) changes = changes + 1; last = b; #4 clk = 0;
+  end
+  $display("bad=%0d changes=%0d", bad, changes); $finish;
+end
+endmodule
+""")
+            binary = Path(temp) / 'bench.vvp'
+            xc7_block_cases.subprocess.run(['iverilog', '-g2012', '-o', str(binary), str(bench), str(source),
+                                            str(LAB / 'breathing-led.v')], check=True)
+            out = xc7_block_cases.subprocess.run(['vvp', str(binary)], check=True, capture_output=True, text=True).stdout
+        match = re.search(r'bad=(\d+) changes=(\d+)', out)
+        self.assertEqual(match[1], '0', out)
+        self.assertGreater(int(match[2]), 1000)
+
+    def test_hard_blocks_are_named_not_guessed(self):
+        upstream = ROOT / 'cases/mandelbrot-video/upstream'
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(combine.Unsupported, r'Unresolved active resource: DSP X\d+Y\d+'):
+                self.build(upstream / 'mandlebrottop.bit', upstream / 'constraints.ucf', temp)
+
+    def test_wrong_device_and_missing_pad_names(self):
+        case = ROOT / 'cases/spartan6-chaser-image'
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, 'the case names xc6slx16'):
+                combine.build(ROOT / 'cases/spartan-chaser/knightrider.bit', case / 'pins.ucf', Path(temp), 'xc6slx16-csg324')
+            short = Path(temp) / 'short.ucf'
+            short.write_text('NET CLK LOC="P94";\nNET "LED<0>" LOC="P123";\n')
+            with self.assertRaisesRegex(combine.Unsupported, 'pads without a name'):
+                self.build(ROOT / 'cases/spartan-chaser/knightrider.bit', short, temp)

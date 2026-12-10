@@ -95,7 +95,7 @@ Family sources explain each entry point. [fpgatools scope](https://github.com/Wo
 | Papilio Duo capture | Physical SRAM register/state logic drives 13 palette memories. Every byte and selector is checked across read, write and idle. | Correlate measured package-pin transactions with simulation. |
 | Papilio Duo video | A full 800 × 600 display raster from seeded memory matches independent VHDL, including blanking and sync. | Recover the DSP/FIFO/SPI path and compare pixels produced from commands. |
 | Tang clocked logic | Two LUT placements and eight flip-flop modes at one register site, with data-pad pulls and output validity. | Characterize additional register sites, larger connected circuits and hard blocks. |
-| More families | iCE40, ECP5, Artix-7 and Spartan-7 images; Artix-7, Spartan-6 and Arria 10 netlists. | A Vivado-routed 7-series design. A Spartan-6 reader on the Project Combine database. ECP5 block RAM. Netlists written by the vendor tools. |
+| More families | iCE40, ECP5, Artix-7, Spartan-7 and Spartan-6 images; Artix-7, Spartan-6 and Arria 10 netlists. | A Vivado-routed 7-series design. Spartan-6 hard blocks and a reference for its LUT memories. ECP5 block RAM. Netlists written by the vendor tools. |
 
 The Papilio Duo display model now feeds its palettes exclusively from the eight recovered SRAM input registers. Its decoded state machine supplies the current and next states used by the pad strobes and FIFO interface. A swapped pair of data pads first diverged at 15 ns. [Original VGA and SRAM source](https://github.com/elkayem/Mandelbrot-Explorer/blob/264d275543c7eb54e194099491bbfbe7d7740ba6/VHDL/VgaSram.vhd)
 
