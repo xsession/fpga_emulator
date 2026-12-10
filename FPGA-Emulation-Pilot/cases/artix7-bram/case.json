@@ -1,0 +1,23 @@
+{
+  "title": "Artix-7 XC7A35T block RAM primitive",
+  "part": "XC7A35T-1CSG324",
+  "scope": "One RAMB18E1 from the image: a write-first 18-bit port with an output register, a no-change 9-bit port, byte enables, both resets, initial content and the initial and reset values of the output latches.",
+  "clock_hz": [
+    100000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "prim.bit.gz",
+    "part": "xc7a35tcsg324-1",
+    "constraints": "pins.xdc"
+  },
+  "origin": "Module prim of hdl/xc7_block_designs.v, built with Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, --seed 1), fasm2frames and xc7frames2bit; packed with gzip.",
+  "assumptions": [
+    "Registers and memories start at their configured value.",
+    "Clock buffers are enabled. Pad and routing delays are zero."
+  ]
+}

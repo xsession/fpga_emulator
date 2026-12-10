@@ -1,0 +1,23 @@
+{
+  "title": "Artix-7 XC7A35T LUT RAM and shift registers",
+  "part": "XC7A35T-1CSG324",
+  "scope": "SLICEM LUTs used as memory: RAM32M, RAM64M and RAM128X1D with their write address decoding, and SRL16E and SRLC32E shift registers with fixed and addressed taps.",
+  "clock_hz": [
+    100000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "lutmem.bit.gz",
+    "part": "xc7a35tcsg324-1",
+    "constraints": "pins.xdc"
+  },
+  "origin": "Module lutmem of hdl/xc7_block_designs.v, built with Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, --seed 1), fasm2frames and xc7frames2bit; packed with gzip.",
+  "assumptions": [
+    "Registers and memories start at their configured value.",
+    "Clock buffers are enabled. Pad and routing delays are zero."
+  ]
+}

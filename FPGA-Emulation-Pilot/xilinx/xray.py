@@ -100,19 +100,23 @@ class Database:
         self.grid = json.loads((self.root / fabric / 'tilegrid.json').read_text())
         self.segbits, self.types, self.ppips = {}, {}, {}
 
-    def bits(self, tile_type):
-        """Feature name -> list of (frame, bit, wanted value) for one tile type."""
-        if tile_type not in self.segbits:
+    def bits(self, tile_type, kind=''):
+        """Feature name -> list of (frame, bit, wanted value) for one tile type.
+
+        kind '.block_ram' selects the table of memory content bits.
+        """
+        key = tile_type + kind
+        if key not in self.segbits:
             table = {}
-            path = self.root / f'segbits_{tile_type.lower()}.db'
+            path = self.root / f'segbits_{tile_type.lower()}{kind}.db'
             if path.is_file():
                 for line in path.read_text().splitlines():
                     name, *bits = line.split()
                     if bits and bits[0] not in ('<const0>', '<const1>'):
                         table[name.split('.', 1)[1]] = [
                             (int(b.lstrip('!').split('_')[0]), int(b.split('_')[1]), not b.startswith('!')) for b in bits]
-            self.segbits[tile_type] = table
-        return self.segbits[tile_type]
+            self.segbits[key] = table
+        return self.segbits[key]
 
     def tile_type(self, name):
         if name not in self.types:
@@ -132,6 +136,17 @@ def features(db, frames, named=None):
         block = entry.get('bits', {}).get('CLB_IO_CLK')
         if not block:
             continue
+        content = entry['bits'].get('BLOCK_RAM')
+        if content:
+            table = db.bits(entry['type'], '.block_ram')
+            base, first_word = int(content['baseaddr'], 16), content['offset']
+            columns = [frames.get(base + minor) for minor in range(content['frames'])]
+            if any(data and any(data[first_word:first_word + content['words']]) for data in columns):
+                for name, ((f, b, _),) in table.items():
+                    if columns[f] and columns[f][first_word + b // 32] >> (b % 32) & 1:
+                        found.setdefault(tile, set()).add(name)
+                        if named is not None:
+                            named.add((base + f, first_word * 32 + b))
         # A single-pad tile at the end of an IO column borrows the table of the two-pad
         # tile type: its words are that tile's upper or lower half.
         alias = block.get('alias')
@@ -159,10 +174,12 @@ def features(db, frames, named=None):
             half = '_Y0.' if alias['start_offset'] else '_Y1.'
             active = {name.replace(half, '_Y0.') for name in active if half in name or '_Y' not in name}
         if active:
-            found[tile] = active
+            found.setdefault(tile, set()).update(active)
     return found
 
 
+BRAM_OUTPUT = re.compile(r'BRAM_(FIFO18|RAMB18)_(DOADO|DOBDO|DOPADOP|DOPBDOP)(\d+)$')
+BLOCKS = Path(__file__).with_name('xc7_blocks.v')
 FRONTEND = '7series-xray'
 MODULE = 'xc7_design'
 SITE_NAME = re.compile(r'X(\d+)Y(\d+)$')
@@ -170,10 +187,19 @@ PACKAGE_PIN = re.compile(r'PACKAGE_PIN\s+(\w+)[^\[\n]*\[\s*get_ports\s+(?:\{\s*(
 LUTS = 'ABCD'
 
 
+def inverted(value):
+    return {"1'b0": "1'b1", "1'b1": "1'b0"}.get(value, f'(~{value})')
+
+
+def suffixed(name, suffix):
+    """Append to a Verilog name that may be escaped."""
+    return f'{name.rstrip()}{suffix} ' if name.startswith('\\') else name + suffix
+
+
 class Netlist:
     """Programmed connections and site settings of one image, lowered to Verilog on demand."""
 
-    def __init__(self, db, active):
+    def __init__(self, db, active, timed=False):
         self.db, self.active = db, active
         self.at = {(e['grid_x'], e['grid_y']): name for name, e in db.grid.items()}
         self.links = {}                      # (tile type, wire) -> [(dx, dy, other type, other wire)]
@@ -184,6 +210,7 @@ class Netlist:
                 self.links.setdefault((second, b), []).append((-dx, -dy, first, a))
         self.canonical, self.members, self.fixed, self.site_pins, self.pips = {}, {}, {}, {}, {}
         self.memo, self.lines, self.registers, self.pending = {}, [], [], []
+        self.clocks, self.timed = [], timed
         self.inputs, self.assumed_high, self.cells = {}, set(), dict(lut=0, carry=0, ff=0)
         self.names = {}
 
@@ -234,8 +261,22 @@ class Netlist:
                         pins = self.pins_of(tile_type)
                         if destination in pins and source in pins and pins[destination][:3] == pins[source][:3]:
                             continue
+                        # Block RAM outputs are listed once per view of the tile; keep the
+                        # 18 Kbit half, which is what the model describes.
+                        if destination in always and 'FIFO36' in source:
+                            continue
                         always[destination] = source
                     elif kind == 'default':
+                        default[destination] = source
+            if tile_type.startswith('DSP_'):
+                # A DSP pin that can be tied off has two programmed choices, ground and supply.
+                # With neither chosen the pin takes its routed signal, a path the database
+                # lists without bits.
+                known = set(self.db.bits(tile_type))
+                for pip in self.db.tile_type(tile_type)['pips'].values():
+                    destination, source = pip['dst_wire'], pip['src_wire']
+                    if destination not in always and f'{destination}.{source}' not in known \
+                            and any(name.startswith(destination + '.') for name in known):
                         default[destination] = source
             self.fixed[tile_type] = (always, default)
         return self.fixed[tile_type]
@@ -302,6 +343,12 @@ class Netlist:
         if root in self.memo:
             return self.memo[root]
         for tile, wire in self.members[root]:
+            match = BRAM_OUTPUT.match(wire)
+            if match and self.db.grid[tile]['type'].startswith('BRAM_'):
+                port = self.block_ram(tile, int(match[1] == 'RAMB18'))[match[2]]
+                self.memo[root] = f'{port}[{match[3]}]'
+                return self.memo[root]
+        for tile, wire in self.members[root]:
             entry = self.pins_of(self.db.grid[tile]['type']).get(wire)
             if entry:
                 value = self.site_output(root, tile, *entry)
@@ -319,20 +366,33 @@ class Netlist:
         if prefix == 'IOB' and pin == 'I':
             index = self.site_index(tile, 'IOB', y)
             return self.inputs.setdefault((tile, index), f'pad_{tile.lower()}_{index}')
+        if prefix == 'ILOGIC' and pin in ('Q1', 'Q2'):
+            return self.input_ddr(tile, x, y)[pin]
         if prefix == 'ILOGIC' and pin == 'O':
             site = f"ILOGIC_Y{self.site_index(tile, 'ILOGIC', y)}"
-            busy = [f for f in self.active.get(tile, ()) if f.startswith(site + '.') and f.endswith('IN_USE')]
+            busy = [f for f in self.active.get(tile, ()) if f.startswith(site + '.') and f.endswith('IN_USE')
+                    and 'IDDR' not in f]
             if busy:
                 raise Unsupported(f'Unresolved active resource: {tile} {busy[0]}')
             value = self.pin(tile, 'ILOGIC', x, y, 'D')
             return value if self.has(tile, f'{site}.ZINV_D') else f'(~{value})'
         if prefix == 'OLOGIC' and pin == 'OQ':
             site = f"OLOGIC_Y{self.site_index(tile, 'OLOGIC', y)}"
+            if self.has(tile, f'{site}.ODDR_TDDR.IN_USE') and self.has(tile, f'{site}.OSERDES.DATA_RATE_OQ.DDR'):
+                return self.output_ddr(tile, x, y)
             busy = [f for f in self.active.get(tile, ()) if f.startswith(site + '.') and f.endswith('IN_USE')]
             if busy or not self.has(tile, f'{site}.OMUX.D1'):
                 raise Unsupported(f'Unresolved active resource: {tile} {busy[0] if busy else site}')
             value = self.pin(tile, 'OLOGIC', x, y, 'D1')
             return f'(~{value})' if self.has(tile, f'{site}.IS_D1_INVERTED') else value
+        if prefix == 'OLOGIC' and pin == 'TQ':
+            site = f"OLOGIC_Y{self.site_index(tile, 'OLOGIC', y)}"
+            busy = [f for f in self.active.get(tile, ()) if f.startswith(site + '.') and f.endswith('IN_USE')
+                    and not (f.endswith('ODDR_TDDR.IN_USE') and self.has(tile, f'{site}.OSERDES.DATA_RATE_TQ.BUF'))]
+            if busy:
+                raise Unsupported(f'Unresolved active resource: {tile} {busy[0]}')
+            value = self.pin(tile, 'OLOGIC', x, y, 'T1')
+            return value if self.has(tile, f'{site}.ZINV_T1') else inverted(value)
         if prefix == 'BUFGCTRL' and pin == 'O':
             site = f'BUFGCTRL.BUFGCTRL_X{x}Y{y}'
             if not self.has(tile, f'{site}.IN_USE'):
@@ -345,9 +405,344 @@ class Netlist:
             return self.pin(tile, 'BUFHCE', x, y, 'I')
         if prefix == 'SLICE':
             return self.slice_output(root, tile, x, kind, pin)
+        if prefix in ('PLLE2_ADV', 'MMCME2_ADV'):
+            match = re.match(r'(CLKOUT\d|CLKFBOUT|LOCKED)(B?)$', pin)
+            if match:
+                value = self.clock_synth(tile, prefix, x, y)[match[1]]
+                return inverted(value) if match[2] else value
+            if pin in ('DRDY', 'PSDONE', 'CLKINSTOPPED', 'CLKFBSTOPPED') or pin.startswith(('DO', 'TMUXOUT')):
+                raise Unsupported(f'Unresolved active resource: {kind} pin {pin} in {tile}')
+            return None
+        if prefix == 'DSP48':
+            match = re.match(r'(P|PCOUT)(\d+)$', pin)
+            if match:
+                return f'{self.dsp(tile, x, y)}[{match[2]}]'
+            if pin.startswith(('ACOUT', 'BCOUT', 'CARRY', 'MULTSIGNOUT', 'OVERFLOW', 'UNDERFLOW', 'PATTERN')) \
+                    and not pin.startswith(('CARRYIN', 'CARRYCASCIN')):
+                raise Unsupported(f'Unresolved active resource: {kind} pin {pin} in {tile}')
+            return None
         if pin in ('O', 'Q', 'DO', 'DOUT', 'OQ', 'TQ', 'Q1', 'CLKOUT0', 'LOCKED') or kind.startswith(('RAMB', 'DSP', 'PLL', 'MMCM')):
             raise Unsupported(f'Unresolved active resource: {kind} pin {pin} in {tile}')
         return None
+
+    # --- pad registers ---------------------------------------------------------
+    def edge_registers(self, tile, tag, clock, enable, reset, synchronous, stages):
+        """Registers on either edge of a pad clock. Each stage is (name, edge, data, start, cleared)."""
+        name = self.wire(f'{tag}_clk')
+        self.lines.append(f'assign {name} = {clock};')
+        self.lines.append(f'wire {tag}_sr = {reset};')
+        for out, edge, data, start, cleared in stages:
+            self.registers.append(f"reg {out} = 1'b{start};")
+            event = f'{edge} {name}' if synchronous or reset == "1'b0" else f'{edge} {name} or posedge {tag}_sr'
+            self.lines.append(f"always @({event}) if ({tag}_sr) {out} <= 1'b{cleared}; "
+                              f'else if ({enable}) {out} <= {data};')
+        return name
+
+    def output_ddr(self, tile, x, y):
+        """ODDR in an OLOGIC site: one register per clock edge, the clock level picks the output."""
+        key = (tile, 'oddr', y)
+        if key in self.names:
+            return self.names[key]
+        index = self.site_index(tile, 'OLOGIC', y)
+        site, tag = f'OLOGIC_Y{index}', f'{tile.lower()}_oddr{index}'
+        for other in ('OSERDES.IN_USE', 'OSERDES.DATA_RATE_TQ.DDR', 'OSERDES.DATA_RATE_TQ.SDR'):
+            if self.has(tile, f'{site}.{other}'):
+                raise Unsupported(f'Unresolved active resource: {tile} {site}.{other}')
+        self.names[key] = f'{tag}_q'
+        data = []
+        for number in (1, 2):
+            value = self.pin(tile, 'OLOGIC', x, y, f'D{number}')
+            data.append(inverted(value) if self.has(tile, f'{site}.IS_D{number}_INVERTED') else value)
+        clock = self.pin(tile, 'OLOGIC', x, y, 'CLK')
+        if not self.has(tile, f'{site}.ZINV_CLK'):
+            clock = inverted(clock)
+        reset = self.pin(tile, 'OLOGIC', x, y, 'SR') if self.has(tile, f'{site}.ODDR.SRUSED') else "1'b0"
+        start, cleared = (int(not self.has(tile, f'{site}.{name}')) for name in ('ZINIT_OQ', 'ZSRVAL_OQ'))
+        synchronous = self.has(tile, f'{site}.OSERDES.SRTYPE.SYNC')
+        if self.has(tile, f'{site}.ODDR.DDR_CLK_EDGE.SAME_EDGE'):
+            stages = [(f'{tag}_r', 'posedge', data[0], start, cleared),
+                      (f'{tag}_h', 'posedge', data[1], start, cleared),
+                      (f'{tag}_f', 'negedge', f'{tag}_h', start, cleared)]
+        else:
+            stages = [(f'{tag}_r', 'posedge', data[0], start, cleared),
+                      (f'{tag}_f', 'negedge', data[1], start, cleared)]
+        name = self.edge_registers(tile, tag, clock, self.pin(tile, 'OLOGIC', x, y, 'OCE'), reset, synchronous, stages)
+        self.lines.append(f'wire {tag}_q = {name} ? {tag}_r : {tag}_f;')
+        self.cells['pad_ddr'] = self.cells.get('pad_ddr', 0) + 1
+        return f'{tag}_q'
+
+    def input_ddr(self, tile, x, y):
+        """IDDR in an ILOGIC site; returns the names of its two outputs."""
+        key = (tile, 'iddr', y)
+        if key in self.names:
+            return self.names[key]
+        index = self.site_index(tile, 'ILOGIC', y)
+        site, tag = f'ILOGIC_Y{index}', f'{tile.lower()}_iddr{index}'
+        if not self.has(tile, f'{site}.IDDR.IN_USE') or self.has(tile, f'{site}.ISERDES.IN_USE'):
+            raise Unsupported(f'Unresolved active resource: {tile} {site} register outputs without an IDDR')
+        self.names[key] = {'Q1': f'{tag}_q1', 'Q2': f'{tag}_q2'}
+        data = self.pin(tile, 'ILOGIC', x, y, 'D')
+        if not self.has(tile, f'{site}.ZINV_D'):
+            data = inverted(data)
+        clock = self.pin(tile, 'ILOGIC', x, y, 'CLK')
+        if not self.has(tile, f'{site}.IFF.ZINV_C'):
+            clock = inverted(clock)
+        start = {n: int(not self.has(tile, f'{site}.IFF.ZINIT_Q{n}')) for n in (1, 2, 3, 4)}
+        cleared = {n: int(not self.has(tile, f'{site}.IFF.ZSRVAL_Q{n}')) for n in (1, 2, 3, 4)}
+        synchronous = self.has(tile, f'{site}.IFF.SRTYPE.SYNC')
+        if self.has(tile, f'{site}.IFF.DDR_CLK_EDGE.OPPOSITE_EDGE'):
+            stages = [(f'{tag}_q1', 'posedge', data, start[1], cleared[1]),
+                      (f'{tag}_q2', 'negedge', data, start[2], cleared[2])]
+        elif self.has(tile, f'{site}.IFF.DDR_CLK_EDGE.SAME_EDGE'):
+            stages = [(f'{tag}_q1', 'posedge', data, start[1], cleared[1]),
+                      (f'{tag}_n', 'negedge', data, start[2], cleared[2]),
+                      (f'{tag}_q2', 'posedge', f'{tag}_n', start[2], cleared[2])]
+        else:
+            stages = [(f'{tag}_p', 'posedge', data, start[1], cleared[1]),
+                      (f'{tag}_n', 'negedge', data, start[2], cleared[2]),
+                      (f'{tag}_q1', 'posedge', f'{tag}_p', start[3], cleared[3]),
+                      (f'{tag}_q2', 'posedge', f'{tag}_n', start[4], cleared[4])]
+        self.edge_registers(tile, tag, clock, self.pin(tile, 'ILOGIC', x, y, 'CE1'),
+                            self.pin(tile, 'ILOGIC', x, y, 'SR'), synchronous, stages)
+        self.cells['pad_ddr'] = self.cells.get('pad_ddr', 0) + 1
+        return self.names[key]
+
+    # --- clock synthesis ---------------------------------------------------------
+    def clock_synth(self, tile, site, x, y):
+        """PLL or MMCM of a clock management tile; returns the names of its outputs."""
+        key = (tile, site)
+        if key in self.names:
+            return self.names[key]
+        tag = f'{tile.lower()}_{"pll" if site.startswith("PLL") else "mmcm"}'
+        outputs = ['CLKOUT0', 'CLKOUT1', 'CLKOUT2', 'CLKOUT3', 'CLKOUT4', 'CLKOUT5', 'CLKFBOUT']
+        if site.startswith('MMCM'):
+            outputs.insert(6, 'CLKOUT6')
+        names = {name: f'{tag}_{name.lower()}' for name in outputs}
+        names['LOCKED'] = f'{tag}_locked'
+        self.names[key] = names
+        active = {f[len(site) + 1:] for f in self.active.get(tile, ()) if f.startswith(site + '.')}
+        if 'IN_USE' not in active:
+            raise Unsupported(f'Unresolved active resource: {tile} {site} drives a net but is not in use')
+        blocked = sorted(f for f in active if 'FRAC_EN' in f or f.startswith('SS_EN'))
+        if blocked:
+            raise Unsupported(f'Unresolved active resource: {tile} {site}.{blocked[0]}')
+
+        def value(name, bits):
+            return sum((f'{name}[{bit}]' in active) << bit for bit in range(bits))
+
+        def counter(name, first='CLKOUT1', second='CLKOUT2'):
+            """Divide ratio, high time in half periods and start delay in eighths of a period."""
+            high, low = (value(f'{name}_{first}_{part}_TIME', 6) or 64 for part in ('HIGH', 'LOW'))
+            if f'{name}_{second}_NO_COUNT[0]' in active:
+                return 1, 1, 0
+            delay = 0 if name == 'DIVCLK' else 8 * value(f'{name}_CLKOUT2_DELAY_TIME', 6) + value(f'{name}_CLKOUT1_PHASE_MUX', 3)
+            return high + low, 2 * high + int(f'{name}_{second}_EDGE[0]' in active), delay
+
+        divide_in = counter('DIVCLK', 'DIVCLK', 'DIVCLK')[0]
+        multiply = counter('CLKFBOUT')[0]
+        settings = {}
+        for name in outputs:
+            if f'{name}_CLKOUT1_OUTPUT_ENABLE[0]' in active:
+                settings[name] = counter(name)
+        select = self.pin(tile, site, x, y, 'CLKINSEL')
+        if 'INV_CLKINSEL' in active:
+            select = inverted(select)
+        first, second = (self.pin(tile, site, x, y, name) for name in ('CLKIN1', 'CLKIN2'))
+        clock = {"1'b1": first, "1'b0": second}.get(select, f'({select} ? {first} : {second})')
+        reset = self.pin(tile, site, x, y, 'RST')
+        # Despite its name this bit turns the reset pin over when set: nextpnr ties an unused
+        # reset to the supply and sets it, and writes it for IS_RST_INVERTED. Images from
+        # that flow run on boards, so the reading here follows them.
+        if 'ZINV_RST' in active:
+            reset = inverted(reset)
+        self.lines.append(f'wire {tag}_in = {clock};')
+        self.lines.append(f'wire {tag}_rst = {reset};')
+        self.clocks.append({'tile': tile, 'kind': site, 'multiply': multiply, 'divide': divide_in,
+                            'outputs': {name: {'divide': d, 'phase_degrees': round(45.0 * phase / d, 3)}
+                                        for name, (d, _, phase) in sorted(settings.items())}})
+        self.cells['clock_synth'] = self.cells.get('clock_synth', 0) + 1
+        if self.timed:
+            def packed(index, width):
+                slots = outputs[:6] + ['CLKFBOUT']
+                total = sum(settings.get(name, (0, 0, 0))[index] << width * k for k, name in enumerate(slots))
+                return f"{7 * width}'h{total:x}"
+
+            if 'CLKOUT6' in settings:
+                raise Unsupported(f'Unresolved active resource: {tile} {site}.CLKOUT6')
+            self.lines.append(f'wire [6:0] {tag}_out;')
+            self.lines.append(f'wire {tag}_locked;')
+            for index, name in enumerate(outputs[:6] + ['CLKFBOUT']):
+                self.lines.append(f'wire {names[name]} = {tag}_out[{index}];')
+            self.lines.append(
+                f'xc7_clock_synth #(.MULT({multiply}), .DIVCLK({divide_in}), .DIVIDE({packed(0, 8)}), '
+                f'.HIGH2({packed(1, 8)}), .PHASE8({packed(2, 10)})) {tag} '
+                f'(.clkin({tag}_in), .rst({tag}_rst), .clkout({tag}_out), .locked({tag}_locked));')
+            self.blocks = True
+            return names
+        # Without time only clocks made from the input's own edges can be written: the
+        # input itself, or the input divided by an even number.
+        self.registers.append(f"reg {tag}_locked = 1'b0;")
+        self.registers.append(f"reg [3:0] {tag}_seen = 4'd0;")
+        steps = []
+        for name in outputs:
+            if name not in settings:
+                self.lines.append(f"wire {names[name]} = 1'b0;")
+                continue
+            divide, high, phase = settings[name]
+            ratio, remainder = divmod(divide * divide_in, multiply)
+            if remainder or phase or high != divide or (ratio != 1 and ratio % 2):
+                raise Unsupported(
+                    f'Unresolved active resource: {tile} {site}.{name} runs at {multiply}/{divide_in * divide} of its '
+                    f'input with a start delay of {phase}/8 oscillator periods; that needs a simulator that keeps time')
+            if ratio == 1:
+                self.lines.append(f'wire {names[name]} = {tag}_locked & {tag}_in;')
+                continue
+            self.registers.append(f"reg {names[name]} = 1'b0;")
+            self.registers.append(f"reg [15:0] {names[name]}_count = 16'd0;")
+            steps.append((names[name], ratio // 2))
+        body = ' '.join(f"if (!{tag}_locked) begin if ({tag}_seen == 4'd7) begin {out} <= 1'b1; {out}_count <= 16'd0; end end "
+                        f"else if ({out}_count == 16'd{half - 1}) begin {out} <= ~{out}; {out}_count <= 16'd0; end "
+                        f"else {out}_count <= {out}_count + 16'd1;" for out, half in steps)
+        clear = ' '.join(f"{out} <= 1'b0;" for out, _ in steps)
+        self.lines.append(
+            f"always @(posedge {tag}_in or posedge {tag}_rst) if ({tag}_rst) begin {tag}_locked <= 1'b0; "
+            f"{tag}_seen <= 4'd0; {clear} end else begin if (!{tag}_locked) begin {tag}_seen <= {tag}_seen + 4'd1; "
+            f"if ({tag}_seen == 4'd7) {tag}_locked <= 1'b1; end {body} end")
+        return names
+
+    # --- DSP ---------------------------------------------------------------------
+    def dsp(self, tile, x, y):
+        """Instantiate one DSP48E1 of a DSP tile; returns the name of its P bus."""
+        key = (tile, 'dsp', y)
+        if key in self.names:
+            return self.names[key]
+        site = f'DSP48.DSP_{y}'
+        tag = f'{tile.lower()}_dsp{y}'
+        self.names[key] = f'{tag}_p'
+        active = {f[len(site) + 1:] for f in self.active.get(tile, ()) if f.startswith(site + '.')}
+        blocked = sorted(f for f in active if f.startswith(('A_INPUT', 'B_INPUT', 'USE_SIMD', 'AUTORESET', 'SEL_MASK')))
+        if blocked or not active:
+            raise Unsupported(f'Unresolved active resource: {tile} {site}.{blocked[0] if blocked else "is not set up"}')
+
+        def stages(name):
+            return 0 if f'{name}REG_0' in active else 2 if f'{name}REG_2' in active else 1
+
+        def pin(name, inverting=None):
+            signal = self.pin(tile, 'DSP48', x, y, name)
+            return signal if inverting is None or inverting in active else inverted(signal)
+
+        def bus(name, count, inverting=None):
+            return '{' + ', '.join(pin(f'{name}{index}', inverting and f'{inverting}[{index}]')
+                                   for index in reversed(range(count))) + '}'
+
+        def cascade(name, count):
+            """A cascade input: the slice below drives it, or nothing does."""
+            bits = []
+            for index in reversed(range(count)):
+                root = self.source(self.node(tile, self.pin_wire(tile, 'DSP48', x, y, f'{name}{index}')))
+                driven = any(self.pins_of(self.db.grid[t]['type']).get(w, ('',))[0] == 'DSP48'
+                             and (t, w) != (tile, self.pin_wire(tile, 'DSP48', x, y, f'{name}{index}'))
+                             and self.has(t, f"DSP48.DSP_{self.pins_of(self.db.grid[t]['type'])[w][2]}.ZIS_CLK_INVERTED")
+                             for t, w in self.members[root])
+                bits.append(pin(f'{name}{index}') if driven else "1'b0")
+            return '{' + ', '.join(bits) + '}'
+
+        parameters = [f'.AREG({stages("A")})', f'.BREG({stages("B")})'] + [
+            f'.{name}({int(f"Z{name}[0]" not in active)})'
+            for name in ('CREG', 'DREG', 'ADREG', 'MREG', 'PREG', 'INMODEREG', 'OPMODEREG', 'ALUMODEREG',
+                         'CARRYINREG', 'CARRYINSELREG')] + [f'.USE_DPORT({int("USE_DPORT[0]" in active)})']
+        ports = [('clk', pin('CLK', 'ZIS_CLK_INVERTED')), ('a', bus('A', 30)), ('b', bus('B', 18)),
+                 ('c', bus('C', 48)), ('d', bus('D', 25)), ('pcin', cascade('PCIN', 48)),
+                 ('opmode', bus('OPMODE', 7, 'ZIS_OPMODE_INVERTED')),
+                 ('alumode', bus('ALUMODE', 4, 'ZIS_ALUMODE_INVERTED')),
+                 ('inmode', bus('INMODE', 5, 'ZIS_INMODE_INVERTED')),
+                 ('carryinsel', bus('CARRYINSEL', 3)), ('carryin', pin('CARRYIN', 'ZIS_CARRYIN_INVERTED'))]
+        ports += [(name.lower(), pin(name)) for name in (
+            'CEA1', 'CEA2', 'CEB1', 'CEB2', 'CEC', 'CED', 'CEAD', 'CEM', 'CEP', 'CECTRL', 'CEALUMODE', 'CEINMODE',
+            'CECARRYIN', 'RSTA', 'RSTB', 'RSTC', 'RSTD', 'RSTM', 'RSTP', 'RSTCTRL', 'RSTALUMODE', 'RSTINMODE',
+            'RSTALLCARRYIN')]
+        ports.append(('p', f'{tag}_p'))
+        self.lines.append(f'wire [47:0] {tag}_p;')
+        self.lines.append(f"xc7_dsp48e1 #({', '.join(parameters)}) {tag} ("
+                          + ', '.join(f'.{name}({signal})' for name, signal in ports) + ');')
+        self.cells['dsp'] = self.cells.get('dsp', 0) + 1
+        self.blocks = True
+        return f'{tag}_p'
+
+    # --- block RAM -------------------------------------------------------------
+    def block_ram(self, tile, half):
+        """Instantiate one 18 Kbit half of a block RAM tile; returns its output bus names."""
+        key = (tile, 'ramb18', half)
+        if key in self.names:
+            return self.names[key]
+        site, wires = f'RAMB18_Y{half}', 'BRAM_RAMB18_' if half else 'BRAM_FIFO18_'
+        tag = f'{tile.lower()}_ram{half}'
+        outputs = {'DOADO': f'{tag}_doa', 'DOBDO': f'{tag}_dob', 'DOPADOP': f'{tag}_dopa', 'DOPBDOP': f'{tag}_dopb'}
+        self.names[key] = outputs
+        active = self.active.get(tile, set())
+        blocked = [f for f in active if f in ('EN_SYN', 'FIRST_WORD_FALL_THROUGH', f'{site}.FIFO_MODE',
+                                               'RAMB36.EN_ECC_READ', 'RAMB36.EN_ECC_WRITE',
+                                               'RAMB36.RAM_EXTENSION_A_LOWER', 'RAMB36.RAM_EXTENSION_B_LOWER')
+                   or f.startswith('RAMB36.BRAM36_')]
+        if blocked or f'{site}.IN_USE' not in active:
+            raise Unsupported(f'Unresolved active resource: {tile} {blocked[0] if blocked else site + " is not in use"}')
+
+        def flag(name):
+            return int(f'{site}.{name}' in active)
+
+        def width(name):
+            return next((w for w in (1, 2, 4, 9, 18) if flag(f'{name}_{w}')), 0)
+
+        def value(name, bits, inverted=False):
+            number = sum((flag(f'{name}[{bit}]') | flag(f'{name}[{bit:02d}]') | flag(f'{name}[{bit:03d}]')) << bit
+                         for bit in range(bits))
+            return number ^ ((1 << bits) - 1) if inverted else number
+
+        def pin(name, inverting=None):
+            signal = self.expression(self.node(tile, wires + name))
+            return signal if inverting is None or flag(inverting) else f'~{signal}'
+
+        def bus(name, count):
+            return '{' + ', '.join(pin(f'{name}{index}') for index in reversed(range(count))) + '}'
+
+        def latch(name):
+            # The database numbers these 18 bits from the top: index 0 is the upper parity bit.
+            # Its bit positions show the pair apart from four groups of four, and nextpnr
+            # writes the value in that order.
+            return int(f'{value(name, 18, True):018b}'[::-1], 2)
+
+        content = sum(value(f'INIT_{row:02X}', 256) << 256 * row for row in range(64))
+        parity = sum(value(f'INITP_{row:02X}', 256) << 256 * row for row in range(8))
+        modes = {port: 1 if flag(f'WRITE_MODE_{port}_READ_FIRST') else 2 if flag(f'WRITE_MODE_{port}_NO_CHANGE') else 0
+                 for port in 'AB'}
+        parameters = [f'.READ_WIDTH_A({width("READ_WIDTH_A")})', f'.WRITE_WIDTH_A({width("WRITE_WIDTH_A")})',
+                      f'.READ_WIDTH_B({width("READ_WIDTH_B")})', f'.WRITE_WIDTH_B({width("WRITE_WIDTH_B")})',
+                      f'.SDP_READ({flag("SDP_READ_WIDTH_36")})', f'.SDP_WRITE({flag("SDP_WRITE_WIDTH_36")})',
+                      f'.WRITE_MODE_A({modes["A"]})', f'.WRITE_MODE_B({modes["B"]})',
+                      f'.DOA_REG({flag("DOA_REG")})', f'.DOB_REG({flag("DOB_REG")})',
+                      f".INIT_A(18'h{latch('ZINIT_A'):x})", f".INIT_B(18'h{latch('ZINIT_B'):x})",
+                      f".SRVAL_A(18'h{latch('ZSRVAL_A'):x})", f".SRVAL_B(18'h{latch('ZSRVAL_B'):x})",
+                      f".INIT(16384'h{content:x})", f".INITP(2048'h{parity:x})"]
+        ports = [('clka', pin('CLKARDCLK', 'ZINV_CLKARDCLK')), ('clkb', pin('CLKBWRCLK', 'ZINV_CLKBWRCLK')),
+                 ('ena', pin('ENARDEN', 'ZINV_ENARDEN')), ('enb', pin('ENBWREN', 'ZINV_ENBWREN')),
+                 ('regcea', pin('REGCEAREGCE')), ('regceb', pin('REGCEB')),
+                 ('rstrama', pin('RSTRAMARSTRAM', 'ZINV_RSTRAMARSTRAM')), ('rstramb', pin('RSTRAMB', 'ZINV_RSTRAMB')),
+                 ('rstrega', pin('RSTREGARSTREG', 'ZINV_RSTREGARSTREG')), ('rstregb', pin('RSTREGB', 'ZINV_RSTREGB')),
+                 ('addra', bus('ADDRARDADDR', 14)), ('addrb', bus('ADDRBWRADDR', 14)),
+                 ('dia', bus('DIADI', 16)), ('dib', bus('DIBDI', 16)),
+                 ('dipa', bus('DIPADIP', 2)), ('dipb', bus('DIPBDIP', 2)),
+                 # Each write-enable bit of the primitive drives two site pins; the even one is read.
+                 ('wea', f"{{{pin('WEA2')}, {pin('WEA0')}}}"),
+                 ('webwe', f"{{{pin('WEBWE6')}, {pin('WEBWE4')}, {pin('WEBWE2')}, {pin('WEBWE0')}}}"),
+                 ('doa', outputs['DOADO']), ('dob', outputs['DOBDO']),
+                 ('dopa', outputs['DOPADOP']), ('dopb', outputs['DOPBDOP'])]
+        self.lines.append(f"wire [15:0] {outputs['DOADO']}, {outputs['DOBDO']};")
+        self.lines.append(f"wire [1:0] {outputs['DOPADOP']}, {outputs['DOPBDOP']};")
+        self.lines.append(f"xc7_ramb18 #({', '.join(parameters)}) {tag} ("
+                          + ', '.join(f'.{name}({signal})' for name, signal in ports) + ');')
+        self.cells['block_ram'] = self.cells.get('block_ram', 0) + 1
+        self.blocks = True
+        return outputs
 
     # --- slices ----------------------------------------------------------------
     def slice_prefix(self, tile, x, kind):
@@ -383,10 +778,8 @@ class Netlist:
         self.names[key] = name
         if what[1:] in ('o6', 'o5'):
             lut = f'{prefix}.{letter}LUT'
-            for mode in ('RAM', 'SRL', 'SMALL'):
-                if self.has(tile, f'{lut}.{mode}'):
-                    raise Unsupported(f'Unresolved active resource: {tile} {lut} in {mode} mode')
             init = sum(1 << bit for bit in range(64) if self.has(tile, f'{lut}.INIT[{bit:02d}]'))
+            memory = self.lut_memory(tile, x, kind, letter, init)
             # A6 first. A pin the output cannot depend on is written as a constant and never
             # traced: a two-output LUT may route its own O6 into a pin only O5 reads.
             fixed = {5: 0} if what[1:] == 'o5' else {}
@@ -395,8 +788,9 @@ class Netlist:
                 if position in fixed:
                     pins.append("1'b0")
                     continue
-                if not any((init >> index & 1) != (init >> (index ^ 1 << position) & 1) for index in range(64)
-                           if all((index >> p & 1) == v for p, v in fixed.items())):
+                if memory is None and not any(
+                        (init >> index & 1) != (init >> (index ^ 1 << position) & 1) for index in range(64)
+                        if all((index >> p & 1) == v for p, v in fixed.items())):
                     fixed[position] = 0
                     pins.append("1'b0")
                     continue
@@ -404,9 +798,17 @@ class Netlist:
                 if value in ("1'b0", "1'b1"):
                     fixed[position] = int(value[-1])
                 pins.append(value)
-            self.lines.append(f"assign {name} = lut6(64'h{init:016x}, {{{', '.join(pins)}}});")
+            table = memory or f"64'h{init:016x}"
+            self.lines.append(f"assign {name} = lut6({table}, {{{', '.join(pins)}}});")
             if what[1:] == 'o6':
                 self.cells['lut'] += 1
+        elif what[1:] == 'mc31':
+            lut = f'{prefix}.{letter}LUT'
+            init = sum(1 << bit for bit in range(64) if self.has(tile, f'{lut}.INIT[{bit:02d}]'))
+            memory = self.lut_memory(tile, x, kind, letter, init)
+            if memory is None or not self.has(tile, f'{lut}.SRL'):
+                raise Unsupported(f'Unresolved active resource: {tile} {lut} shift output without a shift register')
+            self.lines.append(f'assign {name} = {memory}[63];')
         elif what.startswith(('cy', 'xor')):
             index = int(what[-1])
             select = self.internal(tile, x, kind, f'{LUTS[index].lower()}o6')
@@ -441,13 +843,75 @@ class Netlist:
             raise ValueError(what)
         return name
 
+    def lut_memory(self, tile, x, kind, letter, init):
+        """Register that holds a LUT used as RAM or shift register, or None for plain logic."""
+        prefix = self.slice_prefix(tile, x, kind)
+        lut = f'{prefix}.{letter}LUT'
+        ram, shift, small = (self.has(tile, f'{lut}.{mode}') for mode in ('RAM', 'SRL', 'SMALL'))
+        if not (ram or shift):
+            return None
+        key = (tile, x, f'{letter}mem')
+        if key in self.names:
+            return self.names[key]
+        tag = f'{tile.lower()}_s{x}'
+        name = f'{tag}_{letter.lower()}mem'
+        self.names[key] = name
+        self.registers.append(f"reg [63:0] {name} = 64'h{init:016x};")
+        self.cells['lut_memory'] = self.cells.get('lut_memory', 0) + 1
+
+        def data(of):
+            """First data input of a LUT: its own pin, or the chain from the LUT below."""
+            index = LUTS.index(of)
+            own = f'{of}I' if of != 'D' else 'DI'
+            chained = {'A': 'BDI1_BMC31', 'B': 'DI_CMC31', 'C': 'DI_DMC31'}.get(of)
+            if chained and self.has(tile, f'{prefix}.{of}LUT.DI1MUX.{chained}'):
+                if self.has(tile, f'{prefix}.{LUTS[index + 1]}LUT.SRL'):
+                    return self.internal(tile, x, kind, f'{LUTS[index + 1].lower()}mc31')
+                return data('B') if of == 'A' else self.pin(tile, 'SLICE', x, 0, 'DI')
+            return self.pin(tile, 'SLICE', x, 0, own)
+
+        clock = self.pin(tile, 'SLICE', x, 0, 'CLK')
+        if not self.has(tile, f'{prefix}.NOCLKINV'):
+            clock = f'~{clock}'
+        clock_name = self.wire(f'{name}_clk')
+        self.lines.append(f'assign {clock_name} = {clock};')
+        enable = self.pin(tile, 'SLICE', x, 0, 'CE' if self.has(tile, f'{prefix}.WEMUX.CE') else 'WE')
+        first = data(letter)
+        second = self.pin(tile, 'SLICE', x, 0, f'{letter}X') if small else None
+        if shift:
+            # Every stage of the shift register takes two table bits, so the address pins
+            # A6 to A2 select the stage whatever A1 reads.
+            if small:
+                # Two 16-stage registers: the one O6 reads takes the bypass pin, as in RAM mode.
+                step = f'{name} <= {{{name}[61:32], {{2{{{second}}}}}, {name}[29:0], {{2{{{first}}}}}}};'
+            else:
+                step = f'{name} <= {{{name}[61:0], {{2{{{first}}}}}}};'
+            self.lines.append(f'always @(posedge {clock_name}) if ({enable}) {step}')
+            return name
+        # RAM: every LUT of the slice is written at the address on the D pins. Two more
+        # address bits, on CX and BX, pick the LUT when the wide multiplexers join them.
+        address = [self.pin(tile, 'SLICE', x, 0, f'D{n}') for n in (6, 5, 4, 3, 2, 1)]
+        chosen = [enable]
+        if self.has(tile, f'{prefix}.WA7USED'):
+            chosen.append(f"({self.pin(tile, 'SLICE', x, 0, 'CX')} == 1'b{int(letter in 'AC')})")
+        if self.has(tile, f'{prefix}.WA8USED'):
+            chosen.append(f"({self.pin(tile, 'SLICE', x, 0, 'BX')} == 1'b{int(letter in 'AB')})")
+        if small:
+            low = ', '.join(address[1:])
+            # The data pin feeds the half that O5 reads, the bypass pin the half that O6 reads.
+            step = f"begin {name}[{{1'b0, {low}}}] <= {first}; {name}[{{1'b1, {low}}}] <= {second}; end"
+        else:
+            step = f"{name}[{{{', '.join(address)}}}] <= {first};"
+        self.lines.append(f"always @(posedge {clock_name}) if ({' && '.join(chosen)}) {step}")
+        return name
+
     def selected(self, tile, x, kind, letter, mux):
         """The signal a slice output or register multiplexer passes on, or None when it is unset."""
         prefix, index = self.slice_prefix(tile, x, kind), LUTS.index(letter)
         wide = {'A': 'f7a', 'B': 'f8', 'C': 'f7b'}
         options = {'O6': f'{letter.lower()}o6', 'O5': f'{letter.lower()}o5', 'XOR': f'xor{index}', 'CY': f'cy{index}',
                    'F7': wide.get(letter), 'F8': wide.get(letter), f'{letter}5Q': f'{letter.lower()}5q',
-                   'B5Q': f'{letter.lower()}5q'}
+                   'B5Q': f'{letter.lower()}5q', 'MC31': 'amc31'}
         for option, what in options.items():
             if what and self.has(tile, f'{prefix}.{letter}{mux}.{option}'):
                 return self.internal(tile, x, kind, what)
@@ -516,14 +980,20 @@ class Netlist:
             mine = [f for f in self.active.get(tile, ()) if f.startswith(f'IOB_Y{y}.')]
             drives = any('.DRIVE.' in f for f in mine)
             receives = any(f.endswith(('.IN', '.IN_ONLY')) for f in mine)
-            if drives and receives:
-                raise Unsupported(f'Unresolved active resource: pad {ball} is bidirectional')
-            if drives:
-                outputs.append((escaped, self.node(tile, self.pin_wire(tile, 'IOB', 0, below, 'O'))))
-                ports.append(('output', escaped))
-            else:
+            if receives or not drives:
                 self.inputs[(tile, y)] = escaped
                 ports.append(('input', escaped))
+            if drives:
+                # A pad that can be released gets an enable port beside its data port;
+                # a pad that is also read keeps its own name for the level on the pin.
+                release = self.expression(self.node(tile, self.pin_wire(tile, 'IOB', 0, below, 'T')))
+                data = suffixed(escaped, '__out') if receives else escaped
+                outputs.append((data, self.node(tile, self.pin_wire(tile, 'IOB', 0, below, 'O'))))
+                ports.append(('output', data))
+                if receives or release != "1'b0":
+                    enable = suffixed(escaped, '__oe')
+                    ports.append(('output', enable))
+                    self.lines.append(f'assign {enable} = {inverted(release)};')
         for port, node in outputs:
             self.lines.append(f'assign {port} = {self.expression(node)};')
         while self.pending:
@@ -587,15 +1057,18 @@ def unnamed_bits(frames, named):
     return count
 
 
-def build(image, constraints, output, part):
+def build(image, constraints, output, part, timed=False):
     import hashlib
     db, frames, pins = load(image, part)
     named = set()
-    netlist = Netlist(db, features(db, frames, named))
+    netlist = Netlist(db, features(db, frames, named), timed)
     source = output / f'{MODULE}.v'
     source.write_text(netlist.verilog(pins, read_constraints(constraints)))
     report = dict(frontend=FRONTEND, part=part, fabric=db.fabric, sha256=hashlib.sha256(image.read_bytes()).hexdigest(),
                   luts=netlist.cells['lut'], carry_chains=netlist.cells['carry'], flip_flops=netlist.cells['ff'],
                   frames=len(frames), programmed_tiles=len(netlist.active),
                   inputs_assumed_high=len(netlist.assumed_high), unnamed_bits=unnamed_bits(frames, named))
-    return [source], [], report
+    report.update(block_rams=netlist.cells.get('block_ram', 0), lut_memories=netlist.cells.get('lut_memory', 0),
+                  dsp_slices=netlist.cells.get('dsp', 0), pad_ddr_registers=netlist.cells.get('pad_ddr', 0),
+                  clock_synthesisers=netlist.clocks)
+    return [source] + ([BLOCKS] if getattr(netlist, 'blocks', False) else []), [], report

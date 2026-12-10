@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import netlist_entry
 from lattice import icestorm, trellis
-from tools import family_probe, xc7_patch
+from tools import family_probe, xc7_block_cases, xc7_patch
 from xilinx import xray
 
 FIXTURES = ROOT / 'tests/fixtures'
@@ -245,6 +245,133 @@ class SevenSeriesImageTests(unittest.TestCase):
         active[tile] = active[tile] | {'OLOGIC_Y0.OSERDES.IN_USE', 'OLOGIC_Y1.OSERDES.IN_USE'}
         with self.assertRaisesRegex(xray.Unsupported, 'Unresolved active resource: RIOI3'):
             xray.Netlist(db, active).verilog(pins, xray.read_constraints(case / 'pins.xdc'))
+
+
+@unittest.skipUnless(XRAY, 'XRAY_DB does not point at a Project X-Ray database')
+class SevenSeriesBlockTests(unittest.TestCase):
+    PART = 'xc7a35tcsg324-1'
+
+    def build(self, name, timed=False):
+        case = ROOT / 'cases' / name
+        with tempfile.TemporaryDirectory() as work:
+            sources, _, report = xray.build(next(case.glob('*.bit.gz')), case / 'pins.xdc', Path(work), self.PART,
+                                            timed=timed)
+            return sources[0].read_text(), report, sources
+
+    def test_every_block_case_is_read_without_unexplained_bits(self):
+        counts = {'artix7-bram': ('block_rams', 1), 'artix7-bram-shapes': ('block_rams', 7),
+                  'artix7-lutram': ('lut_memories', 21), 'artix7-ddr': ('pad_ddr_registers', 4),
+                  'artix7-dsp': ('dsp_slices', 2), 'artix7-tristate': ('flip_flops', 2), 'artix7-pll': ('flip_flops', 12)}
+        for name in xc7_block_cases.CASES:
+            _, report, _ = self.build(name)
+            self.assertEqual((report['unnamed_bits'], report['inputs_assumed_high']), (0, 0), name)
+            key, wanted = counts[name]
+            self.assertEqual(report[key], wanted, name)
+
+    def test_block_ram_settings_and_pins(self):
+        text, _, sources = self.build('artix7-bram')
+        self.assertEqual(sources[1], xray.BLOCKS)
+        for wanted in ('.READ_WIDTH_A(18)', '.WRITE_WIDTH_B(9)', '.WRITE_MODE_A(0)', '.WRITE_MODE_B(2)', '.DOA_REG(1)',
+                       '.DOB_REG(0)', ".INIT_A(18'h12345)", ".SRVAL_A(18'h2abcd)", ".INIT_B(18'h10055)",
+                       ".SRVAL_B(18'haa)", r'.wea({\wea[1] , \wea[0] })', ".webwe({1'b0, 1'b0, web, web})",
+                       '.regcea(regce)', '.rstrega(rstreg)'):
+            self.assertIn(wanted, text)
+        content = int(re.search(r"\.INIT\(16384'h(\w+)\)", text)[1], 16)
+        self.assertEqual(content & (1 << 256) - 1,
+                         0x0123456789abcdef_fedcba9876543210_0f1e2d3c4b5a6978_8796a5b4c3d2e1f0)
+        self.assertEqual(content >> 7 * 256, 0xdeadbeefcafef00d_0123456789abcdef_5555aaaa3333cccc_0ff0f00f12345678)
+
+    def test_full_block_ram_is_two_halves_and_wide_port_is_marked(self):
+        text, _, _ = self.build('artix7-bram-shapes')
+        self.assertEqual(text.count('xc7_ramb18 #('), 7)
+        self.assertEqual(text.count('.SDP_READ(1)'), 1)
+        self.assertEqual(text.count('.SDP_WRITE(1)'), 1)
+
+    def test_lut_memory_kinds(self):
+        text, _, _ = self.build('artix7-lutram')
+        self.assertEqual(len(re.findall(r'reg \[63:0\] \w+mem = ', text)), 21)
+        self.assertEqual(len(re.findall(r'mem <= \{\w+mem\[61:0\], ', text)), 3)       # 32-stage shift registers
+        self.assertEqual(len(re.findall(r'mem <= \{\w+mem\[61:32\], ', text)), 2)      # paired 16-stage ones
+        self.assertRegex(text, r"== 1'b[01]\)\) \w+mem\[")                              # write address bit 7
+
+    def test_shift_registers_chain_through_the_slice(self):
+        images = ROOT / 'tests/images'
+        with tempfile.TemporaryDirectory() as work:
+            sources, _, report = xray.build(images / 'xc7-chain.bit.gz', images / 'xc7-chain.xdc', Path(work), self.PART)
+            text = sources[0].read_text()
+        self.assertEqual((report['lut_memories'], report['unnamed_bits']), (3, 0))
+        self.assertRegex(text, r'assign (\w+)_dmc31 = \1_dmem\[63\];')
+        self.assertRegex(text, r'(\w+)_cmem <= \{\1_cmem\[61:0\], \{2\{\1_dmc31\}\}\};')
+        self.assertRegex(text, r'(\w+)_bmem <= \{\1_bmem\[61:0\], \{2\{\1_cmc31\}\}\};')
+
+    def test_pads_that_are_released_get_enable_ports(self):
+        text, _, _ = self.build('artix7-tristate')
+        header = text.split(';', 1)[0]
+        for wanted in (r'\io[0] ', r'\io[0]__out ', r'\io[0]__oe ', 't_only, t_only__oe'):
+            self.assertIn(wanted, header)
+        self.assertNotIn(r'\back[0]__oe', header)
+        self.assertIn(r'assign t_only__oe = (~\oe[1] );', text)
+
+    def test_ddr_registers_use_both_clock_edges(self):
+        text, _, _ = self.build('artix7-ddr')
+        self.assertEqual(len(re.findall(r'wire \w+_oddr\d_q = \w+ \? \w+_r : \w+_f;', text)), 2)
+        self.assertEqual(len(re.findall(r'always @\(negedge \w+_iddr\d_clk\)', text)), 2)
+        self.assertEqual(len(re.findall(r"reg \w+_iddr\d_\w+ = 1'b1;", text)), 3)     # INIT_Q of 1, pipelined copy included
+
+    def test_dsp_settings_and_cascade(self):
+        text, _, sources = self.build('artix7-dsp')
+        self.assertEqual(sources[1], xray.BLOCKS)
+        first = '.AREG(2), .BREG(2), .CREG(1), .DREG(1), .ADREG(1), .MREG(1), .PREG(1), .INMODEREG(1), .OPMODEREG(1), ' \
+                '.ALUMODEREG(1), .CARRYINREG(1), .CARRYINSELREG(0), .USE_DPORT(1)'
+        second = '.AREG(1), .BREG(0), .CREG(0), .DREG(0), .ADREG(0), .MREG(0), .PREG(1), .INMODEREG(0), .OPMODEREG(0), ' \
+                 '.ALUMODEREG(0), .CARRYINREG(0), .CARRYINSELREG(0), .USE_DPORT(0)'
+        self.assertIn(first, text)
+        self.assertIn(second, text)
+        self.assertRegex(text, r'\.pcin\(\{(\w+)_dsp0_p\[47\], \1_dsp0_p\[46\], ')
+        self.assertRegex(text, r"\.pcin\(\{1'b0, 1'b0, ")
+
+    def test_pll_dividers_without_time(self):
+        text, report, _ = self.build('artix7-pll')
+        synth, = report['clock_synthesisers']
+        self.assertEqual((synth['kind'], synth['multiply'], synth['divide']), ('PLLE2_ADV', 8, 1))
+        self.assertEqual({k: v['divide'] for k, v in synth['outputs'].items()},
+                         {'CLKFBOUT': 8, 'CLKOUT0': 8, 'CLKOUT1': 16, 'CLKOUT2': 32})
+        self.assertRegex(text, r'wire \w+_pll_clkout0 = \w+_pll_locked & \w+_pll_in;')
+        self.assertRegex(text, r"\w+_pll_clkout1_count == 16'd0\)")
+        self.assertRegex(text, r"\w+_pll_clkout2_count == 16'd1\)")
+        self.assertNotIn('xc7_clock_synth', text)
+
+    def test_multiplied_and_shifted_clocks_need_time(self):
+        images = ROOT / 'tests/images'
+        wanted = {'pll': ('PLLE2_ADV', 8, {'CLKFBOUT': (8, 0.0), 'CLKOUT0': (8, 0.0), 'CLKOUT1': (16, 0.0),
+                                           'CLKOUT2': (4, 90.0)}),
+                  'mmcm': ('MMCME2_ADV', 10, {'CLKFBOUT': (10, 0.0), 'CLKOUT0': (10, 0.0), 'CLKOUT1': (40, 0.0),
+                                              'CLKOUT2': (5, 180.0)})}
+        for name, (kind, multiply, outputs) in wanted.items():
+            with tempfile.TemporaryDirectory() as work:
+                arguments = (images / f'xc7-{name}.bit.gz', images / f'xc7-{name}.xdc', Path(work), self.PART)
+                with self.assertRaisesRegex(xray.Unsupported, 'needs a simulator that keeps time'):
+                    xray.build(*arguments)
+                sources, _, report = xray.build(*arguments, timed=True)
+                text = sources[0].read_text()
+            synth, = report['clock_synthesisers']
+            self.assertEqual((synth['kind'], synth['multiply']), (kind, multiply), name)
+            self.assertEqual({k: (v['divide'], v['phase_degrees']) for k, v in synth['outputs'].items()}, outputs, name)
+            self.assertIn(f'xc7_clock_synth #(.MULT({multiply}), .DIVCLK(1)', text)
+
+    def test_packaged_wrappers_come_from_the_case_tool(self):
+        for name, spec in xc7_block_cases.CASES.items():
+            lanes = xc7_block_cases.Lanes(spec)
+            self.assertEqual((ROOT / 'cases' / name / 'top.sv').read_text(),
+                             lanes.comment() + lanes.wrapper('fpga_top', 'xc7_design', True), name)
+
+    @unittest.skipUnless(shutil.which('iverilog') and shutil.which('yosys-config'), 'Icarus Verilog or Yosys is missing')
+    def test_decoded_images_match_their_references_and_packaged_vectors(self):
+        for name in xc7_block_cases.CASES:
+            self.assertEqual((ROOT / 'cases' / name / 'vectors.csv').read_text(),
+                             xc7_block_cases.run_reference(name, 300, False), name)
+            self.assertEqual(xc7_block_cases.run_reference(name, 1500, True).strip().splitlines()[-1],
+                             'mismatches 0', name)
 
 
 class SevenSeriesFormatTests(unittest.TestCase):
