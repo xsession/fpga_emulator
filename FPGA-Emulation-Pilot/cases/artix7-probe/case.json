@@ -1,0 +1,17 @@
+{
+  "title": "Artix-7 family probe (netlist entry)",
+  "part": "XC7A35T, implementation netlist",
+  "scope": "A structural netlist of 7-series primitives: LUTs, CARRY4, FDRE and FDSE registers, pad buffers and a BUFG. It checks the netlist path and the open primitive models, not a Vivado run or a bitstream.",
+  "clock_hz": [100000000, 0],
+  "hdl": ["top.sv"],
+  "netlist": {
+    "frontend": "vivado-netlist",
+    "file": "probe.v",
+    "top": "family_probe"
+  },
+  "origin": "hdl/family_probe.v, built with Yosys 0.71 synth_xilinx -family xc7. Not produced by Vivado.",
+  "assumptions": [
+    "The primitives behave as the Yosys Xilinx simulation library.",
+    "Pad and routing delays are zero."
+  ]
+}

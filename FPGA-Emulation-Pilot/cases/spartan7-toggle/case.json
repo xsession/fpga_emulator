@@ -1,0 +1,19 @@
+{
+  "title": "Spartan-7 XC7S50 exclusive-or and toggle register",
+  "part": "XC7S50-1CSGA324",
+  "scope": "A two-LUT, one-register design read back from a configuration image: pads, input and output logic sites, general interconnect, the clock, synchronous reset and LUT feedback of one slice.",
+  "clock_hz": [100000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "toggle.bit.gz",
+    "part": "xc7s50csga324-1",
+    "constraints": "pins.xdc"
+  },
+  "origin": "tools/xc7_patch.py xc7s50csga324-1: placed, routed and written from the Project X-Ray database, no vendor tool. The image carries no checksums and must not be loaded into a device.",
+  "assumptions": [
+    "The image and the reader share one database, so this run shows that the Spartan-7 frame order, tile grid, pads and routing joins are read consistently, not that they match silicon.",
+    "The register starts at its configured value. The clock reaches the slice through general interconnect, not a clock buffer.",
+    "Pad and routing delays are zero."
+  ]
+}

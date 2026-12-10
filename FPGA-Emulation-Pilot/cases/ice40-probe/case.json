@@ -1,0 +1,18 @@
+{
+  "title": "iCE40 HX1K family probe",
+  "part": "iCE40HX1K-TQ144",
+  "scope": "The whole routed design, from the image alone: 12 MHz clock on pin 21, reset and selector pads, counter, carry chain and output multiplexer to the five LED pads and the parity pad.",
+  "clock_hz": [12000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "ice40-icestorm",
+    "image": "probe.bin",
+    "device": "1k",
+    "constraints": "pins.pcf"
+  },
+  "origin": "hdl/family_probe.v, built with Yosys 0.71 synth_ice40, nextpnr-ice40 0.11.1 (--hx1k --package tq144 --seed 1) and icepack",
+  "assumptions": [
+    "Flip-flops power up low, as the device does after configuration.",
+    "Pad delays and routing delays are zero."
+  ]
+}

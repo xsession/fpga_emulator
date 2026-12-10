@@ -1,0 +1,22 @@
+{
+  "title": "Spartan-6 family probe (netlist entry)",
+  "part": "XC6SLX9, implementation netlist",
+  "scope": "A structural netlist of Spartan-6 library primitives: LUTs, CARRY4, FDRE and FDSE registers, pad buffers and a BUFG. It checks the netlist path and the open primitive models, not an ISE run or a bitstream.",
+  "clock_hz": [
+    50000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "netlist": {
+    "frontend": "ise-netlist",
+    "file": "probe.v",
+    "top": "family_probe"
+  },
+  "origin": "hdl/family_probe.v, built with Yosys 0.71 synth_xilinx -family xc6s -iopad. Not produced by ISE.",
+  "assumptions": [
+    "The primitives behave as the Yosys Xilinx simulation library.",
+    "Pad and routing delays are zero."
+  ]
+}

@@ -2,7 +2,7 @@
 
 Run Tang Nano 20K, Papilio Pro and Papilio Duo designs through the same FPGA-only Renode machine. The runner imports the Tang LUT and register probes from Gowin `.fs` files and the Mandelbrot capture logic and palettes from a Spartan-6 `.bit` file. Other cases supply RTL or recovered HDL. [Architecture and device coverage](ARCHITECTURE.md)
 
-## Run the nine cases
+## Run the cases
 
 The tested host was Linux x86-64 with Renode 1.17.1, Verilator 5.032, Python 3.12.16, GNU Make and G++ 14.2.0. The native scheduler uses the unsigned 128-bit integer type provided by GCC and Clang. Use a build directory with a space-free path for the Verilator makefiles. From the extracted directory, run the following command with the tools on PATH.
 
@@ -50,6 +50,52 @@ The second command checks all 12 configurations with 86 pin observations each. T
 | Output 0, 1 | Pin 15 Q value and resolved data-pad value, each masked until known |
 | Output 2, 3, 4 | Data known, Q known and Q output buffer enabled |
 
+## Lattice, Artix-7 and Arria 10
+
+Seven cases share one probe design, `hdl/family_probe.v`: a counter with a carry chain, a rotating pattern, an output multiplexer and a parity tree. Two more use `hdl/family_ram.v`, a 256-word memory. `tools/family_probe.py` holds a reference model written from the design description and generates each case's vectors from its clock frequency.
+
+| Case | Input | How it becomes a model |
+|---|---|---|
+| `ice40-probe`, `ice40-ram` | iCE40 HX1K `.bin` | `iceunpack`, then `icebox_vlog` writes the LUTs, registers, carry cells and routes as Verilog. Block RAM runs on the Yosys `SB_RAM40_4K` model. |
+| `ecp5-probe` | ECP5 LFE5U-25F `.bit` | `ecpunpack`, then `lattice/trellis.py` joins the programmed arcs with the fixed connections and default settings of every tile in the Trellis database, follows each output pad back to its sources and writes the reached slices as Verilog. |
+| `artix7-probe`, `spartan6-probe` | Netlist of 7-series or Spartan-6 primitives | Each primitive runs on the Yosys Xilinx simulation library. |
+| `artix7-harness` | Artix-7 XC7A35T `.bit` made by Vivado | `xilinx/xray.py` splits the image into frames, names the set bits with the Project X-Ray database, joins programmed and fixed connections across tiles and writes the slices reached from the output pads as Verilog. |
+| `artix7-routed`, `spartan7-routed` | XC7A35T and XC7S50 `.bit` of the probe design, placed and routed by nextpnr-xilinx | The same reader; the Spartan-7 case uses the Spartan-7 part of the database. |
+| `artix7-regfile` | XC7A35T `.bit` of `hdl/family_ram.v` built as 1,024 registers | The same reader. |
+| `spartan7-toggle` | XC7S50 `.bit` made by `tools/xc7_patch.py` | The same reader. The tool writes a tiny design straight from the database, for parts where no place-and-route tool is at hand. |
+| `arria10-probe` | Netlist of Arria 10 atoms | `twentynm_lcell_comb`, `dffeas`, pad and clock buffers run on `intel/twentynm_cells.v`. |
+
+```sh
+python3 run.py --case ice40-probe --image my_design.bin
+python3 run.py --case ecp5-probe --image my_design.bit
+python3 run.py --case arria10-probe --library /opt/quartus/eda/sim_lib/twentynm_atoms.v
+XRAY_DB=/path/to/prjxray-db python3 run.py --case artix7-harness --image my_design.bit
+```
+
+The 7-series reader needs a checkout of the [Project X-Ray database](https://github.com/f4pga/prjxray-db) (CC0; the `artix7` and `spartan7` directories are enough, about 250 MB). The case names the exact part, for example `xc7a35tcsg324-1`; XC7A35T, XC7A50T, XC7A100T, XC7A200T and XC7S50 are described there. Images may be packed with gzip. Compressed or encrypted bitstreams are not read.
+
+For your own design, copy a case directory, replace the image or netlist and the pin file, and adapt `top.sv` and the vectors. The pin file (`.pcf`, `.lpf` or `.xdc`) only names the pads; the logic comes from the image.
+
+### What was checked
+
+- The iCE40 and ECP5 importers each pass on three placements of the probe (nextpnr seeds 1, 7 and 23). Flipping one LUT bit in the ECP5 image made the run diverge at 2,538 ns.
+- The ECP5 report lists set bits the database does not name. The probe has 11, in pad tiles and one clock spine tile.
+- The Vivado-made Arty A7 harness image (5,408 frames) is read with every set bit explained by a database feature. Its eight LED pads trace back through long lines to constant LUTs, and its one register traces to the clock pad through the BUFG and BUFH sites. The harness region is empty, so this checks frames, pads and routing, not logic.
+- The probe was placed and routed with nextpnr-xilinx (openXC7 package `upstream-2026-12-07`) on the XC7A35T and the XC7S50 with seeds 1, 7 and 23. Each of the six decoded designs matched the source RTL in simulation over 2,000 clock cycles with resets and selector changes. The features the reader extracts equal the FASM file nextpnr wrote.
+- The register-file design (1,028 registers, 653 LUTs) matched its RTL over 6,000 cycles of random reads and writes. A design with twelve F7 and one F8 multiplexer matched on three placements.
+- These runs found two faults in the first version of the reader: the two inputs of the second register's multiplexer were swapped, and a LUT pin that only the O5 output reads was traced for O6 as well.
+- `tools/xc7_patch.py` writes an exclusive-or LUT and a toggle register straight from the database. The reader reads it back on both parts. An image for another device, and an IO site in a serialiser mode, are rejected.
+- A cell without a model stops the run with `Unresolved active resources` and its name. That covers ECP5 block RAM, DSP, PLLs and tristate pads, the 7-series `RAMB18E1` and `RAMB36E1` (the Yosys library declares them without behaviour), and Arria 10 memories, DSP blocks and shared-arithmetic or extended-LUT cells.
+
+### What is not established
+
+- **7-series designs routed by Vivado.** The placed designs come from nextpnr-xilinx, which uses the same Project X-Ray database as the reader. The only Vivado-made image is the empty harness. Agreement with nextpnr shows the reader follows the database, and the database was built from Vivado output, but no Vivado-routed logic has been run and nothing was loaded into a device. An input pad is taken as true when `ZINV_D` is set and inverted otherwise. Latches and inverted clocks were not exercised.
+- **7-series beyond plain logic.** Block RAM, LUT RAM, shift registers, DSP, PLL and MMCM, IO registers and serialisers, tristate and differential pads and BUFGCTRL set-ups other than a plain BUFG stop the import. Clock buffer enables are taken as on.
+- **Spartan-6 from an arbitrary bitstream.** The existing Spartan-6 cases decode chosen cones of two known designs. No complete open database of the device exists, so a general reader would first need one, built with ISE. Only the netlist entry is general, and a post-route `netgen -sim` netlist uses SIMPRIM cells that need the ISE library through `--library`.
+- **Vivado, ISE and Quartus output.** The test netlists were built with Yosys in the vendor's cell names. No netlist written by Vivado, ISE or Quartus has been run.
+- **The Arria 10 atoms.** The models follow the open ALM description that Yosys keeps for Cyclone V. They were not compared with the Quartus simulation library. A real post-fit netlist may also leave cell inputs open and rely on the library's defaults; pass the Quartus library with `--library` in that case.
+- **ECP5 beyond the probe.** One device (LFE5U-25F) and one design were tried. Open routing inputs are taken as high, and clock buffers on the global network as enabled.
+
 ## Model boundary
 
 | Case | Clock A | Connector into the model | Observed connector |
@@ -62,6 +108,12 @@ The second command checks all 12 configurations with 86 pin observations each. T
 | `dual-clock` | 27 MHz | Clock B runs at 15 MHz. Input bit 0 enables counting and bit 1 enables the low output byte. | Counter and its value sampled by clock B |
 | `async-sram` | 1 MHz | Five address bits, CE/OE/WE and an eight-lane resolved bus | Known data, enables, overlap and contention |
 | `mandelbrot-capture` | 200 MHz | Resolved SRAM pads and three branch signals | Physical current and next state, capture enable, address, RGB and bus status on every clock |
+| `ice40-probe`, `ecp5-probe`, `artix7-probe`, `arria10-probe`, `spartan6-probe` | 12, 25, 100, 50 and 50 MHz | Input lane 0 is the active-low reset, lanes 1 and 2 select the output view | Five LED lanes and a parity lane |
+| `artix7-harness` | 100 MHz | Eight input lanes on the switch and button pads; they end at the harness boundary | Eight LED lanes, constant high |
+| `artix7-routed`, `spartan7-routed` | 100 MHz | Input lane 0 is the active-low reset, lanes 1 and 2 select the output view | Five LED lanes and a parity lane |
+| `artix7-regfile` | 100 MHz | Eight address lanes, write enable and four data lanes | Four registered read-data lanes |
+| `spartan7-toggle` | 100 MHz | Lanes 0 to 3 are a, b, en and rst | Lane 0 is a xor b, lane 1 the toggle register |
+| `ice40-ram` | 12 MHz | Eight address lanes, write enable and four data lanes | Four registered read-data lanes |
 | `mandelbrot-video` | 200 MHz | Seeded 512 KiB SRAM, a pixel FIFO interface, palette and cursor controls | VGA RGB444, sync, SRAM bus and register views |
 
 The host uses on-demand synchronization. Immediately before a monitor read or drive, it advances the HDL to the current Renode machine time. A drive at an exact clock edge follows that edge. Schedule an input earlier when the design must sample it on the edge. The native clock scheduler orders half-edges by exact ratios and submits all coincident clock changes together. Each clock starts low and its first rising edge occurs half a period after loading. Renode observations have integer-nanosecond resolution. The `RunForNanoseconds` monitor helper calls Renode's normal virtual-time run method with an integer interval.

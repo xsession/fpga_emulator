@@ -25,7 +25,7 @@ flowchart TD
 | Papilio Duo scanout | 663,168 RGB444 and sync samples for a complete raster against original GHDL behavior. |
 | Two-clock source RTL | 19 samples with 27 and 15 MHz clocks, coincident rising edges, input changes and output-enable changes. |
 
-The nine cases passed 372 directed samples and 745,088 trace samples in CPU-free Renode. The Tang LUT, register and Mandelbrot cases read their original configuration images during each run. The LED counter and chaser use archived recovered HDL. [Tang example](https://github.com/sipeed/TangNano-20K-example/tree/e23949a0a77381b94960cbc4e97a7c5e5ba8d222/led/blink_led) · [Papilio Pro example](https://github.com/defano/digital-design/tree/2e449bda8ce91f217087a9e098cf55f31f607aff/knight-rider) · [Mandelbrot Explorer](https://github.com/elkayem/Mandelbrot-Explorer/tree/264d275543c7eb54e194099491bbfbe7d7740ba6)
+The nine original cases passed 372 directed samples and 745,088 trace samples in CPU-free Renode. The Tang LUT, register and Mandelbrot cases read their original configuration images during each run. The LED counter and chaser use archived recovered HDL. [Tang example](https://github.com/sipeed/TangNano-20K-example/tree/e23949a0a77381b94960cbc4e97a7c5e5ba8d222/led/blink_led) · [Papilio Pro example](https://github.com/defano/digital-design/tree/2e449bda8ce91f217087a9e098cf55f31f607aff/knight-rider) · [Mandelbrot Explorer](https://github.com/elkayem/Mandelbrot-Explorer/tree/264d275543c7eb54e194099491bbfbe7d7740ba6)
 
 ### What the sample counts establish
 
@@ -46,10 +46,10 @@ The independent decoder runs also passed 17 native comparisons against Tang RTL 
 |---|---|---|
 | GW2AR-LV18QN88C8/I7 | Apicula `gowin_unpack`, GW2A-18C device data, then primitive lowering | Tang Nano 20K LED counter, two LUT probe placements and the eight register modes at one placement tested. Other Tang models get their own part/package profile. |
 | XC6SLX9-TQG144 | fpgatools plus the lab's patched route export and Project Combine data | Papilio Pro chaser and Papilio Duo SRAM capture, palettes and scanout tested. Device-wide decode remains partial. |
-| Lattice iCE40 | `iceunpack` converts to ASCII configuration and `icebox_vlog` emits structural Verilog | Best third-family experiment. Start with a supported HX1K part and an independently known design. |
-| Lattice ECP5 | Project Trellis exports tile-level configuration including routing and memory data | Candidate. Add executable cell semantics and validate used resource modes. |
-| AMD 7-series | Project X-Ray configuration data and `f4pga-xc-fasm2bels` | Candidate for a specific supported part. Check primitive coverage and device database before promising an Artix-7 board. |
-| Intel/Altera | Quartus post-fit netlist with the matching simulation libraries | Netlist entry point. Raw programming-file recovery is a separate project. |
+| Lattice iCE40 | `iceunpack` converts to ASCII configuration and `icebox_vlog` emits structural Verilog | HX1K probe runs from its image on three placements, a block-RAM design on one. PLL and other hard blocks stop the import. |
+| Lattice ECP5 | `ecpunpack` plus the Trellis tile database, lowered by `lattice/trellis.py` | LFE5U-25F probe runs from its image on three placements: logic and carry slices, registers, global clocks and plain pads. Block RAM, DSP, PLLs and tristate pads are open. |
+| AMD 7-series | Images through the Project X-Ray database (`xilinx/xray.py`). Implementation netlist on the Yosys primitive models. | Designs placed and routed by nextpnr-xilinx run on the XC7A35T and XC7S50: carry chains, wide multiplexers, 1,028 registers. A Vivado-made harness image is read with no unexplained bits. Block RAM, LUT RAM, DSP and PLLs are not modelled. No Vivado-routed logic has been run. |
+| Intel/Altera | Quartus post-fit netlist with the matching simulation libraries | Arria 10 netlist of plain ALM logic runs on open atom models that were not compared with Quartus. Raw programming-file recovery is a separate project. |
 
 Family sources explain each entry point. [fpgatools scope](https://github.com/Wolfgang-Spraul/fpgatools/blob/master/README) · [IceStorm tool manual](https://manpages.debian.org/testing/fpga-icestorm/icebox_vlog.1.en.html) · [Trellis configuration format](https://prjtrellis.readthedocs.io/en/latest/libtrellis/textconfig.html) · [Project X-Ray](https://f4pga.readthedocs.io/projects/prjxray/en/latest/) · [FASM to BELs](https://github.com/chipsalliance/f4pga-xc-fasm2bels)
 
@@ -95,7 +95,7 @@ Family sources explain each entry point. [fpgatools scope](https://github.com/Wo
 | Papilio Duo capture | Physical SRAM register/state logic drives 13 palette memories. Every byte and selector is checked across read, write and idle. | Correlate measured package-pin transactions with simulation. |
 | Papilio Duo video | A full 800 × 600 display raster from seeded memory matches independent VHDL, including blanking and sync. | Recover the DSP/FIFO/SPI path and compare pixels produced from commands. |
 | Tang clocked logic | Two LUT placements and eight flip-flop modes at one register site, with data-pad pulls and output validity. | Characterize additional register sites, larger connected circuits and hard blocks. |
-| Third family | Candidate iCE40 HX1K workflow described above. | Import a routed design and pass the shared pin and clock tests. |
+| More families | iCE40, ECP5, Artix-7 and Spartan-7 images; Artix-7, Spartan-6 and Arria 10 netlists. | 7-series hard blocks and a Vivado-routed design. A Spartan-6 device database. ECP5 block RAM. Netlists written by the vendor tools. |
 
 The Papilio Duo display model now feeds its palettes exclusively from the eight recovered SRAM input registers. Its decoded state machine supplies the current and next states used by the pad strobes and FIFO interface. A swapped pair of data pads first diverged at 15 ns. [Original VGA and SRAM source](https://github.com/elkayem/Mandelbrot-Explorer/blob/264d275543c7eb54e194099491bbfbe7d7740ba6/VHDL/VgaSram.vhd)
 

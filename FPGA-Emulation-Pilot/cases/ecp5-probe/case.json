@@ -1,0 +1,20 @@
+{
+  "title": "ECP5 LFE5U-25F family probe",
+  "part": "LFE5U-25F-6CABGA381",
+  "scope": "The whole routed design, from the image alone: 25 MHz clock on ball G2 through the global clock network, reset and selector pads, counter, carry chain and wide multiplexers to the LED and parity pads.",
+  "clock_hz": [25000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "ecp5-trellis",
+    "image": "probe.bit",
+    "device": "LFE5U-25F",
+    "package": "CABGA381",
+    "constraints": "pins.lpf"
+  },
+  "origin": "hdl/family_probe.v, built with Yosys 0.71 synth_ecp5, nextpnr-ecp5 0.11.1 (--25k --package CABGA381 --seed 1) and ecppack --compress",
+  "assumptions": [
+    "Registers start at their set or reset value, as after configuration.",
+    "Unprogrammed routing inputs and the open start of a carry chain read high.",
+    "Clock buffers on the global network are enabled. Pad and routing delays are zero."
+  ]
+}

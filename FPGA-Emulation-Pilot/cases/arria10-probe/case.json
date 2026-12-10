@@ -1,0 +1,17 @@
+{
+  "title": "Arria 10 family probe (netlist entry)",
+  "part": "Arria 10 GX, post-fit netlist",
+  "scope": "A structural netlist in Arria 10 atom names: ALM logic and arithmetic cells, registers, pad buffers and a clock buffer. It checks the netlist path and the open atom models, not a Quartus fit.",
+  "clock_hz": [50000000, 0],
+  "hdl": ["top.sv"],
+  "netlist": {
+    "frontend": "quartus-netlist",
+    "file": "probe.vo",
+    "top": "family_probe"
+  },
+  "origin": "hdl/family_probe.v, built with Yosys 0.71 synth_intel_alm and intel/alm_to_twentynm.v. Not produced by Quartus.",
+  "assumptions": [
+    "The atoms behave as the open ALM description in Yosys, which was written for Cyclone V.",
+    "Registers power up low. Pad and routing delays are zero."
+  ]
+}

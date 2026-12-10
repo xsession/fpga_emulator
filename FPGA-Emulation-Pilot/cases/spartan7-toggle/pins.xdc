@@ -1,0 +1,7 @@
+set_property PACKAGE_PIN H16 [get_ports clk]
+set_property PACKAGE_PIN J15 [get_ports a]
+set_property PACKAGE_PIN K14 [get_ports b]
+set_property PACKAGE_PIN J14 [get_ports en]
+set_property PACKAGE_PIN J13 [get_ports rst]
+set_property PACKAGE_PIN K18 [get_ports y]
+set_property PACKAGE_PIN K17 [get_ports q]

@@ -1,0 +1,18 @@
+{
+  "title": "Artix-7 XC7A35T Arty A7 harness made by Vivado",
+  "part": "XC7A35T-1CSG324",
+  "scope": "A vendor-made image read from its bits alone: eight output pads, each driven through long interconnect by a constant LUT inside the harness region, and eight input pads that end at the region boundary.",
+  "clock_hz": [100000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "swbut.bit.gz",
+    "part": "xc7a35tcsg324-1",
+    "constraints": "pins.xdc"
+  },
+  "origin": "Project X-Ray database (CC0), artix7/harness/arty-a7/swbut/design.bit, built by its authors with Vivado; packed with gzip. Pin names from design.txt beside it.",
+  "assumptions": [
+    "The harness region is empty: the outputs are constant high and the inputs have no load, so this case checks frames, pads and routing but no logic behaviour.",
+    "Pad and routing delays are zero."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "iCE40 HX1K block RAM probe",
+  "part": "iCE40HX1K-TQ144",
+  "scope": "The whole routed design, from the image alone: one SB_RAM40_4K with its initial contents, address, write and read registers between the pads.",
+  "clock_hz": [12000000, 0],
+  "hdl": ["top.sv"],
+  "bitstream": {
+    "frontend": "ice40-icestorm",
+    "image": "ram.bin",
+    "device": "1k",
+    "constraints": "pins.pcf"
+  },
+  "origin": "hdl/family_ram.v, built with Yosys 0.71 synth_ice40, nextpnr-ice40 0.11.1 (--hx1k --package tq144 --seed 1) and icepack",
+  "assumptions": [
+    "The block RAM behaves as the Yosys SB_RAM40_4K simulation model.",
+    "Pad delays and routing delays are zero."
+  ]
+}

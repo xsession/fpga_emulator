@@ -15,6 +15,9 @@ import struct
 import tempfile
 from spartan6 import mandelbrot_image
 from gowin import ff_probe, frames, lut_probe
+from lattice import icestorm, trellis
+from xilinx import xray
+import netlist_entry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / 'runtime'
@@ -134,13 +137,26 @@ def import_bitstream(case, spec, image, output):
         inputs = [constraints, Path(importer.__file__), Path(frames.__file__), *maps,
                   *(p.with_name('routed.json') for p in maps)]
         recovered, memories, report = importer.build(source_image, maps, constraints, output)
+    elif spec['frontend'] == icestorm.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(icestorm.__file__)]
+        recovered, memories, report = icestorm.build(source_image, constraints, output, spec.get('device'))
+    elif spec['frontend'] == trellis.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(trellis.__file__)]
+        recovered, memories, report = trellis.build(source_image, constraints, output, spec['package'],
+                                                    spec.get('device'))
+    elif spec['frontend'] == xray.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(xray.__file__)]
+        recovered, memories, report = xray.build(source_image, constraints, output, spec['part'])
     else:
         raise ValueError(f"Unknown bitstream frontend: {spec['frontend']}")
     report['filename'] = source_image.name
     return recovered, memories, report, inputs
 
 
-def run_case(case, output, verilator, renode, timeout, image=None, vector_file=None):
+def run_case(case, output, verilator, renode, timeout, image=None, vector_file=None, libraries=()):
     manifest = json.loads((case / 'case.json').read_text())
     hz_a, hz_b = manifest['clock_hz']
     if not 0 < hz_a <= 500000000 or not 0 <= hz_b <= 500000000:
@@ -161,13 +177,23 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
         inputs.extend(memories)
     elif image:
         raise ValueError(f'{case.name} has no bitstream frontend for --image')
+    netlist = manifest.get('netlist')
+    if netlist is not None:
+        extra, imported = netlist_entry.build(netlist['frontend'], case / netlist['file'], list(libraries),
+                                              netlist['top'], output)
+        sources.extend(extra)
+        inputs.append(Path(netlist_entry.__file__))
+    elif libraries:
+        raise ValueError(f'{case.name} has no netlist frontend for --library')
     for asset in assets:
         shutil.copyfile(asset, output / asset.name)
     capture = trace_settings(case, manifest['capture']) if 'capture' in manifest else None
+    # A fitted netlist leaves unused cell pins open, which is not an error there.
+    lenient = ['-Wno-PINMISSING', '-Wno-PINCONNECTEMPTY'] if netlist is not None else []
     model = output / 'obj' / 'fpga.so'
     run_logged([verilator, '--cc', '--exe', '--build', '-j', '2', '--top-module', 'fpga_top',
                 '--Mdir', model.parent, '-CFLAGS', '-std=c++17 -fPIC', '-LDFLAGS', '-shared',
-                '-o', model.name, *sources, RUNTIME / 'model.cpp'], output, output / 'build.log', timeout)
+                *lenient, '-o', model.name, *sources, RUNTIME / 'model.cpp'], output, output / 'build.log', timeout)
 
     # The platform and script live together so paths with spaces work with Renode's $ORIGIN.
     for name in ('FpgaPins.cs', 'board.repl'):
@@ -227,7 +253,7 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
     result = dict(case=case.name, title=manifest['title'], clock_hz=[hz_a, hz_b], scope=manifest['scope'],
                   sha256={file_key(p): digest(p) for p in files}, samples=checks, passed=all(r['passed'] for r in checks))
     if imported:
-        result['bitstream'] = imported
+        result['netlist' if netlist is not None else 'bitstream'] = imported
     if capture:
         try:
             result['capture'] = check_trace(output / 'trace.bin', capture)
@@ -251,6 +277,8 @@ def main():
     parser.add_argument('--case', action='append', help='built-in case name or path to a case directory')
     parser.add_argument('--image', type=Path, help='supply an image for one explicitly selected bitstream case')
     parser.add_argument('--vectors', type=Path, help='supply independent pin expectations for one explicitly selected case')
+    parser.add_argument('--library', type=Path, action='append', default=[],
+                        help='vendor simulation library for one explicitly selected netlist case')
     parser.add_argument('--renode', default=os.environ.get('RENODE', 'renode'))
     parser.add_argument('--verilator', default=os.environ.get('VERILATOR', 'verilator'))
     parser.add_argument('--out', type=Path, default=ROOT / 'build', help='parent directory for independent runs')
@@ -266,12 +294,13 @@ def main():
             cases = [Path(c).resolve() if Path(c).is_dir() else ROOT / 'cases' / c for c in args.case]
         if len({c.name for c in cases}) != len(cases):
             raise ValueError('Select each case directory name once per run.')
-        if (args.image or args.vectors) and (not args.case or len(cases) != 1):
-            raise ValueError('--image and --vectors overrides require exactly one explicit --case')
+        if (args.image or args.vectors or args.library) and (not args.case or len(cases) != 1):
+            raise ValueError('--image, --vectors and --library require exactly one explicit --case')
         args.out.mkdir(parents=True, exist_ok=True)
         out = Path(tempfile.mkdtemp(prefix='run-', dir=args.out.resolve()))
         print(f'Results in {out}', flush=True)
-        summaries = [run_case(c, out / c.name, verilator, renode, args.timeout, args.image, args.vectors) for c in cases]
+        summaries = [run_case(c, out / c.name, verilator, renode, args.timeout, args.image, args.vectors,
+                              [p.resolve() for p in args.library]) for c in cases]
         (out / 'summary.json').write_text(json.dumps(summaries, indent=2) + '\n')
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(error, file=sys.stderr)
