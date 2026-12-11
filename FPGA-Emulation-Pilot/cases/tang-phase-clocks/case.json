@@ -1,0 +1,47 @@
+{
+  "title": "Tang Nano 20K (GW2AR-18): three rPLL outputs (CLKOUT, CLKOUTP at 90 degrees, CLKOUTD) and a falling-edge counter",
+  "part": "GW2AR-LV18QN88C8/I7",
+  "scope": "The placed and routed design from the image alone. Four emulator clocks: the board clock and the three PLL outputs, whose frequency, phase and duty cycle the runner derives from the decoded PLL settings; every sample also checks the rising-edge count of each clock. A 4-bit register on the 90 degree clock takes a counter of the 0 degree clock (a crossing a quarter period long), another counts the board clock's falling edges. The timing report shows the edge relation of that crossing.",
+  "clocks": [
+    {
+      "port": "clk_a",
+      "hz": 27000000
+    },
+    {
+      "port": "clk_b",
+      "pll": "pll_clkout",
+      "from": "clk_a"
+    },
+    {
+      "port": "clk_c",
+      "pll": "pll_clkoutp",
+      "from": "clk_a"
+    },
+    {
+      "port": "clk_d",
+      "pll": "pll_clkoutd",
+      "from": "clk_a"
+    }
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "timing": {
+    "clocks": {
+      "clk": 27000000
+    },
+    "accept": []
+  },
+  "bitstream": {
+    "frontend": "gowin-apicula",
+    "image": "phase.fs.gz",
+    "part": "GW2AR-LV18QN88C8/I7",
+    "constraints": "tang.cst"
+  },
+  "origin": "hdl/phase_clocks.v, built with Yosys synth_gowin -family gw2a, nextpnr-himbaechel --seed 1 and gowin_pack (OSS CAD Suite 2026-11-27); packed with gzip. Written by tools/phase_clock_cases.py.",
+  "assumptions": [
+    "Registers start at their configured value.",
+    "Pad and routing delays are zero in the run.",
+    "The PLL outputs run from time 0 (the design does not wait for LOCK)."
+  ]
+}

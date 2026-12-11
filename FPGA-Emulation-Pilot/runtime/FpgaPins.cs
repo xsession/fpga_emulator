@@ -22,13 +22,53 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public void Load(string path, uint clockA, uint clockB, string assetDirectory)
         {
+            clockSpec = null;
+            Open(path, clockA, clockB, assetDirectory);
+        }
+
+        // Any number of clocks: "hz@phase/high" per clock, comma separated, phase and high time in
+        // millidegrees of the clock's own period (0 to 359999; 180000 is a 50 % duty cycle), in the
+        // order of the clock ports the model was built with. Needs a model of ABI 2.
+        public void LoadClocks(string path, string clocks, string assetDirectory)
+        {
+            var parts = clocks.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            var hz = new uint[parts.Length];
+            var phase = new uint[parts.Length];
+            var high = new uint[parts.Length];
+            for(var i = 0; i < parts.Length; i++)
+            {
+                var at = parts[i].Split('@');
+                var rest = at.Length == 2 ? at[1].Split('/') : new string[0];
+                if(rest.Length != 2 || !uint.TryParse(at[0], out hz[i]) || !uint.TryParse(rest[0], out phase[i])
+                   || !uint.TryParse(rest[1], out high[i]))
+                    throw new RecoverableException($"Clock {i}: expected hz@phase/high, got '{parts[i]}'.");
+            }
+            clockSpec = new[] { hz, phase, high };
+            Open(path, parts.Length > 0 ? hz[0] : 0, parts.Length > 1 ? hz[1] : 0, assetDirectory);
+        }
+
+        private void Open(string path, uint clockA, uint clockB, string assetDirectory)
+        {
             lock(gate)
             {
                 if(library != IntPtr.Zero) throw new RecoverableException("Unload the current FPGA model first.");
                 try
                 {
                     library = NativeLibrary.Load(path);
-                    if(Export<Abi>("fpga_abi")() != 1) throw new InvalidOperationException("Unsupported pin ABI.");
+                    var abi = Export<Abi>("fpga_abi")();
+                    if(abi != 1 && abi != 2) throw new InvalidOperationException("Unsupported pin ABI.");
+                    if(clockSpec != null)
+                    {
+                        if(abi != 2) throw new InvalidOperationException("The model has only two clocks (ABI 1).");
+                        createClocks = Export<CreateClocks>("fpga_create_clocks");
+                        clockCount = Export<Abi>("fpga_clock_count")();
+                        if(clockCount != clockSpec[0].Length)
+                            throw new InvalidOperationException($"The model has {clockCount} clocks, {clockSpec[0].Length} were given.");
+                    }
+                    else
+                    {
+                        clockCount = abi == 2 ? Export<Abi>("fpga_clock_count")() : 2;
+                    }
                     create = Export<Create>("fpga_create");
                     createAt = NativeLibrary.TryGetExport(library, "fpga_create_at", out var symbol)
                         ? Marshal.GetDelegateForFunctionPointer<CreateAt>(symbol) : null;
@@ -55,7 +95,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             lock(gate)
             {
                 if(library == IntPtr.Zero) return;
-                var fresh = createAt == null ? create(hzA, hzB) : createAt(hzA, hzB, assets);
+                var fresh = clockSpec != null ? createClocks((uint)clockSpec[0].Length, clockSpec[0], clockSpec[1], clockSpec[2], assets)
+                    : createAt == null ? create(hzA, hzB) : createAt(hzA, hzB, assets);
                 if(fresh == IntPtr.Zero) throw new RecoverableException("Could not create an FPGA instance for these clocks.");
                 CloseTrace();
                 if(model != IntPtr.Zero) destroy(model);
@@ -79,8 +120,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 var ns = Synchronize();
                 var pins = read(model);
-                this.Log(LogLevel.Info, "fpga-sample {0} ns={1} a={2} b={3} value={4} oe={5}",
-                    label, ns, edges(model, 0), edges(model, 1), (uint)pins, pins >> 32);
+                var counts = new string[clockCount];
+                for(var i = 0u; i < clockCount; i++) counts[i] = edges(model, i).ToString();
+                this.Log(LogLevel.Info, "fpga-sample {0} ns={1} a={2} b={3} value={4} oe={5} edges={6}",
+                    label, ns, edges(model, 0), edges(model, 1), (uint)pins, pins >> 32, string.Join(",", counts));
             }
         }
 
@@ -165,6 +208,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate uint Abi();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr Create(uint a, uint b);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr CreateAt(uint a, uint b, [MarshalAs(UnmanagedType.LPUTF8Str)] string root);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr CreateClocks(uint count, uint[] hz, uint[] phase, uint[] high, [MarshalAs(UnmanagedType.LPUTF8Str)] string root);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void Destroy(IntPtr instance);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate uint Advance(IntPtr instance, ulong ns);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void DrivePins(IntPtr instance, uint value);
@@ -172,7 +216,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate ulong EdgeCount(IntPtr instance, uint clock);
         private readonly object gate = new object();
         private readonly IMachine machine;
-        private uint hzA, hzB;
+        private uint hzA, hzB, clockCount;
+        private uint[][] clockSpec;
+        [Transient] private CreateClocks createClocks;
         private string assets;
         private ulong epoch;
         [Transient] private BinaryWriter writer;

@@ -16,12 +16,13 @@ import tempfile
 from spartan6 import mandelbrot_image
 from gowin import apicula, ff_probe, frames, lut_probe
 from lattice import icestorm, trellis
-from xilinx import spartan6 as s6_combine, xray
+from xilinx import spartan6 as s6_combine, virtex2, virtex4, xray
+import clockplan
 import netlist_entry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / 'runtime'
-SAMPLE = re.compile(r'fpga-sample (\w+) ns=(\d+) a=(\d+) b=(\d+) value=(\d+) oe=(\d+)')
+SAMPLE = re.compile(r'fpga-sample (\w+) ns=(\d+) a=(\d+) b=(\d+) value=(\d+) oe=(\d+)(?: edges=([\d,]*))?')
 GOWIN_IMPORTERS = {module.FRONTEND: module for module in (lut_probe, ff_probe)}
 
 
@@ -158,6 +159,14 @@ def import_bitstream(case, spec, image, output):
         constraints = case / spec['constraints']
         inputs = [constraints, Path(s6_combine.__file__)]
         recovered, memories, report = s6_combine.build(source_image, constraints, output, spec['part'])
+    elif spec['frontend'] == virtex2.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(virtex2.__file__), Path(s6_combine.__file__)]
+        recovered, memories, report = virtex2.build(source_image, constraints, output, spec['part'])
+    elif spec['frontend'] == virtex4.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(virtex4.__file__), Path(virtex2.__file__), Path(s6_combine.__file__)]
+        recovered, memories, report = virtex4.build(source_image, constraints, output, spec['part'])
     else:
         raise ValueError(f"Unknown bitstream frontend: {spec['frontend']}")
     report['filename'] = source_image.name
@@ -166,9 +175,10 @@ def import_bitstream(case, spec, image, output):
 
 def run_case(case, output, verilator, renode, timeout, image=None, vector_file=None, libraries=()):
     manifest = json.loads((case / 'case.json').read_text())
-    hz_a, hz_b = manifest['clock_hz']
-    if not 0 < hz_a <= 500000000 or not 0 <= hz_b <= 500000000:
-        raise ValueError(f'Invalid clock frequencies in {case}')
+    if 'clocks' not in manifest:
+        hz_a, hz_b = manifest['clock_hz']
+        if not 0 < hz_a <= 500000000 or not 0 <= hz_b <= 500000000:
+            raise ValueError(f'Invalid clock frequencies in {case}')
     sources = [case / file for file in manifest['hdl']]
     vectors = vector_file or case / 'vectors.csv'
     rows = input_rows(vectors)
@@ -199,10 +209,10 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
         clocks = {name: float(hz) for name, hz in wanted['clocks'].items()}
         ports = [port for made in imported.get('clock_synthesisers', [])
                  for port in ([made['port']] if 'port' in made else made.get('ports', {}).values())]
-        if len(ports) == 1 and hz_b:
+        if len(ports) == 1 and 'clocks' not in manifest and hz_b:
             clocks.setdefault(ports[0], float(hz_b))             # clock B is wired to the PLL output
         derate = float(wanted.get('derate', 1.0))
-        checked = delays.analyse(output, clocks, wanted.get('related', ()), derate)
+        checked = delays.analyse(output, clocks, wanted.get('related', ()), derate, wanted.get('phases'))
         accept = wanted.get('accept', [])
         checked['unaccepted'] = [issue for issue in checked['issues'] if not any(re.match(text, issue) for text in accept)]
         if wanted.get('act_out'):
@@ -219,11 +229,13 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
     for asset in assets:
         shutil.copyfile(asset, output / asset.name)
     capture = trace_settings(case, manifest['capture']) if 'capture' in manifest else None
+    clocks_plan = clockplan.plan(manifest, imported)
+    (output / 'fpga_clocks.h').write_text(clockplan.header(clocks_plan))
     # A fitted netlist leaves unused cell pins open, which is not an error there.
     lenient = ['-Wno-PINMISSING', '-Wno-PINCONNECTEMPTY'] if netlist is not None else []
     model = output / 'obj' / 'fpga.so'
     run_logged([verilator, '--cc', '--exe', '--build', '-j', '2', '--top-module', 'fpga_top',
-                '--Mdir', model.parent, '-CFLAGS', '-std=c++17 -fPIC', '-LDFLAGS', '-shared',
+                '--Mdir', model.parent, '-CFLAGS', f'-std=c++17 -fPIC -I{output}', '-LDFLAGS', '-shared',
                 *lenient, '-o', model.name, *sources, RUNTIME / 'model.cpp'], output, output / 'build.log', timeout)
 
     # The platform and script live together so paths with spaces work with Renode's $ORIGIN.
@@ -231,7 +243,7 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
         shutil.copyfile(RUNTIME / name, output / name)
     commands = ['include $ORIGIN/FpgaPins.cs', 'mach create "FPGA"',
                 'machine LoadPlatformDescription $ORIGIN/board.repl',
-                f'sysbus.fpga Load {json.dumps(str(model))} {hz_a} {hz_b} {json.dumps(str(output))}']
+                f'sysbus.fpga LoadClocks {json.dumps(str(model))} "{clockplan.spec(clocks_plan)}" {json.dumps(str(output))}']
     actions = {}
     for row in rows:
         events = actions.setdefault(row['time_ns'], [])
@@ -265,14 +277,17 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
         raise ValueError(f'Incomplete Renode run. See {log}')
     checks = []
     for (label, *fields), row in zip(captures, expected):
-        ns, a, b, pins, oe = map(int, fields)
+        ns, a, b, pins, oe = map(int, fields[:5])
+        counted = [int(n) for n in fields[5].split(',')] if fields[5] else [a, b]
         target = row['time_ns']
-        clocks = [(target * hz + 500000000) // 1000000000 for hz in (hz_a, hz_b)]
-        passed = (target == ns and [a, b] == clocks and oe == row['enable']
+        # every clock must have made exactly the rising edges its frequency and phase give
+        clocks = [clockplan.rising_edges(c, target) for c in clocks_plan]
+        passed = (target == ns and counted == clocks and oe == row['enable']
                   and ((pins ^ row['outputs']) & oe) == 0)
-        checks.append(dict(label=label, time_ns=ns, rising_edges=[a, b], value=pins, enable=oe,
+        checks.append(dict(label=label, time_ns=ns, rising_edges=counted, expected_edges=clocks, value=pins, enable=oe,
                            expected_value=row['outputs'], expected_enable=row['enable'], passed=passed))
-    files = [case / 'case.json', vectors, *sources, *assets, *inputs, RUNTIME / 'model.cpp', RUNTIME / 'FpgaPins.cs', RUNTIME / 'board.repl']
+    files = [case / 'case.json', vectors, *sources, *assets, *inputs, RUNTIME / 'model.cpp', RUNTIME / 'FpgaPins.cs', RUNTIME / 'board.repl',
+             Path(clockplan.__file__)]
     def file_key(path):
         if vector_file and path == vector_file:
             return f'vectors/{path.name}'
@@ -281,7 +296,10 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
         if path.parent == RUNTIME:
             return f'runtime/{path.name}'
         return os.path.relpath(path, case)
-    result = dict(case=case.name, title=manifest['title'], clock_hz=[hz_a, hz_b], scope=manifest['scope'],
+    result = dict(case=case.name, title=manifest['title'], clock_hz=[c['hz'] for c in clocks_plan],
+                  clocks=[dict(port=c['port'], hz=c['hz'], first_rise_ns=round(float(c['rise'] * 10**9), 4), duty=float(c['duty']), how=c['how'],
+                               **({'rounded_from_hz': float(c['exact_hz'])} if c['rounded'] else {})) for c in clocks_plan],
+                  scope=manifest['scope'],
                   sha256={file_key(p): digest(p) for p in files}, samples=checks, passed=all(r['passed'] for r in checks))
     if imported:
         result['netlist' if netlist is not None else 'bitstream'] = imported

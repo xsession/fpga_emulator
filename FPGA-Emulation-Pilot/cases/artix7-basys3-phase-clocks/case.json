@@ -1,0 +1,47 @@
+{
+  "title": "Artix-7 XC7A35T on a Basys 3: three PLLE2 outputs (200 MHz, 200 MHz at 90 degrees, 25 MHz at 25 % duty) and a falling-edge counter",
+  "part": "xc7a35tcpg236-1",
+  "scope": "The placed and routed design from the image alone. Four emulator clocks: the board clock and the three PLL outputs, whose frequency, phase and duty cycle the runner derives from the decoded PLL settings; every sample also checks the rising-edge count of each clock. A 4-bit register on the 90 degree clock takes a counter of the 0 degree clock (a crossing a quarter period long), another counts the board clock's falling edges. The timing report shows the edge relation of that crossing.",
+  "clocks": [
+    {
+      "port": "clk_a",
+      "hz": 100000000
+    },
+    {
+      "port": "clk_b",
+      "pll": "pll_clkout0",
+      "from": "clk_a"
+    },
+    {
+      "port": "clk_c",
+      "pll": "pll_clkout1",
+      "from": "clk_a"
+    },
+    {
+      "port": "clk_d",
+      "pll": "pll_clkout2",
+      "from": "clk_a"
+    }
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "timing": {
+    "clocks": {
+      "clk": 100000000
+    },
+    "accept": []
+  },
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "phase.bit.gz",
+    "part": "xc7a35tcpg236-1",
+    "constraints": "basys3.xdc"
+  },
+  "origin": "hdl/phase_clocks.v with XC7 defined, built with Yosys synth_xilinx -arch xc7 (XC7 defined), nextpnr-xilinx --seed 1, fasm2frames and xc7frames2bit (openXC7 package upstream-2026-12-07); packed with gzip. Written by tools/phase_clock_cases.py.",
+  "assumptions": [
+    "Registers start at their configured value.",
+    "Pad and routing delays are zero in the run.",
+    "The PLL outputs run from time 0 (the design does not wait for LOCK)."
+  ]
+}

@@ -1,55 +1,95 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 #include "Vfpga_top.h"
+// Written by run.py for each case: FPGA_CLOCKS and fpga_set_clock(), which names the clock ports.
+#include "fpga_clocks.h"
 
 namespace {
 constexpr uint64_t ns_per_second = 1000000000;
 constexpr uint32_t max_hz = 500000000;
-using Wide = unsigned __int128;
+// A period is 360000 units (millidegrees), so phases and duty cycles in millidegrees are exact.
+constexpr int64_t turn = 360000;
+using Wide = __int128;
 
-// Both clocks start low. Edge n occurs at n/(2*hz) seconds, including edges
-// exactly on the deadline. The comparison below keeps this ratio exact.
-uint64_t half_edges(uint64_t ns, uint32_t hz)
-{
-    return uint64_t(Wide(ns) * (2ULL * hz) / ns_per_second);
-}
+int64_t floor_half(int64_t j) { return j >= 0 ? j / 2 : -((1 - j) / 2); }
+
+// One clock: frequency, start delay (phase) and high time, both in millidegrees of its period.
+// With phase 0 and a high time of 180000 it is the clock of ABI 1: low for the first half
+// period, rising edge n at (n + 1/2)/hz seconds, falling at (n + 1)/hz.
+struct Clock {
+    uint32_t hz = 0;
+    int64_t shift = 0, high = turn / 2;
+    int64_t next = 0;          // index of the next edge: even rising, odd falling
+    uint64_t rising = 0;
+    uint8_t level = 0;
+
+    // time of edge j in units of 1/(turn*hz) seconds
+    int64_t at(int64_t j) const
+    {
+        const int64_t m = floor_half(j);
+        return (j & 1) ? shift + (m + 1) * turn : shift + (turn - high) + m * turn;
+    }
+
+    void start()
+    {
+        next = -2;
+        while (at(next) <= 0) ++next;   // edges at or before time 0 set the level the clock starts with
+        level = (next & 1) ? 1 : 0;
+        rising = 0;
+    }
+
+    // edge time scaled for comparison with another clock: at/(turn*hz) < at'/(turn*hz') <=> at*hz' < at'*hz
+    bool due(uint64_t deadline_ns) const
+    {
+        return hz && Wide(at(next)) * ns_per_second <= Wide(deadline_ns) * turn * hz;
+    }
+};
 
 struct Model {
     VerilatedContext context;
     std::unique_ptr<Vfpga_top> dut;
-    const uint32_t hz_a, hz_b;
-    uint64_t edges_a = 0, edges_b = 0, now = 0;
+    std::vector<Clock> clocks;
+    uint64_t now = 0;
 
-    Model(uint32_t a, uint32_t b, const char* assets) : hz_a(a), hz_b(b)
+    Model(const std::vector<Clock>& setup, const char* assets) : clocks(setup)
     {
         context.threads(1);
         const std::string option = std::string("+fpga_asset_dir=") + assets;
         const char* args[] = {"fpga", option.c_str()};
         context.commandArgs(2, args);
         dut = std::make_unique<Vfpga_top>(&context);
-        dut->clk_a = dut->clk_b = 0;
+        for (unsigned i = 0; i < clocks.size(); ++i) {
+            clocks[i].start();
+            fpga_set_clock(*dut, i, clocks[i].level);
+        }
         dut->pins_in = 0;
         dut->eval();
     }
 
     void advance(uint64_t deadline)
     {
-        const auto limit_a = half_edges(deadline, hz_a);
-        const auto limit_b = half_edges(deadline, hz_b);
-        while (edges_a < limit_a && edges_b < limit_b) {
-            const auto time_a = Wide(edges_a + 1) * hz_b;
-            const auto time_b = Wide(edges_b + 1) * hz_a;
-            if (time_a <= time_b) dut->clk_a = (++edges_a & 1);
-            if (time_b <= time_a) dut->clk_b = (++edges_b & 1);
-            dut->eval();  // A coincidence is one HDL evaluation.
-        }
-        while (edges_a < limit_a) {
-            dut->clk_a = (++edges_a & 1);
-            dut->eval();
-        }
-        while (edges_b < limit_b) {
-            dut->clk_b = (++edges_b & 1);
+        for (;;) {
+            int first = -1;
+            for (unsigned i = 0; i < clocks.size(); ++i) {
+                if (!clocks[i].due(deadline)) continue;
+                if (first < 0 || Wide(clocks[i].at(clocks[i].next)) * clocks[first].hz
+                                     < Wide(clocks[first].at(clocks[first].next)) * clocks[i].hz)
+                    first = int(i);
+            }
+            if (first < 0) break;
+            const Wide when = Wide(clocks[first].at(clocks[first].next));
+            const uint32_t when_hz = clocks[first].hz;
+            // all edges at the same instant change together: one HDL evaluation
+            for (unsigned i = 0; i < clocks.size(); ++i) {
+                auto& c = clocks[i];
+                if (!c.due(deadline) || Wide(c.at(c.next)) * when_hz != when * c.hz) continue;
+                c.level = (c.next & 1) ? 0 : 1;
+                if (c.level) ++c.rising;
+                ++c.next;
+                fpga_set_clock(*dut, i, c.level);
+            }
             dut->eval();
         }
         now = deadline;
@@ -57,14 +97,38 @@ struct Model {
 
     ~Model() { dut->final(); }
 };
+
+Model* make(const std::vector<Clock>& clocks, const char* assets)
+{
+    if (!assets || clocks.empty() || !clocks[0].hz) return nullptr;
+    for (const auto& c : clocks)
+        if (c.hz > max_hz || c.shift < 0 || c.shift >= turn || c.high <= 0 || c.high >= turn) return nullptr;
+    try { return new Model(clocks, assets); } catch (...) { return nullptr; }
+}
 }
 
 extern "C" {
-uint32_t fpga_abi() { return 1; }
+// ABI 2: any number of clocks with phase and duty cycle; the ABI 1 calls remain.
+uint32_t fpga_abi() { return 2; }
+uint32_t fpga_clock_count() { return FPGA_CLOCKS; }
+void* fpga_create_clocks(uint32_t count, const uint32_t* hz, const uint32_t* phase_millideg,
+                         const uint32_t* high_millideg, const char* assets)
+{
+    if (count != FPGA_CLOCKS || !hz || !phase_millideg || !high_millideg) return nullptr;
+    std::vector<Clock> clocks(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        clocks[i].hz = hz[i];
+        clocks[i].shift = phase_millideg[i];
+        clocks[i].high = high_millideg[i];
+    }
+    return make(clocks, assets);
+}
 void* fpga_create_at(uint32_t hz_a, uint32_t hz_b, const char* assets)
 {
-    if (!assets || !hz_a || hz_a > max_hz || hz_b > max_hz) return nullptr;
-    try { return new Model(hz_a, hz_b, assets); } catch (...) { return nullptr; }
+    std::vector<Clock> clocks(FPGA_CLOCKS);
+    if (FPGA_CLOCKS > 0) clocks[0].hz = hz_a;
+    if (FPGA_CLOCKS > 1) clocks[1].hz = hz_b;
+    return make(clocks, assets);
 }
 void* fpga_create(uint32_t hz_a, uint32_t hz_b) { return fpga_create_at(hz_a, hz_b, "."); }
 void fpga_destroy(void* model) { delete static_cast<Model*>(model); }
@@ -89,7 +153,6 @@ uint64_t fpga_outputs(void* model)
 uint64_t fpga_rising_edges(void* model, uint32_t clock_index)
 {
     const auto& m = *static_cast<Model*>(model);
-    const auto edges = clock_index ? m.edges_b : m.edges_a;
-    return edges / 2 + edges % 2;
+    return clock_index < m.clocks.size() ? m.clocks[clock_index].rising : 0;
 }
 }

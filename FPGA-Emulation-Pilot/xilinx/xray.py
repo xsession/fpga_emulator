@@ -608,9 +608,13 @@ class Netlist:
             reset = inverted(reset)
         self.lines.append(f'wire {tag}_in = {clock};')
         self.lines.append(f'wire {tag}_rst = {reset};')
+        # The PLL lines its feedback output up with the input, so an output's start delay counts
+        # from the feedback's: phase in degrees of the output, duty cycle from the high time.
+        feedback = settings.get('CLKFBOUT', (1, 1, 0))[2]
         entry = {'tile': tile, 'kind': site, 'multiply': multiply, 'divide': divide_in,
-                 'outputs': {name: {'divide': d, 'phase_degrees': round(45.0 * phase / d, 3)}
-                             for name, (d, _, phase) in sorted(settings.items())}}
+                 'outputs': {name: {'divide': d, 'phase_degrees': round((45.0 * (phase - feedback) / d) % 360, 3),
+                                    'duty': round(high / (2 * d), 6)}
+                             for name, (d, high, phase) in sorted(settings.items())}}
         self.clocks.append(entry)
         made = dict(kind=site, at=tile, tag=tag, input=self.key(tile, site, x, y, 'CLKIN1' if select != "1'b0" else 'CLKIN2'),
                     multiply=multiply, divide=divide_in, outputs={})
@@ -640,7 +644,8 @@ class Netlist:
         # input port of the design, for the emulator to clock at the frequency the dividers give.
         wanted = [name for name in settings if name != 'CLKFBOUT' and (
             (settings[name][0] * divide_in) % multiply or (settings[name][0] * divide_in // multiply != 1
-                                                             and settings[name][0] * divide_in // multiply % 2))]
+                                                             and settings[name][0] * divide_in // multiply % 2)
+            or settings[name][2] != feedback or settings[name][1] != settings[name][0])]
         self.registers.append(f"reg {tag}_locked = 1'b0;")
         self.registers.append(f"reg [3:0] {tag}_seen = 4'd0;")
         steps = []
@@ -651,14 +656,17 @@ class Netlist:
             divide, high, phase = settings[name]
             ratio, remainder = divmod(divide * divide_in, multiply)
             made['outputs'][names[name]] = divide
-            if name in wanted and not phase and high == divide:
+            if name in wanted:
+                # an emulator clock of its own, with the frequency, phase and duty cycle the
+                # dividers give (run.py derives them from the case's input clock)
                 port = 'pll_clkout' if len(wanted) == 1 and not self.clock_ports else f'pll_clkout{len(self.clock_ports)}'
                 self.clock_ports.append(port)
                 self.lines.append(f'wire {names[name]} = {port};')
                 made.setdefault('ports', {})[names[name]] = port
+                made.setdefault('phases', {})[names[name]] = (entry['outputs'][name]['phase_degrees'], entry['outputs'][name]['duty'])
                 entry.setdefault('ports', {})[name] = port
                 continue
-            if remainder or phase or high != divide or (ratio != 1 and ratio % 2):
+            if remainder or phase != feedback or high != divide or (ratio != 1 and ratio % 2):
                 raise Unsupported(
                     f'Unresolved active resource: {tile} {site}.{name} runs at {multiply}/{divide_in * divide} of its '
                     f'input with a start delay of {phase}/8 oscillator periods; that needs a simulator that keeps time')

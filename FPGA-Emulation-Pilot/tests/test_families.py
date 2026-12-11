@@ -4,18 +4,21 @@ import os
 import re
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import clocking
+import clockplan
 import netlist_entry
 from gowin import apicula, timing as gowin_timing
 from lattice import icestorm, trellis
-from tools import family_probe, xc7_block_cases, xc7_patch
-from xilinx import spartan6 as combine, xray
+from tools import family_probe, public_images, xc7_block_cases, xc7_patch
+from xilinx import spartan6 as combine, virtex2, virtex4, xray
 
 FIXTURES = ROOT / 'tests/fixtures'
 TRELLIS = shutil.which('ecpunpack')
@@ -28,6 +31,8 @@ ZYNQ = bool(xray.has_family('zynq7') and (xray.database('zynq7') / 'xc7z010/tile
 COMBINE = (Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')) / 'spartan6.txt').is_file() or \
     Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')).is_file()
 LAB = ROOT.parent / 'Spartan6-Lab/bitstream/example'
+VIRTEX2 = (Path(os.environ.get('PRJCOMBINE', '')) / 'virtex2.txt').is_file()
+PUBLIC = Path(os.environ.get('FPGA_PUBLIC_IMAGES', ''))
 
 
 class ReferenceModelTests(unittest.TestCase):
@@ -255,6 +260,36 @@ class GowinImageTests(unittest.TestCase):
                 apicula.build(self.CASE / 'tangfab.fs.gz', pins, Path(temp), 'GW2AR-LV18QN88C8/I7')
 
 
+class ClockPlanTests(unittest.TestCase):
+    """The clocks the runtime drives, computed apart from it."""
+
+    def test_two_clock_cases_keep_their_edges(self):
+        a, b = clockplan.plan({'clock_hz': [27000000, 15000000]})
+        for ns in (0, 18, 19, 1000, 123457):
+            self.assertEqual(clockplan.rising_edges(a, ns), (ns * 27000000 + 500000000) // 10**9)
+            self.assertEqual(clockplan.rising_edges(b, ns), (ns * 15000000 + 500000000) // 10**9)
+
+    def test_pll_outputs_rise_with_their_input_then_move_by_their_phase(self):
+        made = {'clock_synthesisers': [dict(port='p0', multiply=2, divide=1), dict(port='p90', multiply=2, divide=1, phase_degrees=90),
+                                       dict(port='slow', multiply=2, divide=8, duty=0.25)]}
+        board, p0, p90, slow = clockplan.plan({'clocks': [dict(port='clk_a', hz=27000000)] + [
+            dict(port=f'clk_{n}', pll=name, **{'from': 'clk_a'}) for n, name in zip('bcd', ('p0', 'p90', 'slow'))]}, made)
+        rises = set(clockplan.edge_times(board, 2000))
+        self.assertTrue(rises <= set(clockplan.edge_times(p0, 2000)))
+        self.assertTrue(set(clockplan.edge_times(slow, 2000)) <= rises)
+        quarter = Fraction(10**9, 54000000) / 4
+        self.assertEqual((clockplan.edge_times(p90, 100)[0] - clockplan.edge_times(p0, 100)[0]) % (4 * quarter), quarter)
+        high = [f - r for r, f in zip(clockplan.edge_times(slow, 3000), clockplan.edge_times(slow, 3000, falling=True)) if f > r]
+        self.assertEqual(high[0], Fraction(10**9, 6750000) / 4)
+        self.assertEqual(clockplan.spec([board]), '27000000@0/180000')
+        self.assertIn('case 3: dut.clk_d = level;', clockplan.header([board, p0, p90, slow]))
+
+    def test_a_stated_frequency_must_match_the_image(self):
+        made = {'clock_synthesisers': [dict(port='p0', multiply=2, divide=1)]}
+        with self.assertRaisesRegex(ValueError, 'the image makes 54000000.000000 Hz'):
+            clockplan.plan({'clocks': [dict(port='clk_a', hz=27000000), dict(port='clk_b', pll='p0', hz=50000000, **{'from': 'clk_a'})]}, made)
+
+
 class ClockingTests(unittest.TestCase):
     """Two registers on one clock and a path between them, then the variations."""
 
@@ -328,6 +363,40 @@ class ClockingTests(unittest.TestCase):
         report = clocking.analyse(self.crossing(1), {'a': 1e6, 'b': 1e6}, related=[('a', 'b')])
         self.assertEqual(report['crossings'], [])
         self.assertEqual([(path['launch'], path['capture']) for path in report['setup']], [('a', 'b')])
+
+    def test_edge_relations_of_related_clocks(self):
+        same = clocking.edge_relation(clocking.Wave(100e6), clocking.Wave(100e6))
+        self.assertEqual((same['setup_ns'], same['hold_ns']), (10, 0))
+        shifted = clocking.edge_relation(clocking.Wave(100e6), clocking.Wave(100e6, 90))
+        self.assertEqual((shifted['setup_ns'], shifted['hold_ns']), (Fraction(5, 2), Fraction(-15, 2)))
+        back = clocking.edge_relation(clocking.Wave(100e6, 90), clocking.Wave(100e6))
+        self.assertEqual((back['setup_ns'], back['hold_ns']), (Fraction(15, 2), Fraction(-5, 2)))
+        double = clocking.edge_relation(clocking.Wave(100e6), clocking.Wave(200e6))
+        self.assertEqual((double['setup_ns'], double['launch_edges']), (5, 1))
+        half_cycle = clocking.edge_relation(clocking.Wave(100e6), clocking.Wave(100e6), capture_falling=True)
+        self.assertEqual(half_cycle['setup_ns'], 5)
+        narrow = clocking.edge_relation(clocking.Wave(100e6), clocking.Wave(100e6, duty=0.25), capture_falling=True)
+        self.assertEqual(narrow['setup_ns'], Fraction(5, 2))
+        self.assertIsNone(clocking.edge_relation(clocking.Wave(100e6), clocking.Wave(100000007), limit=1000))
+
+    def test_a_crossing_between_shifted_clocks_is_timed_against_the_edge_gap(self):
+        net = self.crossing(1)
+        waves = {'a': clocking.Wave(100e6), 'b': clocking.Wave(100e6, 90)}
+        report = clocking.analyse(net, {'a': 100e6, 'b': 100e6}, related=[('a', 'b')], waves=waves)
+        path, = report['setup']
+        self.assertEqual((path['period_ns'], path['slack_ns']), (2.5, 2.1))      # 0.3 + 0.1 against 2.5 ns
+        self.assertEqual(report['phases'][0]['setup_relation_ns'], 2.5)
+        waves['b'] = clocking.Wave(100e6, 2)                                       # 2 degrees: 55.6 ps
+        report = clocking.analyse(self.crossing(1), {'a': 100e6, 'b': 100e6}, related=[('a', 'b')], waves=waves)
+        self.assertIn('setup: 1 endpoints of a -> b need up to 0.40 ns but the closest launch and capture edges are 0.06 ns',
+                      report['issues'])
+
+    def test_pll_outputs_are_related_to_their_input_with_their_phase(self):
+        found = [dict(input='clk', port='p0', input_mhz=27, output_mhz=54, phase_degrees=0, duty=0.5),
+                 dict(input='clk', port='p90', input_mhz=27, output_mhz=54, phase_degrees=90, duty=0.5)]
+        waves, groups = clocking.phase_plan(found)
+        self.assertEqual(groups, [('p0', 'p90')])
+        self.assertEqual(waves['p90'].rise - waves['p0'].rise, waves['p0'].period / 4)
 
     def test_registers_nothing_depends_on_are_left_out(self):
         net = self.chain()
@@ -616,7 +685,7 @@ class SevenSeriesBlockTests(unittest.TestCase):
         self.assertRegex(text, r"\w+_pll_clkout2_count == 16'd1\)")
         self.assertNotIn('xc7_clock_synth', text)
 
-    def test_multiplied_and_shifted_clocks_need_time(self):
+    def test_multiplied_and_shifted_clocks_become_ports_or_need_time(self):
         images = ROOT / 'tests/images'
         wanted = {'pll': ('PLLE2_ADV', 8, {'CLKFBOUT': (8, 0.0), 'CLKOUT0': (8, 0.0), 'CLKOUT1': (16, 0.0),
                                            'CLKOUT2': (4, 90.0)}),
@@ -625,8 +694,12 @@ class SevenSeriesBlockTests(unittest.TestCase):
         for name, (kind, multiply, outputs) in wanted.items():
             with tempfile.TemporaryDirectory() as work:
                 arguments = (images / f'xc7-{name}.bit.gz', images / f'xc7-{name}.xdc', Path(work), self.PART)
-                with self.assertRaisesRegex(xray.Unsupported, 'needs a simulator that keeps time'):
-                    xray.build(*arguments)
+                # without time the shifted output is an emulator clock of its own, with its phase
+                _, _, untimed = xray.build(*arguments)
+                shifted, = [k for k, v in outputs.items() if v[1]]
+                made, = untimed['clock_synthesisers']
+                self.assertEqual(list(made['ports']), [shifted], name)
+                self.assertEqual(made['outputs'][shifted]['phase_degrees'], outputs[shifted][1], name)
                 sources, _, report = xray.build(*arguments, timed=True)
                 text = sources[0].read_text()
             synth, = report['clock_synthesisers']
@@ -660,6 +733,105 @@ class SevenSeriesFormatTests(unittest.TestCase):
     def test_image_without_sync_word_is_rejected(self):
         with self.assertRaisesRegex(xray.Unsupported, 'no 7-series sync word'):
             xray.read_frames(bytes(64), {'global_clock_regions': {}})
+
+
+
+class Virtex4StreamTests(unittest.TestCase):
+    def test_frame_writes_are_split_from_the_stream(self):
+        word = lambda *values: b''.join(value.to_bytes(4, 'big') for value in values)
+        write = lambda register, count: 1 << 29 | 2 << 27 | register << 13 | count
+        stream = b'\xff' * 8 + virtex2.SYNC + word(write(12, 1), 0x0167c093, write(1, 1), 0x00400000, write(2, 0),
+                                                   2 << 29 | 2 << 27 | 3, 7, 8, 9, write(4, 1), 13, 0xffffffff)
+        self.assertEqual(virtex4.configuration(stream), (0x0167c093, [(0x00400000, (7, 8, 9))]))
+        with self.assertRaisesRegex(virtex4.Unsupported, 'synchronisation'):
+            virtex4.configuration(bytes(64))
+        with self.assertRaisesRegex(virtex4.Unsupported, 'compressed'):
+            virtex4.configuration(virtex2.SYNC + word(write(12, 1), 1, write(10, 1), 0))
+
+
+@unittest.skipUnless(VIRTEX2 and public_images.present(PUBLIC, 'virtex4-ml401/'),
+                     'PRJCOMBINE or the public images (tools/public_images.py, FPGA_PUBLIC_IMAGES) are missing')
+class Virtex4ImageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = PUBLIC / 'virtex4-ml401'
+        cls.db = virtex4.Database()
+        cls.design = virtex4.Design(cls.db, (cls.folder / 'system.bit').read_bytes())
+
+    def pins(self, temp, *names):
+        wanted = [line for line in (self.folder / 'pins.ucf').read_text().splitlines()
+                  if line.startswith('NET') and 'LOC' in line and line.split('"')[1] in names]
+        self.assertEqual(len(wanted), len(names))
+        path = Path(temp) / 'pins.ucf'
+        path.write_text('\n'.join(wanted) + '\n')
+        return path
+
+    def test_every_frame_and_every_routing_setting_of_the_vendor_image_is_placed(self):
+        design = self.design
+        self.assertEqual((design.part, design.width, design.height, len(design.frame), design.written), ('xc4vlx25', 35, 96, 5892, 5892))
+        unknown = [tile.kind for tile in design.tiles for bits, sources in self.db.classes[tile.kind].muxes.values()
+                   if design.value(tile, bits) not in sources]
+        self.assertEqual(unknown, [])
+        self.assertFalse(any(len(drivers) > 1 for drivers in design.long.values()))
+        netlist = virtex4.Netlist(design)
+        self.assertEqual(len(netlist.pads), 448)
+        self.assertEqual(netlist.pads[(4, 7)], (17, 27, 1))            # AE14, the board's 100 MHz clock, on a global clock pad
+
+    def test_constant_and_clock_outputs_agree_with_the_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            names = ('clkin', 'sram_clk', 'phy_mii_clk', 'flash_adr(0)', 'flash_adr(22)', 'flash_adr(23)', 'flash_adr(24)')
+            (source,), _, report = virtex4.build(self.folder / 'system.bit', self.pins(temp, *names), Path(temp), 'xc4vlx25-ff668')
+            text = source.read_text()
+            self.assertEqual((report['luts'], report['flip_flops']), (0, 0))
+            self.assertRegex(text, r"assign sram_clk = x17y27_pad1;")
+            for name in names[2:]:
+                self.assertIn(f"assign {name if '(' not in name else chr(92) + name + ' '} = 1'b0;", text)
+
+    @unittest.skipUnless(shutil.which('iverilog'), 'Icarus Verilog is missing')
+    def test_activity_counter_matches_its_source_through_carry_and_pad_register(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pins = self.pins(temp, 'clkin', 'uart_rxd', 'led(1)')
+            (source,), _, report = virtex4.build(self.folder / 'system.bit', pins, Path(temp), 'xc4vlx25-ff668')
+            self.assertEqual((report['luts'], report['carry_chains'], report['flip_flops']), (25, 9, 20))
+            bench = Path(temp) / 'bench.v'
+            bench.write_text("""`timescale 1ns/1ps
+module bench;                                  // the reference is the receive indicator of the design's system.v
+reg clk = 0, rxd = 0; wire led; integer i, bad = 0, lit = 0, seed = 7, pulse = 40;
+v4_design dut(.clkin(clk), .uart_rxd(rxd), .\\led(1) (led));
+reg [18:0] rxcounter; reg rxled;
+always @(posedge clk) begin
+  if (~rxd) rxcounter <= {19{1'b1}}; else if (rxcounter != 19'd0) rxcounter <= rxcounter - 19'd1;
+  rxled <= rxcounter != 19'd0;
+end
+initial begin
+  for (i = 0; i < 1500000; i = i + 1) begin
+    #5 clk = 1; #5 clk = 0;
+    if (i == 8) rxd = 1;
+    if (i == pulse) rxd = 0;
+    if (i == pulse + 3) begin rxd = 1; pulse = i + 200000 + ($random(seed) & 32'h000fffff); end
+    if (i > 12) begin lit = lit + led; if (led !== rxled) bad = bad + 1; end
+  end
+  $display("bad=%0d lit=%0d", bad, lit); $finish;
+end
+endmodule
+""")
+            binary = Path(temp) / 'bench.vvp'
+            subprocess.run(['iverilog', '-g2005', '-o', str(binary), str(bench), str(source)], check=True)
+            out = subprocess.run(['vvp', str(binary)], check=True, capture_output=True, text=True).stdout
+        match = re.search(r'bad=(\d+) lit=(\d+)', out)
+        self.assertEqual(match[1], '0', out)
+        self.assertTrue(500000 < int(match[2]) < 1400000, out)
+
+    def test_unmodelled_blocks_and_a_wrong_device_are_refused_by_name(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, 'the case names xc4vlx60'):
+                virtex4.build(self.folder / 'system.bit', self.pins(temp, 'clkin'), Path(temp), 'xc4vlx60-ff668')
+            with self.assertRaisesRegex(virtex4.Unsupported, 'Unresolved active resource'):
+                virtex4.build(self.folder / 'system.bit', self.pins(temp, 'clkin', 'uart_rxd', 'uart_txd'), Path(temp), 'xc4vlx25-ff668')
+            with self.assertRaisesRegex(virtex4.Unsupported, 'pads without a name'):
+                virtex4.build(self.folder / 'system.bit', self.pins(temp, 'clkin', 'led(1)'), Path(temp), 'xc4vlx25-ff668')
+        with self.assertRaisesRegex(virtex4.Unsupported, 'No Virtex-4 device'):
+            self.db.device(0x0127e093)
 
 
 if __name__ == '__main__':
@@ -793,3 +965,125 @@ endmodule
             short.write_text('NET CLK LOC="P94";\nNET "LED<0>" LOC="P123";\n')
             with self.assertRaisesRegex(combine.Unsupported, 'pads without a name'):
                 self.build(ROOT / 'cases/spartan-chaser/knightrider.bit', short, temp)
+
+
+class Virtex2StreamTests(unittest.TestCase):
+    def test_frame_writes_and_repeats_are_split_from_the_stream(self):
+        word = lambda *values: b''.join(value.to_bytes(4, 'big') for value in values)
+        write = lambda register, count: 1 << 29 | 2 << 27 | register << 13 | count
+        stream = b'\xff' * 8 + virtex2.SYNC + word(write(14, 1), 0x0127e093, write(1, 1), 0x02000000, write(2, 0), 2 << 29 | 2 << 27 | 4,
+                                                   1, 2, 3, 4, 0xdefc, write(1, 1), 0x02000200, write(10, 2), 0, 0, write(4, 1), 13, 0xffffffff)
+        self.assertEqual(virtex2.configuration(stream), (0x0127e093, [(0x02000000, (1, 2, 3, 4)), (0x02000200, None)]))
+        with self.assertRaisesRegex(virtex2.Unsupported, 'synchronisation'):
+            virtex2.configuration(bytes(64))
+        with self.assertRaisesRegex(virtex2.Unsupported, 'encrypted'):
+            virtex2.configuration(virtex2.SYNC + word(write(14, 1), 1, write(12, 1), 0))
+
+
+@unittest.skipUnless(VIRTEX2, 'PRJCOMBINE does not point at the Project Combine databases')
+class Virtex2ImageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = virtex2.Database()
+
+    def test_database_names_the_devices_and_their_packages(self):
+        name, chip, device = self.db.device(0x0127e093)
+        self.assertEqual(name, 'xc2vp30')
+        self.assertIn('bond ff896 = BOND47', device.lines)
+        self.assertEqual(self.db.device(0x01008093)[0], 'xc2v40')
+        self.assertEqual(self.db.classes['INT_CLB'].inverters['IMUX_CLK_OPTINV[0]'][0], 'IMUX_CLK[0]')
+        self.assertEqual(self.db.connectors['TERM_W']['DBL_E1[0]'], ('reflect', 'DBL_W0[5]'))
+
+    def simulate(self, temp, bench, sources):
+        binary = Path(temp) / 'bench.vvp'
+        (Path(temp) / 'bench.v').write_text(bench)
+        subprocess.run(['iverilog', '-g2005', '-o', str(binary), str(Path(temp) / 'bench.v'), *map(str, sources)], check=True)
+        return subprocess.run(['vvp', str(binary)], check=True, capture_output=True, text=True, cwd=temp).stdout
+
+    @unittest.skipUnless(shutil.which('iverilog') and public_images.present(PUBLIC, 'virtex2p-keyb/'),
+                         'Icarus Verilog or the public images (tools/public_images.py, FPGA_PUBLIC_IMAGES) are missing')
+    def test_vendor_made_keyboard_image_matches_its_source(self):
+        folder = PUBLIC / 'virtex2p-keyb'
+        with tempfile.TemporaryDirectory() as temp:
+            (source,), _, report = virtex2.build(folder / 'keyb.bit', folder / 'pins.ucf', Path(temp), 'xc2vp30-ff896')
+            self.assertEqual((report['luts'], report['flip_flops'], report['block_rams'], report['inputs_assumed_high']),
+                             (35, 25, 0, 0))
+            leds = ', '.join(f'.\\led[{i}] (b[{i}])' for i in range(4))
+            out = self.simulate(temp, f"""`timescale 1ns/1ps
+module bench;
+reg kb_clock = 1, data = 1; wire [3:0] a, b; integer i, k, bad = 0, lit = 0; reg [7:0] code; reg [10:0] frame;
+keyb gold(.kb_clock(kb_clock), .data(data), .led(a));
+v2_design dut(.kb_clock(kb_clock), .data(data), {leds});
+initial begin
+  for (k = 0; k < 400; k = k + 1) begin
+    code = ($random & 3) == 0 ? $random : (($random & 1) ? 8'hF0 : (8'h16 + 8 * ($random & 7)));
+    frame = {{1'b1, ^code ^ 1'b1, code, 1'b0}};
+    for (i = 0; i < 11; i = i + 1) begin
+      data = frame[i]; #20 kb_clock = 0; #5 if (a !== b) bad = bad + 1;
+      #20 kb_clock = 1; #5 if (a !== b) bad = bad + 1;
+    end
+    if (a != 0) lit = lit + 1;
+  end
+  $display("bad=%0d lit=%0d", bad, lit); $finish;
+end
+endmodule
+""", [source, folder / 'keyb.v'])
+        match = re.search(r'bad=(\d+) lit=(\d+)', out)
+        self.assertEqual(match[1], '0', out)
+        self.assertGreater(int(match[2]), 20)
+
+    @unittest.skipUnless(shutil.which('iverilog') and public_images.present(PUBLIC, 'virtex2p-text/'),
+                         'Icarus Verilog or the public images (tools/public_images.py, FPGA_PUBLIC_IMAGES) are missing')
+    def test_vendor_made_text_display_matches_its_source_through_block_ram_and_carry(self):
+        folder = PUBLIC / 'virtex2p-text'
+        with tempfile.TemporaryDirectory() as temp:
+            (source,), _, report = virtex2.build(folder / 'mylab4.bit', folder / 'pins.ucf', Path(temp), 'xc2vp30-ff896')
+            self.assertEqual((report['luts'], report['carry_chains'], report['flip_flops'], report['block_rams']), (83, 9, 50, 1))
+            self.assertNotIn('unverified', report)
+            shutil.copy(folder / 'font_rom.mif', temp)
+            rom = Path(temp) / 'font_rom.v'               # stands in for the vendor core the source instantiates
+            rom.write_text("""module font_rom(input clka, input [6:0] addra, output reg [7:0] douta);
+reg [7:0] rom [0:127]; integer i;
+initial begin douta = 0; for (i = 0; i < 128; i = i + 1) rom[i] = 0; $readmemb("font_rom.mif", rom, 0, 87); end
+always @(posedge clka) douta <= rom[addra];
+endmodule
+""")
+            colours = ', '.join(f'.\\{name}[{i}] (b[{base + i}])' for name, base in (('rd', 16), ('gr', 8), ('bl', 0))
+                                for i in range(8))
+            out = self.simulate(temp, f"""`timescale 1ns/1ps
+module bench;
+reg clk = 0, kb_clock = 1, data = 1; integer i, k, bad = 0, red = 0; reg [7:0] code; reg [10:0] frame;
+wire vs, hs, pclk, cs, blnk; wire [7:0] rd, gr, bl; wire [28:0] a, b;
+assign a = {{vs, hs, pclk, cs, blnk, rd, gr, bl}};
+mylab4 gold(.kb_clock(kb_clock), .data(data), .clk(clk), .vs(vs), .hs(hs), .pclk(pclk), .cs(cs), .blnk(blnk), .rd(rd), .gr(gr), .bl(bl));
+v2_design dut(.kb_clock(kb_clock), .data(data), .clk(clk), .vs(b[28]), .hs(b[27]), .pclk(b[26]), .cs(b[25]), .blnk(b[24]), {colours});
+initial begin                                // the source has no reset: start its registers where the device does
+  gold.vga_unit.pcount = 0; gold.vga_unit.pixel_clock = 0; gold.vga_unit.hsync_count = 0; gold.vga_unit.vsync_count = 0;
+  gold.vga_unit.red = 0; gold.vga_unit.green = 0; gold.vga_unit.blue = 0; gold.vga_unit.hsync = 0; gold.vga_unit.vsync = 0;
+end
+always #5 clk = ~clk;
+always @(negedge clk) begin if (a !== b) bad = bad + 1; if (gr == 0 && rd == 8'hff) red = red + 1; end
+initial begin
+  #1000000 code = 8'h1E; for (k = 0; k < 2; k = k + 1) begin
+    frame = {{1'b1, ^code ^ 1'b1, code, 1'b0}};
+    for (i = 0; i < 11; i = i + 1) begin data = frame[i]; #2003 kb_clock = 0; #2003 kb_clock = 1; end
+    code = 8'hF0;
+  end
+end
+initial begin #20000000; $display("bad=%0d red=%0d", bad, red); $finish; end
+endmodule
+""", [source, rom, folder / 'mylab4.v', folder / 'vga.v', folder / 'keyb.v'])
+        match = re.search(r'bad=(\d+) red=(\d+)', out)
+        self.assertEqual(match[1], '0', out)
+        self.assertGreater(int(match[2]), 50)
+
+    @unittest.skipUnless(public_images.present(PUBLIC, 'virtex2p-keyb/'), 'the public images are missing')
+    def test_wrong_device_and_unnamed_pads_are_refused(self):
+        folder = PUBLIC / 'virtex2p-keyb'
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, 'the case names xc2v1000'):
+                virtex2.build(folder / 'keyb.bit', folder / 'pins.ucf', Path(temp), 'xc2v1000-fg456')
+            short = Path(temp) / 'short.ucf'
+            short.write_text('NET "led[0]" LOC = "AC4";\n')
+            with self.assertRaisesRegex(virtex2.Unsupported, 'pads without a name'):
+                virtex2.build(folder / 'keyb.bit', short, Path(temp), 'xc2vp30-ff896')

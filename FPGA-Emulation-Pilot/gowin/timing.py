@@ -90,7 +90,8 @@ def graph(verilog, timing, corner='delays', derate=1.0):
         elif kind.startswith('DFF') or kind.startswith('DL'):
             pins = [(wire(ports[pin]), dff['di_clksetpos'], dff['di_clkholdpos'])
                     for pin in ('D', 'CE', 'SET', 'RESET', 'PRESET', 'CLEAR') if pin in ports]
-            net.register(name, wire(ports['CLK']), pins, [(wire(ports['Q']), dff['clk_qpos'])])
+            net.register(name, wire(ports['CLK']), pins, [(wire(ports['Q']), dff['clk_qpos'])],
+                         falling=kind.startswith('DFFN'))
         elif kind.startswith('RAM16'):
             pins = [(item, sram['clk_di_set'], sram['clk_di_hold'])
                     for pin in ('DI', 'WAD', 'WRE') for item in wires(ports[pin])]
@@ -133,15 +134,18 @@ def graph(verilog, timing, corner='delays', derate=1.0):
 synthesised = clocking.synthesised
 
 
-def analyse(folder, clocks, related=(), derate=1.0):
+def analyse(folder, clocks, related=(), derate=1.0, phases=None):
     """Clock and timing report for the image that apicula.build wrote into `folder`.
 
-    `derate` multiplies the table delays: 1.0 is the slow corner, about 0.97 was one board on a desk."""
+    `derate` multiplies the table delays: 1.0 is the slow corner, about 0.97 was one board on a desk.
+    `phases` maps clock names to {'phase_deg', 'duty'} as the case states them; the PLL outputs
+    take theirs from the image and are related to their input."""
     timing = json.loads((folder / 'gowin_timing.json').read_text())
     verilog = (folder / 'gowin_design.v').read_text()
     net = graph(verilog, timing, derate=derate)
     clocks, synthesisers, issues = synthesised(net, timing, clocks)
-    report = clocking.analyse(net, clocks, related, graph(verilog, timing, 'quick', derate))
+    waves, groups = clocking.phase_plan(synthesisers, phases)
+    report = clocking.analyse(net, clocks, list(related) + groups, graph(verilog, timing, 'quick', derate), waves=waves)
     report['derate'] = derate
     report['issues'] = issues + report['issues']
     report['synthesisers'] = synthesisers

@@ -159,6 +159,36 @@ for kind, members in db.nodes.values():
         if isinstance(member[2], str) and member[2].startswith('rPLL'):
             pll_wires[member] = [other for other in members if other != member and other[0] == member[0]
                                  and abs(other[1] - member[1]) <= 3]
+pll_codes = {code: key for key, code in db.logicinfo['PLL'].items()}
+def exact_pll_values(row, ats, names):
+    # The unpacker takes the first value whose fuses are all set, which for PHASE, DUTY and SDIV
+    # is often a wrong one (their fuse sets overlap). The value is the one whose own fuses are
+    # exactly the fuses of that setting that are set; a setting with none set is 0.
+    found = {}
+    for name in names:
+        per, observed = {}, set()
+        for at in ats:
+            fuses = db.shortval.get(db[row, at].ttyp, {}).get('PLL')
+            if not fuses or (row, at) not in bitmap:
+                continue
+            tile = bitmap[row, at]
+            for key, bits in fuses.items():
+                codes = [k for k in key if k]
+                if len(codes) != 1 or codes[0] < 0 or pll_codes.get(codes[0], (None,))[0] != attrids.pll_attrids[name]:
+                    continue
+                value = pll_codes[codes[0]][1]
+                entry = per.setdefault(value, [set(), True])
+                for r, c in bits:
+                    entry[0].add((at, r, c))
+                    entry[1] = entry[1] and tile[r][c] == 1
+                    if tile[r][c] == 1:
+                        observed.add((at, r, c))
+        exact = [value for value, (bits, on) in per.items() if on and bits == observed]
+        if not observed:
+            found[name] = 0
+        elif len(exact) == 1:
+            found[name] = exact[0]
+    return found
 plls = []
 for row in range(db.rows):
     for col in range(db.cols):
@@ -173,7 +203,9 @@ for row in range(db.rows):
         if 'INSEL' not in found:
             continue
         settings = {pll_names.get(key, str(key)): value for key, value in found.items()}
-        for key in ('INSEL', 'FBSEL'):
+        ats = list(range(col + 1, col + 4) if col < db.cols // 2 else range(col - 3, col))
+        settings.update(exact_pll_values(row, ats, ('PHASE', 'DUTY', 'SDIV')))
+        for key in ('INSEL', 'FBSEL', 'CLKOUTDIVSEL', 'CLKOUTDIV3SEL'):
             settings[key] = pll_values.get(settings.get(key), str(settings.get(key)))
         wires = {}
         for port, name in bel.portmap.items():
@@ -364,7 +396,10 @@ def clock_synthesisers(verilog, plls):
 
     The emulator steps the design on the edges of the clocks it is given, so the PLL output
     becomes an input of the design and the case states its frequency; the report carries the
-    ratio so that the two can be compared. Only CLKOUT with fixed dividers is handled."""
+    ratio so that the two can be compared. Fixed dividers only. CLKOUT keeps the input's phase;
+    CLKOUTP is CLKOUT moved by PHASE sixteenths of a period with the high time the DUTY fuses give
+    (the packer stores PHASE + DUTYDA_SEL there, modulo 16); CLKOUTD divides CLKOUT or CLKOUTP by
+    SDIV and CLKOUTD3 by 3, each with a 50 % duty cycle. Every output in use is a port of its own."""
     verilog = re.sub(r'^rPLL \w+ \(\n(?:[^;]*?\n)?\);\n(?:defparam \w+\.\w+ = [^;]*;\n)*', '', verilog, flags=re.M)
     found, ports, body = [], [], []
     alias = dict(re.findall(r'^`define (\w+) (\w+)$', verilog, re.M))
@@ -375,17 +410,31 @@ def clock_synthesisers(verilog, plls):
         settings, wires = pll['settings'], pll['wires']
         odd = [text for key, text in PLL_SETTINGS.items() if key in settings]
         odd += [f'feedback {settings["FBSEL"]}'] if settings.get('FBSEL') != 'CLKFB3' else []
-        odd += [f'{port} in use' for port in ('CLKOUTP', 'CLKOUTD', 'CLKOUTD3') if wires.get(port) in read]
         if odd:
             raise ValueError(f"Unresolved active resources: PLL at {pll['at']} with {', '.join(odd)}")
         port = 'pll_clkout' if len(plls) == 1 else f'pll{number}_clkout'
         lines, _ = connections(verilog, wires, [('CLKIN', 0, False), ('RESET', 0, False), ('RESET_P', 0, False),
                                                 ('LOCK', 0, True)])
-        body.append(f"assign {wires['CLKOUT']} = {port};\ngw_pll_lock {pll['at']}_PLL_LOCK (\n" + ',\n'.join(lines) + '\n);\n')
-        ports.append(port)
-        found.append(dict(kind='rPLL', at=pll['at'], port=port, multiply=settings.get('FDIV', 1), divide=settings.get('IDIV', 1),
-                          vco_multiply=settings.get('ODIV', 8), input=wires['CLKIN'], output=wires['CLKOUT'],
-                          limits=pll['limits']))
+        fdiv, idiv, odiv = settings.get('FDIV', 1), settings.get('IDIV', 1), settings.get('ODIV', 8)
+        shift = int(settings.get('PHASE', 0)) % 16
+        high = (int(settings.get('DUTY', shift + 8)) - shift) % 16 or 8
+        sdiv = int(settings.get('SDIV', 2)) or 2
+        from_p = {key: settings.get(key) == 'CLKOUTPS' for key in ('CLKOUTDIVSEL', 'CLKOUTDIV3SEL')}
+        # output: (port suffix, divider after CLKOUT, phase in degrees of CLKOUT, duty)
+        outputs = {'CLKOUT': ('', 1, 0.0, 0.5), 'CLKOUTP': ('p', 1, 22.5 * shift, high / 16)}
+        outputs['CLKOUTD'] = ('d', sdiv, 22.5 * shift if from_p['CLKOUTDIVSEL'] else 0.0, 0.5)
+        outputs['CLKOUTD3'] = ('d3', 3, 22.5 * shift if from_p['CLKOUTDIV3SEL'] else 0.0, 0.5)
+        used = ['CLKOUT'] + [name for name in ('CLKOUTP', 'CLKOUTD', 'CLKOUTD3') if wires.get(name) in read]
+        body.append(f"gw_pll_lock {pll['at']}_PLL_LOCK (\n" + ',\n'.join(lines) + '\n);\n')
+        for name in used:
+            suffix, divider, degrees, duty = outputs[name]
+            out = port + suffix
+            body.append(f"assign {wires[name]} = {out};\n")
+            ports.append(out)
+            found.append(dict(kind='rPLL', at=pll['at'], port=out, output_of=name, multiply=fdiv, divide=idiv * divider,
+                              input_divide=idiv, vco_multiply=odiv * divider, input=wires['CLKIN'], output=wires[name],
+                              phase_degrees=round(degrees / divider, 6), duty=duty, check_clkout=divider == 1,
+                              limits=pll['limits']))
     if ports:
         verilog = verilog.replace('module top(', 'module top(' + ', '.join(ports) + ', ', 1)
         start = verilog.index('\n', verilog.index('module top(')) + 1

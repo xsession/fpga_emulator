@@ -260,9 +260,10 @@ def data(netlist):
                 continue
             port = made.get('ports', {}).get(wire, wire)
             pads.pop(port, None)
+            phase, duty = made.get('phases', {}).get(wire, (0, 0.5))
             synthesisers.append(dict(kind=made['kind'].split('_')[0], at=made['at'], wire=wire, port=port, input=entry_wire,
                                      multiply=made['multiply'], divide=made['divide'] * divide, input_divide=made['divide'],
-                                     vco_multiply=divide,
+                                     vco_multiply=divide, phase_degrees=phase, duty=duty,
                                      limits=LIMITS.get(made['kind'], {})))
     return dict(arcs=arcs, registers=registers, pads=pads, outputs=outputs, synthesisers=synthesisers,
                 grade='-1 (the timing files of the database)', untimed=untimed,
@@ -287,12 +288,16 @@ def graph(timing, corner='delays', derate=1.0):
     return net
 
 
-def analyse(folder, clocks, related=(), derate=1.0):
-    """Clock and timing report for the image that xray.build wrote into `folder`."""
+def analyse(folder, clocks, related=(), derate=1.0, phases=None):
+    """Clock and timing report for the image that xray.build wrote into `folder`.
+
+    `phases` maps clock names to {'phase_deg', 'duty'} as the case states them; PLL outputs take
+    theirs from the image and are related to their input."""
     timing = json.loads((folder / 'xc7_timing.json').read_text())
     net = graph(timing, derate=derate)
     clocks, synthesisers, issues = clocking.synthesised(net, timing, clocks)
-    report = clocking.analyse(net, clocks, related, graph(timing, 'quick', derate))
+    waves, groups = clocking.phase_plan(synthesisers, phases)
+    report = clocking.analyse(net, clocks, list(related) + groups, graph(timing, 'quick', derate), waves=waves)
     report['derate'] = derate
     report['issues'] = issues + report['issues']
     report['synthesisers'] = synthesisers

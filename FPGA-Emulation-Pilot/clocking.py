@@ -10,6 +10,10 @@ state. `analyse` then answers what a board would be sensitive to and a zero-dela
   hold        the shortest such path against the spread of the clock edge
   crossings   registers that sample a signal from another clock, and whether a second
               register follows before the value is used
+  phases      for clocks with a fixed phase relation (the outputs of one PLL and its input,
+              or clocks a case names as related): which launch and capture edges are closest
+              over the common period, so that setup and hold are checked against those edges
+              and not against a whole period; registers on the falling edge count with it
   loops       combinational feedback, which has no defined value in a real device either
 
 All delays are the slow figures of the device tables; a real device at room temperature is
@@ -18,8 +22,10 @@ faster, so a reported setup failure means "not guaranteed", not "will fail".
 then still hold old data, so that a frontend can act the failure out.
 """
 from collections import defaultdict, namedtuple
+from fractions import Fraction
+from math import gcd
 
-Register = namedtuple('Register', 'name clock inputs outputs kind')
+Register = namedtuple('Register', 'name clock inputs outputs kind falling', defaults=(False,))
 # inputs: [(wire, setup_ns, hold_ns)], outputs: [(wire, clock_to_out_ns)]
 
 
@@ -36,8 +42,8 @@ class Graph:
     def arc(self, source, target, delay, what):
         self.arcs[target].append((source, delay, what))
 
-    def register(self, name, clock, inputs, outputs, kind='register'):
-        self.registers.append(Register(name, clock, inputs, outputs, kind))
+    def register(self, name, clock, inputs, outputs, kind='register', falling=False):
+        self.registers.append(Register(name, clock, inputs, outputs, kind, falling))
         for wire, _ in outputs:
             self.launched[wire] = name
 
@@ -132,6 +138,92 @@ def late_points(graph, clocks):
     return points
 
 
+def exact(value):
+    """A float from a case or a decoder as an exact fraction (six decimals are kept)."""
+    return Fraction(value).limit_denominator(10**6) if isinstance(value, float) else Fraction(value)
+
+
+class Wave:
+    """A clock in time: period and the offset of its first rising edge, in ns, and the high time.
+
+    Offsets are relative: what matters is how the edges of related clocks fall against each other."""
+    def __init__(self, hz, phase_degrees=0, duty=0.5, offset_ns=0):
+        self.hz = exact(hz)
+        self.period = Fraction(10**9) / self.hz
+        self.rise = (exact(offset_ns) + exact(phase_degrees) / 360 * self.period) % self.period
+        self.high = exact(duty) * self.period
+
+    def edge(self, falling):
+        return (self.rise + (self.high if falling else 0)) % self.period
+
+    def __repr__(self):
+        return f'Wave({float(self.hz):g} Hz, rise {float(self.rise):.4g} ns, high {float(self.high):.4g} ns)'
+
+
+def common_period(a, b):
+    """Least common multiple of two periods given as fractions."""
+    den = a.denominator * b.denominator // gcd(a.denominator, b.denominator)
+    x, y = int(a * den), int(b * den)
+    return Fraction(x * y // gcd(x, y), den)
+
+
+def edge_relation(launch, capture, launch_falling=False, capture_falling=False, limit=100000):
+    """Setup and hold relationships, in ns, between the active edges of two clocks of fixed phase.
+
+    setup: over the common period, the shortest time from a launch edge to the first capture edge
+    after it (the same edge does not count). hold: the largest of (the capture edge before that
+    one - launch) and (that capture edge - the next launch edge); a path must be longer than it.
+    For one clock and one edge these are the period and 0. Returns None when the common period
+    holds more than `limit` launch edges: then the two clocks drift, as unrelated clocks do."""
+    span = common_period(launch.period, capture.period)
+    count = span / launch.period
+    if count > limit or span / capture.period > limit:
+        return None
+    first, start = capture.edge(capture_falling), launch.edge(launch_falling)
+    setup, hold = None, None
+    for k in range(int(count)):
+        at = start + k * launch.period
+        steps = (at - first) // capture.period + 1          # first capture edge strictly after `at`
+        after = first + steps * capture.period
+        gap = after - at
+        if setup is None or gap < setup:
+            setup = gap
+        before = max(after - capture.period - at, after - (at + launch.period))
+        if hold is None or before > hold:
+            hold = before
+    return dict(setup_ns=setup, hold_ns=hold, common_period_ns=span, launch_edges=int(count))
+
+
+def phase_plan(synthesisers, stated=None):
+    """Waves of the clocks a frontend found and the groups with a fixed phase relation.
+
+    `stated` maps a clock name to {'phase_deg': ..., 'duty': ...} from the case (pads default to
+    phase 0 and 50 %). A PLL output starts its phase from its input's first rising edge, so it
+    is related to the other outputs of the same PLL (see below for its input)."""
+    stated = stated or {}
+    waves, groups, by_input = {}, [], defaultdict(list)
+    for synth in synthesisers:
+        if synth.get('output_mhz') is None:
+            continue
+        given = stated.get(synth['input'], {})
+        by_input[synth['input']].append(synth)
+        if synth['input'] not in waves and 'input_mhz' in synth:
+            waves[synth['input']] = Wave(exact(synth['input_mhz']) * 10**6, given.get('phase_deg', 0), given.get('duty', 0.5))
+    for source, made in by_input.items():
+        start = waves[source].rise
+        for synth in made:
+            own = stated.get(synth['port'], {})
+            waves[synth['port']] = Wave(exact(synth['output_mhz']) * 10**6, synth.get('phase_degrees', 0),
+                                        synth.get('duty', own.get('duty', 0.5)), offset_ns=start)
+        # The outputs of one PLL share its compensation, so their edges line up at the registers as
+        # the settings say. Against the input that holds only as far as the feedback path matches
+        # the clock tree, which the graph does not model: a crossing to or from the input stays a
+        # crossing unless the case names the two as related.
+        if len(made) > 1:
+            groups.append(tuple(synth['port'] for synth in made))
+    return waves, groups
+
+
 def trace_clock(graph, wire):
     """Walk a clock pin back to its root. Returns (root, delay, kinds of arc passed, reason)."""
     delay, passed, seen = 0.0, [], set()
@@ -157,7 +249,8 @@ def synthesised(net, timing, clocks):
         root, _, _, reason = trace_clock(net, synth['input'])
         source = net.pads.get(root, root)
         entry = dict(kind=synth['kind'], at=synth['at'], port=synth['port'], input=source,
-                     multiply=synth['multiply'], divide=synth['divide'])
+                     multiply=synth['multiply'], divide=synth['divide'],
+                     phase_degrees=synth.get('phase_degrees', 0), duty=synth.get('duty', 0.5))
         found.append(entry)
         if reason != 'pad' or source not in clocks:
             issues.append(f"PLL at {synth['at']}: its input {source} has no frequency, so neither has {synth['port']}")
@@ -171,7 +264,9 @@ def synthesised(net, timing, clocks):
                           f"{stated / 1e6:.6g} MHz")
         clocks.setdefault(synth['port'], out * 1e6)
         limits = synth.get('limits', {})
-        for what, value in (('pfd', mhz / synth.get('input_divide', synth['divide'])), ('vco', out * synth['vco_multiply']), ('clkout', out)):
+        checks = [('pfd', mhz / synth.get('input_divide', synth['divide'])), ('vco', out * synth['vco_multiply'])]
+        checks += [('clkout', out)] if synth.get('check_clkout', True) else []
+        for what, value in checks:
             low, high = limits.get(what + '_min'), limits.get(what + '_max')
             if low is not None and not low <= value <= high:
                 issues.append(f"PLL at {synth['at']}: {what} at {value:.6g} MHz is outside {low} to {high} MHz; "
@@ -233,12 +328,14 @@ def path(previous, wire, clock, limit=400):
     return steps[::-1]
 
 
-def analyse(graph, clocks, related=(), quick=None, worst=5):
+def analyse(graph, clocks, related=(), quick=None, worst=5, waves=None):
     """`clocks` maps a root (port name or synthesiser output) to its frequency in Hz.
 
     `related` lists groups of clock names with a fixed phase relation; a crossing inside a
     group is timed, any other crossing is reported for its synchroniser. `quick` is the same
-    design with the fastest delays; hold is checked on it."""
+    design with the fastest delays; hold is checked on it. `waves` maps clock names to their
+    `Wave` (phase and duty cycle); a clock without one starts at phase 0 with 50 %."""
+    waves = dict(waves or {})
     prune(graph)
     if quick is not None:
         prune(quick)
@@ -252,7 +349,7 @@ def analyse(graph, clocks, related=(), quick=None, worst=5):
     for index, (root, delay, passed, reason) in roots.items():
         if reason != 'undriven':
             domains[root].append(index)
-    report = dict(clocks=[], setup=[], hold=[], crossings=[], loops=[], issues=issues)
+    report = dict(clocks=[], setup=[], hold=[], crossings=[], loops=[], phases=[], issues=issues)
     period = {}
     for root, members in sorted(domains.items(), key=lambda item: -len(item[1])):
         reason = roots[members[0]][3]
@@ -280,13 +377,41 @@ def analyse(graph, clocks, related=(), quick=None, worst=5):
     def timed(a, b):
         return a == b or (name_of(a) in group_of and group_of.get(name_of(a)) == group_of.get(name_of(b)))
 
+    def wave(root):
+        name = name_of(root)
+        if name not in waves and clocks.get(name):
+            waves[name] = Wave(clocks[name])
+        return waves.get(name)
+
+    relations = {}
+    def relation(launch, capture):
+        """(setup, hold) relationship in ns of a launch (root, falling) and a capture (root, falling)."""
+        key = (launch, capture)
+        if key not in relations:
+            a, b = wave(launch[0]), wave(capture[0])
+            found = edge_relation(a, b, launch[1], capture[1]) if a and b else None
+            relations[key] = found
+            if found is not None and (launch[0] != capture[0] or launch[1] != capture[1]):
+                report['phases'].append(dict(launch=label(launch), capture=label(capture),
+                                             setup_relation_ns=round(float(found['setup_ns']), 4),
+                                             hold_relation_ns=round(float(found['hold_ns']), 4),
+                                             common_period_ns=round(float(found['common_period_ns']), 4),
+                                             launch_edges=found['launch_edges']))
+            elif found is None and a and b:
+                issues.append(f'clocks {label(launch)} and {label(capture)} are related but do not repeat their phase '
+                              'within 100000 edges: their paths are not timed')
+        return relations[key]
+
+    def label(key):
+        return name_of(key[0]) + (' (falling)' if key[1] else '')
+
     launches, owner = {}, {}
     for index, register in enumerate(graph.registers):
         root, delay, _, reason = roots[index]
         if reason == 'undriven':
             continue
         for wire, clock_to_out in register.outputs:
-            launches.setdefault(wire, {})[root] = delay + clock_to_out
+            launches.setdefault(wire, {})[root, register.falling] = delay + clock_to_out
             owner[wire] = index
     late, late_from, loops = arrivals(graph, launches, True)
     quick = quick or graph
@@ -295,32 +420,34 @@ def analyse(graph, clocks, related=(), quick=None, worst=5):
     for index, register in enumerate(quick.registers):
         if roots[index][3] != 'undriven':
             for wire, clock_to_out in register.outputs:
-                starts.setdefault(wire, {})[roots[index][0]] = quick_delay[index] + clock_to_out
+                starts.setdefault(wire, {})[roots[index][0], register.falling] = quick_delay[index] + clock_to_out
     early, early_from, _ = arrivals(quick, starts, False)
     report['loops'] = loops[:20]
     if loops:
         issues.append(f'{len(loops)} wires sit on combinational feedback, for example {loops[0]}')
     setups, holds, crossed = defaultdict(list), defaultdict(list), defaultdict(dict)
     for index, register in enumerate(graph.registers):
-        capture, delay, _, reason = roots[index]
+        root, delay, _, reason = roots[index]
         if reason == 'undriven':
             continue
+        capture = (root, register.falling)
         for wire, setup, hold in register.inputs:
             for launch, time in late.get(wire, {}).items():
-                if timed(launch, capture):
+                if timed(launch[0], root):
                     setups[launch, capture].append((time + setup - delay, index, wire))
                 else:
-                    crossed[launch, capture].setdefault(index, wire)
+                    crossed[launch[0], root].setdefault(index, wire)
         for wire, setup, hold in quick.registers[index].inputs:
             for launch, time in early.get(wire, {}).items():
-                if timed(launch, capture):
+                if timed(launch[0], root):
                     holds[launch, capture].append((time - hold - quick_delay[index], index, wire))
-    for (launch, capture), found in sorted(setups.items(), key=lambda item: name_of(item[0][0])):
+    for (launch, capture), found in sorted(setups.items(), key=lambda item: (label(item[0][0]), label(item[0][1]))):
         found.sort(reverse=True)
         need, index, wire = found[0]
-        limit = period.get(capture) if launch == capture else min(period.get(launch, 0), period.get(capture, 0)) or None
+        edges = relation(launch, capture)
+        limit = float(edges['setup_ns']) if edges else None
         steps = path(late_from, wire, launch)
-        entry = dict(launch=name_of(launch), capture=name_of(capture), endpoints=len(found), longest_ns=round(need, 3),
+        entry = dict(launch=label(launch), capture=label(capture), endpoints=len(found), longest_ns=round(need, 3),
                      fmax_mhz=round(1000 / need, 2) if need > 0 else None, to=graph.registers[index].name,
                      start=graph.registers[owner[steps[0]]].name if steps[0] in owner else steps[0], wires=len(steps))
         if limit:
@@ -328,17 +455,23 @@ def analyse(graph, clocks, related=(), quick=None, worst=5):
             entry.update(period_ns=round(limit, 3), slack_ns=round(limit - need, 3), failing_endpoints=len(failing),
                          failing=sorted({graph.registers[item[1]].name for item in failing})[:worst])
             if failing:
+                between = ('the period is' if launch == capture else
+                           'the closest launch and capture edges are')
                 issues.append(f'setup: {len(failing)} endpoints of {entry["launch"]} -> {entry["capture"]} need up to '
-                              f'{need:.2f} ns but the period is {limit:.2f} ns')
+                              f'{need:.2f} ns but {between} {limit:.2f} ns')
         report['setup'].append(entry)
-    for (launch, capture), found in sorted(holds.items(), key=lambda item: name_of(item[0][0])):
-        found.sort()
+    for (launch, capture), found in sorted(holds.items(), key=lambda item: (label(item[0][0]), label(item[0][1]))):
+        edges = relation(launch, capture)
+        if edges is None and launch != capture:
+            continue
+        shift = float(edges['hold_ns']) if edges else 0.0
+        found = sorted((margin - shift, index, wire) for margin, index, wire in found)
         margin, index, wire = found[0]
         failing = [item for item in found if item[0] < 0]
-        report['hold'].append(dict(launch=name_of(launch), capture=name_of(capture), shortest_margin_ns=round(margin, 3),
+        report['hold'].append(dict(launch=label(launch), capture=label(capture), shortest_margin_ns=round(margin, 3),
                                    failing_endpoints=len(failing), to=graph.registers[index].name))
         if failing:
-            issues.append(f'hold: {len(failing)} endpoints of {name_of(launch)} -> {name_of(capture)} can be overtaken '
+            issues.append(f'hold: {len(failing)} endpoints of {label(launch)} -> {label(capture)} can be overtaken '
                           f'by the clock edge (worst margin {margin:.2f} ns)')
     # A crossing is taken as synchronised when the first register feeds exactly one more
     # register of the same clock and nothing else.
