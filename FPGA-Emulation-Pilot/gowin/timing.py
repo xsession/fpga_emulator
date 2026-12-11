@@ -130,33 +130,7 @@ def graph(verilog, timing, corner='delays', derate=1.0):
     return net
 
 
-def synthesised(net, timing, clocks):
-    """Frequency of every PLL output from its input clock, with the checks a PLL needs to lock."""
-    clocks, found, issues = dict(clocks), [], []
-    for synth in timing.get('synthesisers', ()):
-        root, _, _, reason = clocking.trace_clock(net, synth['input'])
-        source = net.pads.get(root, root)
-        entry = dict(kind=synth['kind'], at=synth['at'], port=synth['port'], input=source,
-                     multiply=synth['multiply'], divide=synth['divide'])
-        found.append(entry)
-        if reason != 'pad' or source not in clocks:
-            issues.append(f"PLL at {synth['at']}: its input {source} has no frequency, so neither has {synth['port']}")
-            continue
-        mhz = clocks[source] / 1e6
-        out = mhz * synth['multiply'] / synth['divide']
-        entry.update(input_mhz=round(mhz, 6), output_mhz=round(out, 6), vco_mhz=round(out * synth['vco_multiply'], 3))
-        stated = clocks.get(synth['port'])
-        if stated and abs(stated / 1e6 - out) > 1e-6 * out:
-            issues.append(f"PLL at {synth['at']} makes {out:.6g} MHz on {synth['port']} but the case states "
-                          f"{stated / 1e6:.6g} MHz")
-        clocks.setdefault(synth['port'], out * 1e6)
-        limits = synth.get('limits', {})
-        for what, value in (('pfd', mhz / synth['divide']), ('vco', out * synth['vco_multiply']), ('clkout', out)):
-            low, high = limits.get(what + '_min'), limits.get(what + '_max')
-            if low is not None and not low <= value <= high:
-                issues.append(f"PLL at {synth['at']}: {what} at {value:.6g} MHz is outside {low} to {high} MHz; "
-                              'it may not lock')
-    return clocks, found, issues
+synthesised = clocking.synthesised
 
 
 def analyse(folder, clocks, related=(), derate=1.0):

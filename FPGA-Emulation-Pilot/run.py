@@ -189,20 +189,25 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
     checked = None
     wanted = manifest.get('timing')
     if wanted is not None:
-        if spec is None or spec['frontend'] != apicula.FRONTEND:
-            raise ValueError(f'{case.name}: timing checks need an image read by the {apicula.FRONTEND} frontend')
-        from gowin import timing as gowin_timing
+        if spec is None or spec['frontend'] not in (apicula.FRONTEND, xray.FRONTEND):
+            raise ValueError(f'{case.name}: timing checks need an image read by the {apicula.FRONTEND} or '
+                             f'{xray.FRONTEND} frontend')
+        if spec['frontend'] == apicula.FRONTEND:
+            from gowin import timing as delays
+        else:
+            from xilinx import timing as delays
         clocks = {name: float(hz) for name, hz in wanted['clocks'].items()}
-        made = imported.get('clock_synthesisers', [])
-        if len(made) == 1 and hz_b:
-            clocks.setdefault(made[0]['port'], float(hz_b))      # clock B is wired to the PLL output
+        ports = [port for made in imported.get('clock_synthesisers', [])
+                 for port in ([made['port']] if 'port' in made else made.get('ports', {}).values())]
+        if len(ports) == 1 and hz_b:
+            clocks.setdefault(ports[0], float(hz_b))             # clock B is wired to the PLL output
         derate = float(wanted.get('derate', 1.0))
-        checked = gowin_timing.analyse(output, clocks, wanted.get('related', ()), derate)
+        checked = delays.analyse(output, clocks, wanted.get('related', ()), derate)
         accept = wanted.get('accept', [])
         checked['unaccepted'] = [issue for issue in checked['issues'] if not any(re.match(text, issue) for text in accept)]
         if wanted.get('act_out'):
             # inputs that miss setup read old data in the run, as far as their long paths matter
-            checked['acted_out'] = gowin_timing.act_out(output, clocks, derate)
+            checked['acted_out'] = delays.act_out(output, clocks, derate)
     netlist = manifest.get('netlist')
     if netlist is not None:
         extra, imported = netlist_entry.build(netlist['frontend'], case / netlist['file'], list(libraries),

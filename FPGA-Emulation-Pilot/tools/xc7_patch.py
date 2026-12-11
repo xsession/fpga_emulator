@@ -30,12 +30,11 @@ REACH = 8                                                 # tiles around the des
 
 class Patch:
     def __init__(self, part):
-        base = Path(xray.os.environ['XRAY_DB'])
-        family = next(f for f in ('artix7', 'spartan7') if (base / f / part / 'part.json').is_file())
-        self.root = base / family
+        self.root = next(xray.database(f) for f in xray.DIRECTORIES
+                         if xray.has_family(f) and (xray.database(f) / part / 'part.json').is_file())
         self.part = json.loads((self.root / part / 'part.json').read_text())
         fabric = xray.FAMILIES[self.part['idcode'] & 0x0fffffff][1]
-        self.db = xray.Database(family, fabric)
+        self.db = xray.Database(self.root.name, fabric)
         self.net = xray.Netlist(self.db, {})
         self.pins = [line.split(',') for line in (self.root / part / 'package_pins.csv').read_text().splitlines()[1:]]
         self.active, self.owner, self.forward = {}, {}, {}

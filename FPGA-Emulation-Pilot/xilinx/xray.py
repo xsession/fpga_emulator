@@ -1,6 +1,6 @@
 """Read a 7-series configuration image with the Project X-Ray database.
 
-Artix-7 and Spartan-7 share this code; the family only selects the database
+Artix-7, Spartan-7 and the logic of Zynq-7000 share this code; the family only selects the database
 directory. Three steps: split the image into configuration frames, turn the
 frames of every tile into the named features of the database, then join
 programmed interconnect points, fixed connections and site settings into a
@@ -19,7 +19,13 @@ FAR, FDRI, CMD, IDCODE = 1, 2, 4, 12
 BUSES = ('CLB_IO_CLK', 'BLOCK_RAM', 'CFG_CLB')
 FAMILIES = {0x362d093: ('artix7', 'xc7a50t'), 0x362c093: ('artix7', 'xc7a50t'),
             0x3631093: ('artix7', 'xc7a100t'), 0x3636093: ('artix7', 'xc7a200t'),
-            0x362f093: ('spartan7', 'xc7s50')}
+            0x362f093: ('spartan7', 'xc7s50'),
+            # Zynq-7000: the programmable logic only. The 7007S is the 7010 die, the 7035 the 7045 die.
+            0x3722093: ('zynq7', 'xc7z010'), 0x3723093: ('zynq7', 'xc7z010'), 0x373b093: ('zynq7', 'xc7z015'),
+            0x3727093: ('zynq7', 'xc7z020'), 0x372c093: ('zynq7', 'xc7z030'), 0x3731093: ('zynq7', 'xc7z045'),
+            0x3732093: ('zynq7', 'xc7z045'),
+            0x3736093: ('zynq7', 'xc7z100')}
+DIRECTORIES = ('artix7', 'spartan7', 'zynq7')
 
 
 class Unsupported(ValueError):
@@ -27,10 +33,18 @@ class Unsupported(ValueError):
 
 
 def database(family):
-    root = Path(os.environ.get('XRAY_DB', ''))
-    if not (root / family).is_dir():
-        raise ValueError(f'Set XRAY_DB to a Project X-Ray database holding {family}/')
-    return root / family
+    """Directory of one family. XRAY_DB may list several database roots, separated like PATH."""
+    for root in os.environ.get('XRAY_DB', '').split(os.pathsep):
+        if root and (Path(root) / family).is_dir():
+            return Path(root) / family
+    raise ValueError(f'Set XRAY_DB to a Project X-Ray database holding {family}/')
+
+
+def has_family(family):
+    try:
+        return database(family)
+    except ValueError:
+        return None
 
 
 def frame_order(part):
@@ -213,6 +227,10 @@ class Netlist:
         self.clocks, self.timed = [], timed
         self.inputs, self.assumed_high, self.cells = {}, set(), dict(lut=0, carry=0, ff=0)
         self.names = {}
+        # What a delay graph needs (xilinx/timing.py): arcs between named signals, registers, clock
+        # synthesisers and output pads. A source is a name or ('node', tile, wire) for a routed pin.
+        self.arcs, self.stores, self.synthesisers, self.driven, self.clock_ports = [], [], [], [], []
+        self.capture, self.depth, self.chosen_pin = None, 0, None
 
     # --- wires -----------------------------------------------------------------
     def node(self, tile, wire):
@@ -281,18 +299,23 @@ class Netlist:
             self.fixed[tile_type] = (always, default)
         return self.fixed[tile_type]
 
-    def driver(self, node):
+    def step(self, node):
+        """The node that drives this one and the switch between them: (node, tile, wire, source wire)."""
         group = self.members[node]
         for tile, wire in group:
             source = self.tile_pips(tile).get(wire)
             if source:
-                return self.node(tile, source)
+                return self.node(tile, source), tile, wire, source
         for index in (0, 1):
             for tile, wire in group:
                 source = self.fixed_pips(self.db.grid[tile]['type'])[index].get(wire)
                 if source:
-                    return self.node(tile, source)
+                    return self.node(tile, source), tile, wire, source
         return None
+
+    def driver(self, node):
+        found = self.step(node)
+        return found and found[0]
 
     def source(self, node):
         seen = set()
@@ -323,8 +346,32 @@ class Netlist:
                 return wire
         raise Unsupported(f'No pin {pin} on {prefix} X{x}Y{y} in {tile}')
 
+    def key(self, tile, prefix, x, y, pin):
+        return ('node', tile, self.pin_wire(tile, prefix, x, y, pin))
+
     def pin(self, tile, prefix, x, y, pin):
-        return self.expression(self.node(tile, self.pin_wire(tile, prefix, x, y, pin)))
+        wire = self.pin_wire(tile, prefix, x, y, pin)
+        if self.capture is not None and self.depth == 0:
+            self.capture.append((pin, ('node', tile, wire)))
+        self.depth += 1
+        try:
+            return self.expression(self.node(tile, wire))
+        finally:
+            self.depth -= 1
+
+    def note(self, source, target, lookup=None, what='cell'):
+        if isinstance(source, tuple) or not source.startswith(("1'b", '(')):
+            self.arcs.append((source, target, lookup, what))
+
+    def capturing(self):
+        """Start collecting the pins a block reads; returns what to hand to `captured`."""
+        saved = (self.capture, self.depth)
+        self.capture, self.depth = [], 0
+        return saved
+
+    def captured(self, saved):
+        pins, (self.capture, self.depth) = self.capture, saved
+        return pins
 
     def site_index(self, tile, prefix, y):
         """Feature names count the pad sites of a tile from the top, site names from the bottom."""
@@ -405,6 +452,10 @@ class Netlist:
             return self.pin(tile, 'BUFHCE', x, y, 'I')
         if prefix == 'SLICE':
             return self.slice_output(root, tile, x, kind, pin)
+        if kind == 'PS7':
+            # the processor system of a Zynq is configured by its own software, not by this image
+            raise Unsupported(f'Unresolved active resource: {kind} pin {pin} in {tile} drives the logic; '
+                              'the processor system is not emulated')
         if prefix in ('PLLE2_ADV', 'MMCME2_ADV'):
             match = re.match(r'(CLKOUT\d|CLKFBOUT|LOCKED)(B?)$', pin)
             if match:
@@ -557,9 +608,13 @@ class Netlist:
             reset = inverted(reset)
         self.lines.append(f'wire {tag}_in = {clock};')
         self.lines.append(f'wire {tag}_rst = {reset};')
-        self.clocks.append({'tile': tile, 'kind': site, 'multiply': multiply, 'divide': divide_in,
-                            'outputs': {name: {'divide': d, 'phase_degrees': round(45.0 * phase / d, 3)}
-                                        for name, (d, _, phase) in sorted(settings.items())}})
+        entry = {'tile': tile, 'kind': site, 'multiply': multiply, 'divide': divide_in,
+                 'outputs': {name: {'divide': d, 'phase_degrees': round(45.0 * phase / d, 3)}
+                             for name, (d, _, phase) in sorted(settings.items())}}
+        self.clocks.append(entry)
+        made = dict(kind=site, at=tile, tag=tag, input=self.key(tile, site, x, y, 'CLKIN1' if select != "1'b0" else 'CLKIN2'),
+                    multiply=multiply, divide=divide_in, outputs={})
+        self.synthesisers.append(made)
         self.cells['clock_synth'] = self.cells.get('clock_synth', 0) + 1
         if self.timed:
             def packed(index, width):
@@ -578,9 +633,14 @@ class Netlist:
                 f'.HIGH2({packed(1, 8)}), .PHASE8({packed(2, 10)})) {tag} '
                 f'(.clkin({tag}_in), .rst({tag}_rst), .clkout({tag}_out), .locked({tag}_locked));')
             self.blocks = True
+            made['outputs'] = {names[name]: settings[name][0] for name in settings}
             return names
         # Without time only clocks made from the input's own edges can be written: the
-        # input itself, or the input divided by an even number.
+        # input itself, or the input divided by an even number. Any other output becomes an
+        # input port of the design, for the emulator to clock at the frequency the dividers give.
+        wanted = [name for name in settings if name != 'CLKFBOUT' and (
+            (settings[name][0] * divide_in) % multiply or (settings[name][0] * divide_in // multiply != 1
+                                                             and settings[name][0] * divide_in // multiply % 2))]
         self.registers.append(f"reg {tag}_locked = 1'b0;")
         self.registers.append(f"reg [3:0] {tag}_seen = 4'd0;")
         steps = []
@@ -590,6 +650,14 @@ class Netlist:
                 continue
             divide, high, phase = settings[name]
             ratio, remainder = divmod(divide * divide_in, multiply)
+            made['outputs'][names[name]] = divide
+            if name in wanted and not phase and high == divide:
+                port = 'pll_clkout' if len(wanted) == 1 and not self.clock_ports else f'pll_clkout{len(self.clock_ports)}'
+                self.clock_ports.append(port)
+                self.lines.append(f'wire {names[name]} = {port};')
+                made.setdefault('ports', {})[names[name]] = port
+                entry.setdefault('ports', {})[name] = port
+                continue
             if remainder or phase or high != divide or (ratio != 1 and ratio % 2):
                 raise Unsupported(
                     f'Unresolved active resource: {tile} {site}.{name} runs at {multiply}/{divide_in * divide} of its '
@@ -647,6 +715,7 @@ class Netlist:
                 bits.append(pin(f'{name}{index}') if driven else "1'b0")
             return '{' + ', '.join(bits) + '}'
 
+        saved = self.capturing()
         parameters = [f'.AREG({stages("A")})', f'.BREG({stages("B")})'] + [
             f'.{name}({int(f"Z{name}[0]" not in active)})'
             for name in ('CREG', 'DREG', 'ADREG', 'MREG', 'PREG', 'INMODEREG', 'OPMODEREG', 'ALUMODEREG',
@@ -665,6 +734,11 @@ class Netlist:
         self.lines.append(f'wire [47:0] {tag}_p;')
         self.lines.append(f"xc7_dsp48e1 #({', '.join(parameters)}) {tag} ("
                           + ', '.join(f'.{name}({signal})' for name, signal in ports) + ');')
+        pins = self.captured(saved)
+        self.stores.append(dict(name=tag, clock=self.key(tile, 'DSP48', x, y, 'CLK'), cell='DSP48E1', site='DSP48E1',
+                                inputs=[item for item in pins if item[0] != 'CLK'],
+                                outputs=[f'{tag}_p[{bit}]' for bit in range(48)],
+                                kind='DSP' if 'ZPREG[0]' not in active else 'DSP without output register'))
         self.cells['dsp'] = self.cells.get('dsp', 0) + 1
         self.blocks = True
         return f'{tag}_p'
@@ -698,7 +772,10 @@ class Netlist:
                          for bit in range(bits))
             return number ^ ((1 << bits) - 1) if inverted else number
 
+        reads = []
+
         def pin(name, inverting=None):
+            reads.append((name, ('node', tile, wires + name)))
             signal = self.expression(self.node(tile, wires + name))
             return signal if inverting is None or flag(inverting) else f'~{signal}'
 
@@ -740,6 +817,12 @@ class Netlist:
         self.lines.append(f"wire [1:0] {outputs['DOPADOP']}, {outputs['DOPBDOP']};")
         self.lines.append(f"xc7_ramb18 #({', '.join(parameters)}) {tag} ("
                           + ', '.join(f'.{name}({signal})' for name, signal in ports) + ');')
+        for side, clock, data, parity in (('A', 'CLKARDCLK', 'DOADO', 'DOPADOP'), ('B', 'CLKBWRCLK', 'DOBDO', 'DOPBDOP')):
+            self.stores.append(dict(
+                name=f'{tag} port {side}', clock=('node', tile, wires + clock), cell='RAMB18E1', site='RAMB18E1',
+                inputs=[item for item in reads if 'CLK' not in item[0]],
+                outputs=[f'{outputs[data]}[{bit}]' for bit in range(16)] + [f'{outputs[parity]}[{bit}]' for bit in range(2)],
+                kind='block RAM'))
         self.cells['block_ram'] = self.cells.get('block_ram', 0) + 1
         self.blocks = True
         return outputs
@@ -797,7 +880,13 @@ class Netlist:
                 value = self.pin(tile, 'SLICE', x, 0, f'{letter}{number}')
                 if value in ("1'b0", "1'b1"):
                     fixed[position] = int(value[-1])
+                else:
+                    size = what[2]
+                    self.arcs.append((self.key(tile, 'SLICE', x, 0, f'{letter}{number}'), name,
+                                      (f'LUT{size}', f'{letter}{size}LUT', f'A{number}', f'O{size}', kind), 'lut'))
                 pins.append(value)
+            if memory:
+                self.note(memory, name, None, 'lut memory')
             table = memory or f"64'h{init:016x}"
             self.lines.append(f"assign {name} = lut6({table}, {{{', '.join(pins)}}});")
             if what[1:] == 'o6':
@@ -809,6 +898,7 @@ class Netlist:
             if memory is None or not self.has(tile, f'{lut}.SRL'):
                 raise Unsupported(f'Unresolved active resource: {tile} {lut} shift output without a shift register')
             self.lines.append(f'assign {name} = {memory}[63];')
+            self.note(memory, name, None, 'lut memory')
         elif what.startswith(('cy', 'xor')):
             index = int(what[-1])
             select = self.internal(tile, x, kind, f'{LUTS[index].lower()}o6')
@@ -830,18 +920,48 @@ class Netlist:
                 else:
                     data = self.pin(tile, 'SLICE', x, 0, f'{LUTS[index]}X')
                 self.lines.append(f'assign {name} = {select} ? {carry} : {data};')
+            self.carry_arcs(tile, x, kind, what, name)
         elif what == 'f7a':
             self.lines.append(f"assign {name} = {self.pin(tile, 'SLICE', x, 0, 'AX')} ? "
                               f"{self.internal(tile, x, kind, 'ao6')} : {self.internal(tile, x, kind, 'bo6')};")
+            self.note(self.key(tile, 'SLICE', x, 0, 'AX'), name, ('SELMUX2_1', 'F7AMUX', 'S0', 'OUT', kind), 'mux')
+            self.note(self.internal(tile, x, kind, 'ao6'), name, ('SELMUX2_1', 'F7AMUX', '1', 'OUT', kind), 'mux')
+            self.note(self.internal(tile, x, kind, 'bo6'), name, ('SELMUX2_1', 'F7AMUX', '0', 'OUT', kind), 'mux')
         elif what == 'f7b':
             self.lines.append(f"assign {name} = {self.pin(tile, 'SLICE', x, 0, 'CX')} ? "
                               f"{self.internal(tile, x, kind, 'co6')} : {self.internal(tile, x, kind, 'do6')};")
+            self.note(self.key(tile, 'SLICE', x, 0, 'CX'), name, ('SELMUX2_1', 'F7BMUX', 'S0', 'OUT', kind), 'mux')
+            self.note(self.internal(tile, x, kind, 'co6'), name, ('SELMUX2_1', 'F7BMUX', '1', 'OUT', kind), 'mux')
+            self.note(self.internal(tile, x, kind, 'do6'), name, ('SELMUX2_1', 'F7BMUX', '0', 'OUT', kind), 'mux')
         elif what == 'f8':
             self.lines.append(f"assign {name} = {self.pin(tile, 'SLICE', x, 0, 'BX')} ? "
                               f"{self.internal(tile, x, kind, 'f7a')} : {self.internal(tile, x, kind, 'f7b')};")
+            self.note(self.key(tile, 'SLICE', x, 0, 'BX'), name, ('SELMUX2_1', 'F8MUX', 'S0', 'OUT', kind), 'mux')
+            self.note(self.internal(tile, x, kind, 'f7a'), name, ('SELMUX2_1', 'F8MUX', '1', 'OUT', kind), 'mux')
+            self.note(self.internal(tile, x, kind, 'f7b'), name, ('SELMUX2_1', 'F8MUX', '0', 'OUT', kind), 'mux')
         else:
             raise ValueError(what)
         return name
+
+    def carry_arcs(self, tile, x, kind, what, name):
+        """The carry cell is timed from each of its inputs to each output, not stage by stage."""
+        prefix, top = self.slice_prefix(tile, x, kind), int(what[-1])
+        out = ('CO' if what.startswith('cy') else 'O') + str(top)
+        if self.has(tile, f'{prefix}.PRECYINIT.AX'):
+            self.note(self.key(tile, 'SLICE', x, 0, 'AX'), name, ('CARRY4', None, 'CYINIT', out, kind), 'carry')
+        elif self.has(tile, f'{prefix}.PRECYINIT.CIN'):
+            self.note(self.key(tile, 'SLICE', x, 0, 'CIN'), name, ('CARRY4', None, 'CIN', out, kind), 'carry')
+        for index in range(top + 1):
+            letter = LUTS[index]
+            self.note(self.internal(tile, x, kind, f'{letter.lower()}o6'), name, ('CARRY4', None, f'S{index}', out, kind), 'carry')
+            if out[0] == 'O' and index == top:
+                continue
+            if self.has(tile, f'{prefix}.CARRY4.{letter}CY0'):
+                self.note(self.internal(tile, x, kind, f'{letter.lower()}o5'), name,
+                          ('CARRY4_O5', None, f'DI{index}', out, kind), 'carry')
+            else:
+                self.note(self.key(tile, 'SLICE', x, 0, f'{letter}X'), name,
+                          (f'CARRY4_{letter}X', None, f'DI{index}', out, kind), 'carry')
 
     def lut_memory(self, tile, x, kind, letter, init):
         """Register that holds a LUT used as RAM or shift register, or None for plain logic."""
@@ -870,6 +990,7 @@ class Netlist:
                 return data('B') if of == 'A' else self.pin(tile, 'SLICE', x, 0, 'DI')
             return self.pin(tile, 'SLICE', x, 0, own)
 
+        saved = self.capturing()
         clock = self.pin(tile, 'SLICE', x, 0, 'CLK')
         if not self.has(tile, f'{prefix}.NOCLKINV'):
             clock = f'~{clock}'
@@ -887,6 +1008,7 @@ class Netlist:
             else:
                 step = f'{name} <= {{{name}[61:0], {{2{{{first}}}}}}};'
             self.lines.append(f'always @(posedge {clock_name}) if ({enable}) {step}')
+            self.memory_store(tile, x, name, saved, 'LUT_OR_MEM6SHFREG')
             return name
         # RAM: every LUT of the slice is written at the address on the D pins. Two more
         # address bits, on CX and BX, pick the LUT when the wide multiplexers join them.
@@ -903,7 +1025,13 @@ class Netlist:
         else:
             step = f"{name}[{{{', '.join(address)}}}] <= {first};"
         self.lines.append(f"always @(posedge {clock_name}) if ({' && '.join(chosen)}) {step}")
+        self.memory_store(tile, x, name, saved, 'LUT_OR_MEM6LRAM')
         return name
+
+    def memory_store(self, tile, x, name, saved, cell):
+        pins = self.captured(saved)
+        self.stores.append(dict(name=name, clock=self.key(tile, 'SLICE', x, 0, 'CLK'), cell=cell, site='SLICEM',
+                                inputs=[item for item in pins if item[0] != 'CLK'], outputs=[name], kind='lut memory'))
 
     def selected(self, tile, x, kind, letter, mux):
         """The signal a slice output or register multiplexer passes on, or None when it is unset."""
@@ -912,11 +1040,14 @@ class Netlist:
         options = {'O6': f'{letter.lower()}o6', 'O5': f'{letter.lower()}o5', 'XOR': f'xor{index}', 'CY': f'cy{index}',
                    'F7': wide.get(letter), 'F8': wide.get(letter), f'{letter}5Q': f'{letter.lower()}5q',
                    'B5Q': f'{letter.lower()}5q', 'MC31': 'amc31'}
+        self.chosen_pin = None
         for option, what in options.items():
             if what and self.has(tile, f'{prefix}.{letter}{mux}.{option}'):
                 return self.internal(tile, x, kind, what)
         if self.has(tile, f'{prefix}.{letter}{mux}.{letter}X'):
-            return self.pin(tile, 'SLICE', x, 0, f'{letter}X')
+            value = self.pin(tile, 'SLICE', x, 0, f'{letter}X')
+            self.chosen_pin = self.key(tile, 'SLICE', x, 0, f'{letter}X')
+            return value
         return None
 
     def emit(self, what, tile, x, kind, pin, fifth, out):
@@ -930,7 +1061,12 @@ class Netlist:
                 value = self.selected(tile, x, kind, pin[0], 'OUTMUX')
                 if value is None:
                     raise Unsupported(f'Unresolved active resource: {tile} {prefix}.{pin} is used but not set up')
+                if self.chosen_pin:
+                    self.arcs.append((self.chosen_pin, out, None, 'slice'))
+                    self.lines.append(f'assign {out} = {value};')
+                    return
             self.lines.append(f'assign {out} = {value};')
+            self.note(value, out, None, 'slice')
             return
         letter = pin
         name = f'{letter}5FF' if fifth else f'{letter}FF'
@@ -940,9 +1076,10 @@ class Netlist:
         value = "1'b0" if self.has(tile, f'{prefix}.{name}.ZRST') else "1'b1"
         self.registers.append(f'reg {out} = {start};')
         self.cells['ff'] += 1
+        source = None
         if fifth:
             if self.has(tile, f'{prefix}.{letter}5FFMUX.IN_B'):
-                data = self.pin(tile, 'SLICE', x, 0, f'{letter}X')
+                data, source = self.pin(tile, 'SLICE', x, 0, f'{letter}X'), self.key(tile, 'SLICE', x, 0, f'{letter}X')
             elif self.has(tile, f'{prefix}.{letter}5FFMUX.IN_A'):
                 data = self.internal(tile, x, kind, f'{letter.lower()}o5')
             else:
@@ -951,17 +1088,25 @@ class Netlist:
             data = self.selected(tile, x, kind, letter, 'FFMUX')
             if data is None:
                 return
+            source = self.chosen_pin
         clock = self.pin(tile, 'SLICE', x, 0, 'CLK')
         if not self.has(tile, f'{prefix}.NOCLKINV'):
             clock = f'~{clock}'
         clock_name = self.wire(f'{out}_clk')
         self.lines.append(f'assign {clock_name} = {clock};')
-        enable = self.pin(tile, 'SLICE', x, 0, 'CE') if self.has(tile, f'{prefix}.CEUSEDMUX') else "1'b1"
+        store = dict(name=out, clock=self.key(tile, 'SLICE', x, 0, 'CLK'), cell='FF_INIT' if fifth else 'REG_INIT_FF',
+                     site=kind, inputs=[('DIN', source or data)], outputs=[out], kind='register')
+        self.stores.append(store)
+        enable = "1'b1"
+        if self.has(tile, f'{prefix}.CEUSEDMUX'):
+            enable = self.pin(tile, 'SLICE', x, 0, 'CE')
+            store['inputs'].append(('CE', self.key(tile, 'SLICE', x, 0, 'CE')))
         if not self.has(tile, f'{prefix}.SRUSEDMUX'):
             self.lines.append(f'always @(posedge {clock_name}) if ({enable}) {out} <= {data};')
             return
         reset = self.wire(f'{out}_sr')
         self.lines.append(f"assign {reset} = {self.pin(tile, 'SLICE', x, 0, 'SR')};")
+        store['inputs'].append(('SR', self.key(tile, 'SLICE', x, 0, 'SR')))
         edge = '' if self.has(tile, f'{prefix}.FFSYNC') else f', posedge {reset}'
         self.lines.append(f'always @(posedge {clock_name}{edge}) if ({reset}) {out} <= {value}; '
                           f'else if ({enable}) {out} <= {data};')
@@ -996,11 +1141,13 @@ class Netlist:
                     self.lines.append(f'assign {enable} = {inverted(release)};')
         for port, node in outputs:
             self.lines.append(f'assign {port} = {self.expression(node)};')
+            self.driven.append((port.lstrip('\\').strip(), ('node',) + tuple(node)))
         while self.pending:
             self.emit(*self.pending.pop())
         unnamed = sorted(set(self.inputs.values()) - {name for _, name in ports})
         if unnamed:
             raise Unsupported(f'Outputs depend on pads without a name in the constraints: {", ".join(unnamed)}')
+        ports += [('input', name) for name in self.clock_ports]
         header = f"module {MODULE} ({', '.join(name for _, name in ports)});\n"
         header += ''.join(f'{direction} {name};\n' for direction, name in ports)
         header += 'function lut6(input [63:0] init, input [5:0] pins); lut6 = init[pins]; endfunction\n'
@@ -1022,10 +1169,10 @@ def load(image, part_name):
     start = raw.find(SYNC)
     if start < 0:
         raise Unsupported(f'Unsupported image: {image.name} has no 7-series sync word')
-    base = Path(os.environ.get('XRAY_DB', ''))
-    family = next((f for f in ('artix7', 'spartan7') if (base / f / part_name / 'part.json').is_file()), None)
-    if not os.environ.get('XRAY_DB') or family is None:
-        raise ValueError(f'No part {part_name} under artix7/ or spartan7/ of the Project X-Ray database (XRAY_DB)')
+    family = next((f for f in DIRECTORIES if has_family(f) and (database(f) / part_name / 'part.json').is_file()), None)
+    if family is None:
+        raise ValueError(f'No part {part_name} under {", ".join(name + "/" for name in DIRECTORIES)} of the '
+                         'Project X-Ray database (XRAY_DB)')
     root = database(family)
     part = json.loads((root / part_name / 'part.json').read_text())
     idcode, frames = read_frames(raw, part)
@@ -1064,6 +1211,8 @@ def build(image, constraints, output, part, timed=False):
     netlist = Netlist(db, features(db, frames, named), timed)
     source = output / f'{MODULE}.v'
     source.write_text(netlist.verilog(pins, read_constraints(constraints)))
+    from xilinx import timing as delays
+    (output / 'xc7_timing.json').write_text(json.dumps(delays.data(netlist)))
     report = dict(frontend=FRONTEND, part=part, fabric=db.fabric, sha256=hashlib.sha256(image.read_bytes()).hexdigest(),
                   luts=netlist.cells['lut'], carry_chains=netlist.cells['carry'], flip_flops=netlist.cells['ff'],
                   frames=len(frames), programmed_tiles=len(netlist.active),

@@ -1,0 +1,37 @@
+{
+  "title": "Artix-7 XC7A35T on a Basys 3: the same design with its PLL clock past the longest path, late data acted out",
+  "part": "XC7A35T-1CPG236",
+  "scope": "The whole placed and routed design from the image alone, with a PLLE2 that makes 240 MHz (4.17 ns) for a single-period path of 8.1 ns on the slow figures, 4.3 ns on this board. The expected pad levels come from the decoded design with late data acted out, not from the source, which has no delays. The vectors send 5 bytes at 115200 baud on the receive pad and check the transmit pad and the LEDs between their changes.",
+  "clock_hz": [
+    100000000,
+    240000000
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "timing": {
+    "clocks": {
+      "clk": 100000000
+    },
+    "accept": [
+      "clock clb\\w+ ",
+      "crossing clb\\w+ -> clk",
+      "crossing pll_clkout -> clk",
+      "setup: \\d+ endpoints of pll_clkout -> pll_clkout"
+    ],
+    "derate": 0.53,
+    "act_out": true
+  },
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "basys3late.bit.gz",
+    "part": "xc7a35tcpg236-1",
+    "constraints": "basys3.xdc"
+  },
+  "origin": "hdl/clock_hazards.v with DIV = 868, built with Yosys 0.71 synth_xilinx -arch xc7 (with XC7 defined), nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, --seed 1), fasm2frames and xc7frames2bit, as tools/clock_sweep.py --target basys3 runs them; packed with gzip.",
+  "hardware": "This image was loaded into the SRAM of the real board, which counts wrong results at this clock as the emulated design does. The counts themselves differ: they depend on the delays of the one device (tools/uart_selftest_cases.py --board).",
+  "assumptions": [
+    "Registers and memories start at their configured value.",
+    "Pad and routing delays are zero."
+  ]
+}

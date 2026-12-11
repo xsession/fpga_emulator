@@ -22,8 +22,9 @@ TRELLIS = shutil.which('ecpunpack')
 ICESTORM = shutil.which('iceunpack') and shutil.which('icebox_vlog')
 YOSYS = shutil.which('yosys-config')
 APICULA = shutil.which('gowin_unpack') and shutil.which('tabbypy3') and YOSYS
-XRAY = (Path(os.environ.get('XRAY_DB', '')) / 'artix7/xc7a50t/tilegrid.json').is_file() and \
-    (Path(os.environ['XRAY_DB']) / 'spartan7/xc7s50/tilegrid.json').is_file()
+XRAY = bool(xray.has_family('artix7') and (xray.database('artix7') / 'xc7a50t/tilegrid.json').is_file()
+            and xray.has_family('spartan7') and (xray.database('spartan7') / 'xc7s50/tilegrid.json').is_file())
+ZYNQ = bool(xray.has_family('zynq7') and (xray.database('zynq7') / 'xc7z010/tilegrid.json').is_file())
 COMBINE = (Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')) / 'spartan6.txt').is_file() or \
     Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')).is_file()
 LAB = ROOT.parent / 'Spartan6-Lab/bitstream/example'
@@ -147,6 +148,32 @@ class GowinNetlistRepairTests(unittest.TestCase):
         fixed = apicula.clock_taps(text, spines)
         self.assertIn('assign R11C11_GT00 = R11C11_SPINE9;', fixed)
         self.assertIn("assign R11C13_GT00 = 1'b0;", fixed)   # nothing drives that spine
+
+    @unittest.skipUnless(os.environ.get('XRAY_DB'), 'needs the Project X-Ray database')
+    def test_basys3_clock_image_gets_a_clock_port_a_delay_graph_and_late_data(self):
+        from xilinx import timing as delays
+        with tempfile.TemporaryDirectory() as temp:
+            case = ROOT / 'cases' / 'artix7-basys3-clocks-late'
+            _, _, report = xray.build(case / 'basys3late.bit.gz', case / 'basys3.xdc', Path(temp), 'xc7a35tcpg236-1')
+            self.assertEqual(report['clock_synthesisers'][0]['ports'], {'CLKOUT0': 'pll_clkout'})
+            slow = delays.analyse(Path(temp), {'clk': 100e6})
+            self.assertEqual(slow['synthesisers'][0]['output_mhz'], 240.0)
+            self.assertEqual([clock['off_clock_network'] for clock in slow['clocks'] if clock['source'] != 'logic'], [0, 0])
+            self.assertFalse([issue for issue in slow['issues'] if issue.startswith(('PLL', 'hold'))])
+            # on the slow figures every data input of y is late; at the board's 0.53 one is, beside the enables
+            acted = delays.act_out(Path(temp), {'clk': 100e6}, 0.53)
+            self.assertEqual((acted['registers'], acted['not_acted_out']), (17, []))
+            self.assertIn('__before <=', (Path(temp) / 'xc7_design.v').read_text())
+
+    @unittest.skipUnless(ZYNQ, 'XRAY_DB holds no zynq7 directory')
+    def test_zynq_7010_image_decodes_with_its_blocks_and_meets_its_clock(self):
+        from xilinx import timing as delays
+        with tempfile.TemporaryDirectory() as temp:
+            case = ROOT / 'cases' / 'zynq7-selftest'
+            _, _, report = xray.build(case / 'zynq.bit.gz', case / 'zynq.xdc', Path(temp), 'xc7z010clg400-1')
+            self.assertEqual((report['fabric'], report['unnamed_bits'], report['block_rams'], report['dsp_slices']),
+                             ('xc7z010', 0, 1, 1))
+            self.assertEqual(delays.analyse(Path(temp), {'clk': 125e6})['issues'], [])
 
     def test_removing_the_pll_keeps_the_instance_after_it(self):
         text = ('module top();\nrPLL PLL_1 (\n);\ndefparam PLL_1.ODIV_SEL = 4;\n'

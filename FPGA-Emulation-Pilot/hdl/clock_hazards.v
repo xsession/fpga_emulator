@@ -2,7 +2,8 @@
 // long path met its clock, and it holds the clock structures a timing check should name.
 //
 //   clk    the board clock: UART at 115200 baud (DIV = clock / baud)
-//   fast   clk * (FBDIV + 1) / (IDIV + 1) from the PLL (PLL = 0: fast is clk)
+//   fast   clk * (FBDIV + 1) / (IDIV + 1) from the PLL (PLL = 0: fast is clk); with XC7 defined
+//          clk * FBDIV / (IDIV * ODIV) from a PLLE2
 //          x changes every fourth edge. y is f(x) taken one edge after the change, so
 //          that path has a single period. Three edges later y is compared with f(x),
 //          which by then has had four periods. A difference counts as an error.
@@ -26,6 +27,12 @@ module clock_hazards #(parameter DIV = 234, parameter PLL = 1, parameter IDIV = 
         always @(posedge clk) if (!edges[3]) edges <= edges + 4'd1;
         assign fast = sim_fast;
         assign lock = edges[3];
+`elsif XC7
+        // 7-series: fast = clk * FBDIV / (IDIV * ODIV), the oscillator runs at clk * FBDIV / IDIV
+        wire feedback, made;
+        PLLE2_BASE #(.CLKIN1_PERIOD(10.0), .CLKFBOUT_MULT(FBDIV), .DIVCLK_DIVIDE(IDIV), .CLKOUT0_DIVIDE(ODIV)) pll (
+            .CLKIN1(clk), .CLKFBIN(feedback), .CLKFBOUT(feedback), .RST(1'b0), .PWRDWN(1'b0), .CLKOUT0(made), .LOCKED(lock));
+        BUFG buffer (.I(made), .O(fast));
 `else
         rPLL #(.FCLKIN("27"), .IDIV_SEL(IDIV), .FBDIV_SEL(FBDIV), .ODIV_SEL(ODIV), .DEVICE("GW2AR-18C")) pll (
             .CLKIN(clk), .CLKFB(1'b0), .RESET(1'b0), .RESET_P(1'b0), .FBDSEL(6'd0), .IDSEL(6'd0), .ODSEL(6'd0),

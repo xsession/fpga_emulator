@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,55 @@ BOARDS = {
              '--seed 1), fasm2frames and xc7frames2bit; packed with gzip.',
         ports={'clk': 'W5', 'rx': 'B18', 'tx': 'A18', 'led[0]': 'U16', 'led[1]': 'E19', 'led[2]': 'U19',
                'led[3]': 'V19'}),
+    'artix7-basys3-clocks': dict(
+        title='Artix-7 XC7A35T on a Basys 3: a PLL clock, a clock made by logic and two crossings, checked on the board',
+        part='XC7A35T-1CPG236', hz=100000000, div=868, design='clock_hazards', image='basys3clk.bit', pins='basys3.xdc',
+        frontend='7series-xray', frontend_part='xc7a35tcpg236-1', module='xc7_design', loader='basys3',
+        pll=(4, 5), parameters='-set FBDIV 8 -set IDIV 1 -set ODIV 10', data=bytes([0x10, 0, 1, 2, 3] * 3),
+        stable=lambda sent, index: sent & 3 < 2,
+        accept=[r'clock clb\w+ ', r'crossing clb\w+ -> clk', 'crossing pll_clkout -> clk'],
+        hardware='This image was loaded into the SRAM of the real board. Its error count stopped at the few results '
+                 'that go wrong while the PLL locks; the comparison count and the divided-clock counter depend on the '
+                 'phase of the real PLL and are not compared (tools/uart_selftest_cases.py --board).',
+        cells='a PLLE2 that makes 80 MHz from the 100 MHz board clock, a register clocked by a divided clock, a '
+              'two-register synchroniser and an eight-bit crossing without one',
+        flow='Yosys 0.71 synth_xilinx -arch xc7 (with XC7 defined), nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
+             '--seed 1), fasm2frames and xc7frames2bit, as tools/clock_sweep.py --target basys3 runs them; packed with gzip.',
+        ports={'clk': 'W5', 'rx': 'B18', 'tx': 'A18', 'led[0]': 'U16', 'led[1]': 'E19', 'led[2]': 'U19',
+               'led[3]': 'V19'}),
+    'artix7-basys3-clocks-late': dict(
+        title='Artix-7 XC7A35T on a Basys 3: the same design with its PLL clock past the longest path, late data acted out',
+        part='XC7A35T-1CPG236', hz=100000000, div=868, design='clock_hazards', image='basys3late.bit', pins='basys3.xdc',
+        frontend='7series-xray', frontend_part='xc7a35tcpg236-1', module='xc7_design', loader='basys3',
+        pll=(12, 5), parameters='-set FBDIV 12 -set IDIV 1 -set ODIV 5', data=bytes([0x10, 0, 1, 2, 3]),
+        stable=lambda sent, index: False,
+        # one real board was at 0.53 of the slow-corner figures on the single-period path
+        derate=0.53, act_out=True, growing=True,
+        accept=[r'clock clb\w+ ', r'crossing clb\w+ -> clk', 'crossing pll_clkout -> clk',
+                'setup: \\d+ endpoints of pll_clkout -> pll_clkout'],
+        hardware='This image was loaded into the SRAM of the real board, which counts wrong results at this clock as '
+                 'the emulated design does. The counts themselves differ: they depend on the delays of the one device '
+                 '(tools/uart_selftest_cases.py --board).',
+        cells='a PLLE2 that makes 240 MHz (4.17 ns) for a single-period path of 8.1 ns on the slow figures, 4.3 ns on '
+              'this board. The expected pad levels come from the decoded design with late data acted out, not from '
+              'the source, which has no delays',
+        flow='Yosys 0.71 synth_xilinx -arch xc7 (with XC7 defined), nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
+             '--seed 1), fasm2frames and xc7frames2bit, as tools/clock_sweep.py --target basys3 runs them; packed with gzip.',
+        ports={'clk': 'W5', 'rx': 'B18', 'tx': 'A18', 'led[0]': 'U16', 'led[1]': 'E19', 'led[2]': 'U19',
+               'led[3]': 'V19'}),
+    'zynq7-selftest': dict(
+        title='Zynq-7010 (XC7Z010, programmable logic only): UART self-test from the image',
+        part='XC7Z010-1CLG400', hz=125000000, div=1085, aw=10, image='zynq.bit', pins='zynq.xdc',
+        frontend='7series-xray', frontend_part='xc7z010clg400-1', module='xc7_design', accept=[],
+        hardware='Not loaded into a device: no Zynq board was at hand. The decoded image answers as the source does in '
+                 'simulation (tools/uart_selftest_cases.py --check). The pins are those of a Zybo Z7-10: the 125 MHz '
+                 'clock, two pins of Pmod JE and the four LEDs.',
+        cells='block RAM (RAMB18E1), LUT RAM, a DSP48E1 multiplier, CARRY4 adders. The processor system is not part of '
+              'the image and is not emulated',
+        flow='Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
+             '--seed 1), fasm2frames and xc7frames2bit with the zynq7 database of that package; packed with gzip.',
+        ports={'clk': 'K17', 'rx': 'V12', 'tx': 'W16', 'led[0]': 'M14', 'led[1]': 'M15', 'led[2]': 'G14',
+               'led[3]': 'D18'}),
     'tang-selftest': dict(
         title='Tang Nano 20K (GW2AR-18): UART self-test, checked on the board',
         part='GW2AR-LV18QN88C8/I7', hz=27000000, div=234, aw=10, image='tang.fs', pins='tang.cst',
@@ -244,7 +294,7 @@ def make(name, images, count):
         'hdl': ['top.sv'],
         **({'timing': {'clocks': {'clk': board['hz']}, 'accept': board.get('accept', []),
                        **({'derate': board['derate'], 'act_out': True} if board.get('act_out') else {})}}
-           if board['frontend'] == 'gowin-apicula' else {}),
+           if board['frontend'] == 'gowin-apicula' or 'accept' in board else {}),
         'bitstream': {'frontend': board['frontend'], 'image': image, 'part': board['frontend_part'],
                       'constraints': board['pins']},
         'origin': f"hdl/{source(board).name} with DIV = {board['div']}" + (f" and AW = {board['aw']}" if 'aw' in board else '')
@@ -263,7 +313,11 @@ def decoded(name, work, faults=True):
     spec = json.loads((case / 'case.json').read_text())['bitstream']
     if spec['frontend'] == '7series-xray':
         from xilinx import xray
-        return xray.build(case / spec['image'], case / spec['constraints'], work, spec['part'])[0]
+        sources = xray.build(case / spec['image'], case / spec['constraints'], work, spec['part'])[0]
+        if board.get('act_out') and faults:
+            from xilinx import timing
+            timing.act_out(work, {'clk': board['hz']}, board['derate'])
+        return sources
     from gowin import apicula
     sources = apicula.build(case / spec['image'], case / spec['constraints'], work, spec['part'])[0]
     if board.get('act_out') and faults:
@@ -314,12 +368,18 @@ def on_board(name, port, count, device):
     got = []
     with serial.Serial(port, BAUD, timeout=0.5) as link:
         link.reset_input_buffer()
-        for value in stimulus(count, board):
+        for index, value in enumerate(stimulus(count, board)):
+            if board.get('growing') and index == len(board['data']):
+                time.sleep(2)                         # between the first reading and the later ones
             link.write(bytes([value]))
             reply = link.read(1)
             got.append(reply.hex() if reply else '--')
     if board.get('act_out'):
         counted = errors(got, board, count)
+        if board.get('growing'):
+            # this PLL miscounts a little while it locks; only a count that keeps rising shows a late path
+            first = errors(got[:len(board['data'])], board, len(board['data']))
+            return counted > first, f'the board counts wrong results at this clock: {first}, then {counted}'
         return bool(counted), f'the board counts {counted} wrong results at this clock'
     want = expected(board, count)
     if 'stable' in board:
