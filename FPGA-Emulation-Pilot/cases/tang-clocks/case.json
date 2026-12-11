@@ -1,0 +1,34 @@
+{
+  "title": "Tang Nano 20K (GW2AR-18): a PLL clock, a clock made by logic and two crossings, checked on the board",
+  "part": "GW2AR-LV18QN88C8/I7",
+  "scope": "The whole placed and routed design from the image alone, with an rPLL that doubles the 27 MHz board clock, a register clocked by a divided clock, a two-register synchroniser and an eight-bit crossing without one. The vectors send 12 bytes at 115200 baud on the receive pad and check the transmit pad and the LEDs between their changes.",
+  "clock_hz": [
+    27000000,
+    54000000
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "timing": {
+    "clocks": {
+      "clk": 27000000
+    },
+    "accept": [
+      "clock R\\d+C\\d+_DFFE_\\d ",
+      "crossing R\\d+C\\d+_DFFE_\\d -> clk",
+      "crossing pll_clkout -> clk"
+    ]
+  },
+  "bitstream": {
+    "frontend": "gowin-apicula",
+    "image": "tangclk.fs.gz",
+    "part": "GW2AR-LV18QN88C8/I7",
+    "constraints": "tang.cst"
+  },
+  "origin": "hdl/clock_hazards.v with DIV = 234, built with Yosys 0.71 synth_gowin -family gw2a, nextpnr-himbaechel (OSS CAD Suite 2026-11-27, --seed 1) and gowin_pack; packed with gzip.",
+  "hardware": "This image was loaded into the SRAM of the real board. Its error count stayed at zero, as in the source; the comparison count and the divided-clock counter depend on the phase of the real PLL and are not compared (tools/uart_selftest_cases.py --board).",
+  "assumptions": [
+    "Registers and memories start at their configured value.",
+    "Pad and routing delays are zero."
+  ]
+}

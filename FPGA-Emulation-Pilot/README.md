@@ -100,6 +100,88 @@ For your own design, copy a case directory, replace the image or netlist and the
 - `tools/xc7_patch.py` writes an exclusive-or LUT and a toggle register straight from the database. The reader reads it back on both parts. An image for another device, and an IO site in a serialiser mode, are rejected.
 - A cell without a model stops the run with `Unresolved active resources` and its name. That covers ECP5 block RAM, DSP, PLLs and tristate pads, `RAMB18E1` and `RAMB36E1` in the 7-series netlist entry (the Yosys library declares them without behaviour; the image entry has its own model), and Arria 10 memories, DSP blocks and shared-arithmetic or extended-LUT cells.
 
+### Checked on real boards
+
+`hdl/uart_selftest.v` is a design made to be compared across a real board, its decoded image and its source. Every byte received at 115200 baud is folded into a 32-bit state through a memory, a LUT RAM, a 16 x 16 multiplier and an adder, and one digest byte comes back. A wrong cell changes every later reply, and the replies depend only on the bytes sent, so no timing has to agree. `hdl/uart_blocks.v` speaks the same protocol through seven memories of different shapes and three multipliers.
+
+| Case | Board | Image | Cells in the image |
+|---|---|---|---|
+| `artix7-basys3-selftest` | Digilent Basys 3, XC7A35T-1CPG236, 100 MHz | `.bit` from nextpnr-xilinx, read by `xilinx/xray.py` | Block RAM, LUT RAM, one DSP48E1, CARRY4 chains |
+| `tang-selftest` | Sipeed Tang Nano 20K, GW2AR-18 QN88, 27 MHz | `.fs` from nextpnr-himbaechel, read by `gowin/apicula.py` | One block RAM with its content, a `MULT18X18`, LUT RAM, carry cells |
+| `tang-selftest-fabric` | the same board | the same design built with `-nobram -nodsp` | 18 LUT RAMs, carry cells, LUT5 to LUT8 muxes, long wires; memory and multiplier built from LUTs |
+| `tang-blocks` | the same board | `hdl/uart_blocks.v` | Seven block RAMs: two ports at 1, 4, 9 and 18 bits, byte enables, one port in read-before-write and in write-through mode; two `MULT18X18` (one signed) and a `MULT9X9` |
+| `tang-clocks` | the same board | `hdl/clock_hazards.v` | An rPLL, a clock made by a register, a two-register synchroniser and a crossing without one (see "Clocks and timing") |
+
+Each image was loaded into the SRAM of its board with openFPGALoader (nothing was written to flash) and sent 256 bytes over the board's own USB serial port. Both boards returned all 256 digest bytes of the self-test, and the Tang those of the fabric and block images, exactly as the source does in Icarus Verilog. The decoded images return the same bytes in Icarus Verilog (64 bytes; 96 for the block image) and pass in Renode (12 bytes, checked on the transmit pad and the LEDs between their changes).
+
+```bash
+python3 tools/uart_selftest_cases.py --check 64                                  # decoded images against the source
+python3 tools/uart_selftest_cases.py tang-selftest --board /dev/ttyUSB3          # load the board's SRAM and compare
+python3 run.py --case artix7-basys3-selftest --case tang-selftest --case tang-blocks --case tang-clocks --renode /opt/renode/renode
+```
+
+The Gowin reader, `gowin/apicula.py` (frontend `gowin-apicula`), runs `gowin_unpack` from Project Apicula and then mends its netlist. Each point was found by comparing with the board:
+
+- **Clock taps.** The four spines a tap can read share one fuse pattern and the unpacker names the last. The reader takes the spine that the chip database lists for that column and joins it to its driver.
+- **Long wires.** The unpacker writes where a long wire is entered and where a row taps it, but not the wire between them nor the horizontal branch. Both are added from the segment table of the database.
+- **Select inputs with a spare fuse.** A routing multiplexer whose set fuses fit no source exactly is left unconnected by the unpacker (six `SEL7` inputs in this image). The reader takes the one source whose fuses are all set when no other fits as well, and refuses the image otherwise.
+- **Cell shapes.** Carry cells get a model with the third LUT input, the LUT RAM loses a fifth output wire, and every wire is declared before use.
+- **Block RAM.** The unpacker writes a block RAM without settings or content and leaves the pins in its two side tiles open. The settings are spread over three tiles and share fuses, so the reader tries every setting the packer can write for a block with two ports and takes the one that gives exactly the fuses in the image. The 18,432 content bits are read from the rows after the fabric. The pins come from the node table of the database. `gowin/gowin_blocks.v` holds the model: a 1,024 x 18 array with two ports of 1 to 18 bits.
+- **Multipliers.** The unpacker writes nothing for a DSP block. The reader matches the DSP fuses against what the packer sets for a `MULT9X9` or `MULT18X18` without registers and wires the cell from the database.
+- **PLL.** The unpacker writes an rPLL of this family without pins or dividers. The reader takes both from the fuses and the node table. The PLL output becomes an input port of the decoded design (`pll_clkout`), because the emulator steps a design on the edges of the clocks it is given; the lock output rises on the eighth edge of the input clock.
+
+### Clocks and timing
+
+A zero-delay run cannot show what a clock that is too fast, a missing synchroniser or a PLL outside its range do on a board. `clocking.py` looks for them in the decoded design. A case that has a `timing` entry in its `case.json` fails when an issue turns up that the case does not accept, before or after its vectors pass.
+
+| Check | What is reported |
+|---|---|
+| Clocks | The root of every register clock: a pad, a PLL output or plain logic. Per clock: registers, delay from the root, the spread of that delay and how many registers get the clock over general routing instead of the clock network. A clock made by logic and a clock without a frequency are issues. |
+| Setup | The longest path between registers of each clock, on the slow figures of the delay tables, against the period. Every endpoint that needs more is counted and the first five are named. |
+| Hold | The shortest path, on the fast figures, against the spread of the clock edge. |
+| Crossings | Registers that sample a signal from another clock. A crossing passes when its first register feeds one more register of the same clock and nothing else. |
+| Feedback | Combinational loops. |
+| PLL | The output frequency from the dividers in the image, against the frequency the case states for clock B, and the phase detector, VCO and output frequencies against the limits in Project Apicula's PLL table. |
+
+```json
+"clock_hz": [27000000, 54000000],
+"timing": {"clocks": {"clk": 27000000}, "accept": ["crossing pll_clkout -> clk"]}
+```
+
+`clocks` names the pads that are clocks. The frequency of a PLL output follows from its input; clock B of the case drives it in the emulator, so the two must agree. Each `accept` entry is a regular expression for the start of an issue the design holds on purpose. `related` may list groups of clocks whose crossings are to be timed instead of checked for a synchroniser.
+
+`gowin/timing.py` builds the delay graph for an image read by `gowin/apicula.py`. The decoded netlist keeps every routing switch as one assignment, so each gets the delay of the wire class it drives, and every cell gets its arcs from the delay tables of the chip database for the speed grade of the part (`C8/I7_LV` on the Tang Nano 20K). Three things keep the graph true to the design: a LUT input that its truth table ignores carries no path, a carry does not pass a chain head whose propagate table is constant, and registers that nothing depends on (the spare ones of every touched slice) are left out.
+
+The same placed designs, as nextpnr-himbaechel reports them and as read back from the image alone:
+
+| Image | nextpnr | From the image | Note |
+|---|---|---|---|
+| `tang-selftest-fabric` | 73.9 MHz | 82.0 MHz | The routing on nextpnr's longest path sums to 6.26 ns here and 6.60 ns there. |
+| `tang-blocks` | 139.1 MHz | 92.1 MHz | The longest path here runs through a multiplier without registers (3.6 ns in the table); nextpnr's longest path does not pass one. |
+| `tang-selftest` | 170.7 MHz | 101.3 MHz | The same. |
+
+`hdl/clock_hazards.v` is the test design. Its PLL clock drives a path that has one period, and the result is compared three periods later with the same logic settled; a difference counts as an error that the UART reports. It also holds a clock made by a register, a two-register synchroniser and a byte that crosses without one. In `tang-clocks` the PLL doubles the board clock. Renode runs it with the PLL output as clock B at 54 MHz, the four issues the design holds on purpose are accepted, and the real board reports no error.
+
+`tools/clock_sweep.py` builds the design for one PLL setting after another, checks each decoded image and asks the real board for its error count:
+
+```bash
+python3 tools/clock_sweep.py --work build/sweep 1,0,16 3,0,8 16,2,4 --board /dev/ttyUSB3   # FBDIV,IDIV,ODIV; SRAM only
+```
+
+| PLL clock | Slack from the image | Endpoints short of setup | Errors on the board (16-bit counter, read twice one second apart) |
+|---|---|---|---|
+| 54 MHz | +9.06 ns | 0 | 0, 0 |
+| 81 MHz | +2.89 ns | 0 | 0, 0 |
+| 108 MHz | -0.20 ns | 5 | 0, 0 |
+| 135 MHz | -2.05 ns | 16 | 0, 0 |
+| 144 MHz | -2.52 ns | 16 | 0, 0 |
+| 148.5 MHz | -2.73 ns | 17 | 0, 0 |
+| 153 MHz | -2.92 ns | 18 | 6, 12 |
+| 162 MHz | -3.29 ns | 33 | 6,674, 20,164 |
+| 189 MHz, 216 MHz | -4.17 ns, -4.83 ns | 46, 48 | counter full |
+
+The placement is the same in every row, and its longest path is 9.46 ns on the slow figures, so the check stops guaranteeing the design above 105.7 MHz. This board, on a desk at room temperature, first miscounts between 148.5 and 153 MHz: its path takes about 6.6 ns, 0.7 of the table figure. The check errs on the safe side, as a slow-corner figure should; it names the right path and the right kind of failure, and it does not predict the frequency at which one given device fails. The packer refuses a PLL whose VCO is out of range, so that issue was only exercised with altered dividers in the unit tests.
+
 ### What is not established
 
 - **7-series designs routed by Vivado.** The placed designs come from nextpnr-xilinx, which uses the same Project X-Ray database as the reader. The only Vivado-made image is the empty harness. Agreement with nextpnr shows the reader follows the database, and the database was built from Vivado output, but no Vivado-routed logic has been run and nothing was loaded into a device. An input pad is taken as true when `ZINV_D` is set and inverted otherwise. Latches and inverted clocks were not exercised.
@@ -108,6 +190,13 @@ For your own design, copy a case directory, replace the image or netlist and the
 - **PLL and MMCM in the emulator.** Renode steps the design on the edges of its input clocks, so the reader writes a PLL output only when it is the input clock or an even division of it with no phase shift, and takes lock as the eighth input edge. Any other output stops the import with its ratio. `xray.build(..., timed=True)` writes an `xc7_clock_synth` instance instead, for simulators that keep time. The reset polarity bit is read as nextpnr-xilinx writes it, which is the reverse of what its database name suggests; this was not confirmed on a device.
 - **The block models.** They follow the published primitive descriptions, not vendor simulation sources. Write collisions between block RAM ports, timing and the PLL loop are not modelled.
 - **Spartan-6 hard blocks from a bitstream.** `xilinx/spartan6.py` reads the fabric of any image for a device without transceivers: logic, carry, registers, pads and the global clock path. It stops with the name of the block when an output depends on block RAM, DSP48A1, DCM, PLL, an input register, IODELAY or SERDES. LUT memories and shift registers are written after the 7-series layout and marked `unverified` in the report, because no vendor tool was at hand to make a reference. It was checked on two public XC6SLX9 images only; other devices of the family use the same code but no image of them was tried. Compressed and encrypted images are not read.
+- **Gowin hard blocks beyond the tested shapes.** Block RAM: 36-bit words, ROM and the split read and write port are refused; the output register, the reset pins, two ports on different clocks and a write on both ports to one word were not in any test design. DSP: anything but a multiplier without registers is refused by name (input, pipeline and output registers, adders, accumulators, `MULT36X36`, cascades). PLL: only `CLKOUT` with fixed dividers and internal feedback; the phase-shifted and divided outputs, dynamic dividers and bypass are refused. The oscillator, pad registers, serialisers and clock dividers are refused. Only the GW2AR-18 QN88 and GW1NR-9 QN88P pin tables are listed, and only the first has been run.
+- **Gowin images from the vendor tool.** All Tang images were placed by nextpnr-himbaechel, which uses the same database as the reader. Registers that the unused half of a touched slice holds are kept with a tied clock. Pads without a name read low.
+- **Timing of other families.** Only images read by `gowin/apicula.py` get a delay graph. 7-series, Spartan-6, ECP5, iCE40 and Arria 10 designs are run without any clock or timing check.
+- **The delay figures.** They are the table values of the chip database, without fan-out loading and with pad delays of zero. Switch classes the tables do not list (into cell pins, carry and long wires) are taken as the shortest fabric switch. One board at room temperature was compared; it is faster than the tables, as the sweep shows, and by how much will differ from device to device.
+- **What a failed check does to the run.** Nothing: the emulator still clocks ideal registers, so a design that misses setup computes right values in Renode and the case fails on the report alone. Late data is not acted out.
+- **Clock relations.** A PLL output and its input are taken as unrelated unless the case lists them in `related`, and then the phase the PLL adds is not modelled. A path that has several periods by design is timed against one. A crossing of a value that stands still while it is read (the snapshot of `clock_hazards.v`) is flagged like any other. PLL lock takes eight input edges here, not its real time, and a PLL outside its range still locks.
+- **Pad levels.** The board runs say nothing about pad voltages or drive.
 - **Vivado, ISE and Quartus output.** The test netlists were built with Yosys in the vendor's cell names. No netlist written by Vivado, ISE or Quartus has been run.
 - **The Arria 10 atoms.** The models follow the open ALM description that Yosys keeps for Cyclone V. They were not compared with the Quartus simulation library. A real post-fit netlist may also leave cell inputs open and rely on the library's defaults; pass the Quartus library with `--library` in that case.
 - **ECP5 beyond the probe.** One device (LFE5U-25F) and one design were tried. Open routing inputs are taken as high, and clock buffers on the global network as enabled.
@@ -119,6 +208,8 @@ For your own design, copy a case directory, replace the image or netlist and the
 | `tang-blink` | 27 MHz | Clock mapped to QN88 pin 4 | Lane 0 gives the raw level of pin 15. Low lights LED0. |
 | `tang-lut` | 27 MHz board clock | Four combinational inputs on QN88 pins 42, 48, 87 and 88 | Raw pin 15 for each of the 16 input values |
 | `tang-ff` | 27 MHz board clock | External clock on pin 42, data on 48, control on 87 and enable on 88 | Q on pin 15, with known-state and data-pad probes |
+| `artix7-basys3-selftest`, `tang-selftest`, `tang-selftest-fabric`, `tang-blocks` | 100 MHz and 27 MHz | UART receive pad on input lane 0 | Transmit pad on lane 0, four LED pads on lanes 1 to 4 |
+| `tang-clocks` | 27 MHz | Clock B at 54 MHz is the PLL output. UART receive pad on input lane 0 | Transmit pad on lane 0, the PLL lock on lane 4 |
 | `spartan-chaser`, `spartan6-chaser-image` | 32 MHz | Clock P94 and active-low reset on input lane 0 | Eight active-high LEDs |
 | `mandelbrot-palettes` | 200 MHz | Eight address bits and a four-bit bank selector supplied at the palette subsystem | Twelve RGB bits from a selected synchronous read port |
 | `dual-clock` | 27 MHz | Clock B runs at 15 MHz. Input bit 0 enables counting and bit 1 enables the low output byte. | Counter and its value sampled by clock B |

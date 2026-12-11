@@ -14,7 +14,7 @@ import sys
 import struct
 import tempfile
 from spartan6 import mandelbrot_image
-from gowin import ff_probe, frames, lut_probe
+from gowin import apicula, ff_probe, frames, lut_probe
 from lattice import icestorm, trellis
 from xilinx import spartan6 as s6_combine, xray
 import netlist_entry
@@ -137,6 +137,10 @@ def import_bitstream(case, spec, image, output):
         inputs = [constraints, Path(importer.__file__), Path(frames.__file__), *maps,
                   *(p.with_name('routed.json') for p in maps)]
         recovered, memories, report = importer.build(source_image, maps, constraints, output)
+    elif spec['frontend'] == apicula.FRONTEND:
+        constraints = case / spec['constraints']
+        inputs = [constraints, Path(apicula.__file__)]
+        recovered, memories, report = apicula.build(source_image, constraints, output, spec['part'])
     elif spec['frontend'] == icestorm.FRONTEND:
         constraints = case / spec['constraints']
         inputs = [constraints, Path(icestorm.__file__)]
@@ -181,6 +185,24 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
         inputs.extend(memories)
     elif image:
         raise ValueError(f'{case.name} has no bitstream frontend for --image')
+    # Clock and timing checks on the decoded image: an issue the case does not accept fails it.
+    checked = None
+    wanted = manifest.get('timing')
+    if wanted is not None:
+        if spec is None or spec['frontend'] != apicula.FRONTEND:
+            raise ValueError(f'{case.name}: timing checks need an image read by the {apicula.FRONTEND} frontend')
+        from gowin import timing as gowin_timing
+        clocks = {name: float(hz) for name, hz in wanted['clocks'].items()}
+        made = imported.get('clock_synthesisers', [])
+        if len(made) == 1 and hz_b:
+            clocks.setdefault(made[0]['port'], float(hz_b))      # clock B is wired to the PLL output
+        derate = float(wanted.get('derate', 1.0))
+        checked = gowin_timing.analyse(output, clocks, wanted.get('related', ()), derate)
+        accept = wanted.get('accept', [])
+        checked['unaccepted'] = [issue for issue in checked['issues'] if not any(re.match(text, issue) for text in accept)]
+        if wanted.get('act_out'):
+            # inputs that miss setup read old data in the run, as far as their long paths matter
+            checked['acted_out'] = gowin_timing.act_out(output, clocks, derate)
     netlist = manifest.get('netlist')
     if netlist is not None:
         extra, imported = netlist_entry.build(netlist['frontend'], case / netlist['file'], list(libraries),
@@ -258,6 +280,9 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
                   sha256={file_key(p): digest(p) for p in files}, samples=checks, passed=all(r['passed'] for r in checks))
     if imported:
         result['netlist' if netlist is not None else 'bitstream'] = imported
+    if checked is not None:
+        result['timing'] = checked
+        result['passed'] = result['passed'] and not checked['unaccepted']
     if capture:
         try:
             result['capture'] = check_trace(output / 'trace.bin', capture)
@@ -270,8 +295,13 @@ def run_case(case, output, verilator, renode, timeout, image=None, vector_file=N
     if not result['passed']:
         if capture and not result['capture']['passed']:
             raise ValueError(f"{result['capture']['error']}. See {output / 'result.json'}")
+        if checked is not None and checked['unaccepted']:
+            raise ValueError(f"{case.name}: {len(checked['unaccepted'])} clock or timing issues the case does not accept, "
+                             f"first: {checked['unaccepted'][0]}. See {output / 'result.json'}")
         first = next(r for r in checks if not r['passed'])
         raise ValueError(f"{case.name} diverged at {first['label']} ({first['time_ns']} ns). See {output / 'result.json'}")
+    if checked is not None:
+        print(f"{case.name}: clock and timing checks passed, {len(checked['issues'])} accepted issues", flush=True)
     print(f'{case.name}: {len(checks)} Renode samples passed', flush=True)
     return dict(case=case.name, samples=len(checks), trace_samples=capture[2] if capture else 0, passed=True)
 

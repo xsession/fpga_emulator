@@ -1,0 +1,24 @@
+{
+  "title": "Artix-7 XC7A35T on a Basys 3: UART self-test, checked on the board",
+  "part": "XC7A35T-1CPG236",
+  "scope": "The whole placed and routed design from the image alone, with block RAM (RAMB18E1), LUT RAM, a DSP48E1 multiplier, CARRY4 adders. The vectors send 12 bytes at 115200 baud on the receive pad and check the transmit pad and the LEDs between their changes.",
+  "clock_hz": [
+    100000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "bitstream": {
+    "frontend": "7series-xray",
+    "image": "basys3.bit.gz",
+    "part": "xc7a35tcpg236-1",
+    "constraints": "basys3.xdc"
+  },
+  "origin": "hdl/uart_selftest.v with DIV = 868 and AW = 10, built with Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, --seed 1), fasm2frames and xc7frames2bit; packed with gzip.",
+  "hardware": "This image was loaded into the SRAM of the real board and answered 256 bytes exactly as the source does in simulation (tools/uart_selftest_cases.py --board).",
+  "assumptions": [
+    "Registers and memories start at their configured value.",
+    "Pad and routing delays are zero."
+  ]
+}

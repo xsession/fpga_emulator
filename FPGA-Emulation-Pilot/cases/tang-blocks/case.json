@@ -1,0 +1,30 @@
+{
+  "title": "Tang Nano 20K (GW2AR-18): block RAM shapes and DSP multipliers, checked on the board",
+  "part": "GW2AR-LV18QN88C8/I7",
+  "scope": "The whole placed and routed design from the image alone, with seven block RAMs (two ports at 1, 4, 9 and 18 bits, with byte enables, and one port in read-before-write and write-through mode), two MULT18X18 (one signed) and a MULT9X9. The vectors send 12 bytes at 115200 baud on the receive pad and check the transmit pad and the LEDs between their changes.",
+  "clock_hz": [
+    27000000,
+    0
+  ],
+  "hdl": [
+    "top.sv"
+  ],
+  "timing": {
+    "clocks": {
+      "clk": 27000000
+    },
+    "accept": []
+  },
+  "bitstream": {
+    "frontend": "gowin-apicula",
+    "image": "tangblk.fs.gz",
+    "part": "GW2AR-LV18QN88C8/I7",
+    "constraints": "tang.cst"
+  },
+  "origin": "hdl/uart_blocks.v with DIV = 234, built with Yosys 0.71 synth_gowin -family gw2a, nextpnr-himbaechel (OSS CAD Suite 2026-11-27, --seed 1) and gowin_pack; packed with gzip.",
+  "hardware": "This image was loaded into the SRAM of the real board and answered 256 bytes exactly as the source does in simulation (tools/uart_selftest_cases.py --board).",
+  "assumptions": [
+    "Registers and memories start at their configured value.",
+    "Pad and routing delays are zero."
+  ]
+}

@@ -10,7 +10,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import clocking
 import netlist_entry
+from gowin import apicula, timing as gowin_timing
 from lattice import icestorm, trellis
 from tools import family_probe, xc7_block_cases, xc7_patch
 from xilinx import spartan6 as combine, xray
@@ -19,6 +21,7 @@ FIXTURES = ROOT / 'tests/fixtures'
 TRELLIS = shutil.which('ecpunpack')
 ICESTORM = shutil.which('iceunpack') and shutil.which('icebox_vlog')
 YOSYS = shutil.which('yosys-config')
+APICULA = shutil.which('gowin_unpack') and shutil.which('tabbypy3') and YOSYS
 XRAY = (Path(os.environ.get('XRAY_DB', '')) / 'artix7/xc7a50t/tilegrid.json').is_file() and \
     (Path(os.environ['XRAY_DB']) / 'spartan7/xc7s50/tilegrid.json').is_file()
 COMBINE = (Path(os.environ.get('PRJCOMBINE_SPARTAN6', '')) / 'spartan6.txt').is_file() or \
@@ -122,6 +125,241 @@ class Ice40Tests(unittest.TestCase):
                 icestorm.build(case / 'probe.bin', case / 'pins.pcf', Path(work), '8k')
             with self.assertRaisesRegex(ValueError, 'Unsupported image'):
                 icestorm.build(case / 'pins.pcf', case / 'pins.pcf', Path(work))
+
+
+class GowinNetlistRepairTests(unittest.TestCase):
+    def test_pad_names_follow_the_edges(self):
+        self.assertEqual(apicula.pad_wire('IOL7A', 55, 56), ('R7C1', 'A'))
+        self.assertEqual(apicula.pad_wire('IOR25B', 55, 56), ('R25C56', 'B'))
+        self.assertEqual(apicula.pad_wire('IOT44B', 55, 56), ('R1C44', 'B'))
+        self.assertEqual(apicula.pad_wire('IOB12A', 55, 56), ('R55C12', 'A'))
+
+    def test_constraints_give_port_and_pin(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'pins.cst'
+            path.write_text('IO_LOC "clk" 4;\nIO_PORT "clk" IO_TYPE=LVCMOS33;\n  IO_LOC "led[0]" 15;\n')
+            self.assertEqual(apicula.read_constraints(path), {'clk': '4', 'led[0]': '15'})
+
+    def test_clock_tap_takes_the_spine_that_passes_its_column(self):
+        spines = {'SPINE9': ['R11C11_SPINE9', 'R28C27_SPINE9'], 'SPINE11': ['R11C13_SPINE11', 'R28C27_SPINE11']}
+        text = ('`define R28C27_SPINE9 R11C11_SPINE9\nassign `R28C27_SPINE9 = R28C1_CLK0;\n'
+                'assign R11C11_GT00 = R11C11_SPINE11;\nassign R11C13_GT00 = R11C13_SPINE11;\n')
+        fixed = apicula.clock_taps(text, spines)
+        self.assertIn('assign R11C11_GT00 = R11C11_SPINE9;', fixed)
+        self.assertIn("assign R11C13_GT00 = 1'b0;", fixed)   # nothing drives that spine
+
+    def test_clock_tap_without_one_spine_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'R5C5_GT00.*0 spines'):
+            apicula.clock_taps('assign R5C5_GT00 = R5C5_SPINE11;\n', {'SPINE9': ['R11C11_SPINE9']})
+
+    def test_long_wire_joins_entry_tap_and_branch(self):
+        # column 8 (index 7), wire 4: entered at the bottom, tapped in row 6, read two columns away
+        segment = [7, 4, 6, 9, 0, 18, 0, 'LT13', 18, 'LT30']
+        text = ('module top();\nassign R19C8_LT30 = R19C8_B7;\nassign R6C8_LBO1 = R6C8_LT04;\n'
+                'assign R6C10_X05 = R6C10_LB41;\nendmodule\n')
+        joined = apicula.long_wires(text, [segment])
+        self.assertIn('assign R6C8_LT04 = R19C8_LT30;', joined)
+        self.assertIn('assign R6C10_LB41 = R6C8_LBO1;', joined)
+        self.assertNotIn('R7C8_LT04', joined)                 # rows without a tap get nothing
+
+    def test_long_wire_entered_at_both_ends_is_refused(self):
+        segment = [7, 4, 6, 9, 0, 18, 0, 'LT13', 18, 'LT30']
+        text = 'module top();\nassign R19C8_LT30 = R19C8_B7;\nassign R1C8_LT13 = R1C8_A7;\nendmodule\n'
+        with self.assertRaisesRegex(ValueError, 'both ends'):
+            apicula.long_wires(text, [segment])
+
+
+@unittest.skipUnless(APICULA, 'Project Apicula and Yosys are not on PATH')
+class GowinImageTests(unittest.TestCase):
+    CASE = ROOT / 'cases/tang-selftest-fabric'
+
+    def test_selftest_image_decodes_with_its_pads_clock_and_repairs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sources, _, report = apicula.build(self.CASE / 'tangfab.fs.gz', self.CASE / 'tang.cst', Path(temp),
+                                               'GW2AR-LV18QN88C8/I7')
+            text = sources[0].read_text()
+        self.assertEqual((report['pads_named'], report['lut_memories'], report['routing_repairs']), (7, 18, 6))
+        self.assertGreater(report['carry_cells'], 100)
+        self.assertIn('.R7C1_IA(clk)', text)
+        self.assertIn('.R1C50_OA(tx)', text)
+        self.assertNotRegex(text, r'GT[01]0 = R\d+C\d+_SPINE(3|11|19|27);')
+        self.assertNotIn('_F4, ', text)
+
+    def test_block_rams_and_multipliers_are_rebuilt_from_the_fuses(self):
+        case = ROOT / 'cases/tang-blocks'
+        with tempfile.TemporaryDirectory() as temp:
+            sources, _, report = apicula.build(case / 'tangblk.fs.gz', case / 'tang.cst', Path(temp), 'GW2AR-LV18QN88C8/I7')
+            text = sources[0].read_text()
+        self.assertEqual(sources[-1], apicula.BLOCKS)
+        self.assertEqual((report['block_rams'], report['multipliers'], report['block_pins_left_open']), (7, 3, 0))
+        shapes = sorted(re.findall(r"gw_bsram #\(\.WIDTH_A\((\d+)\), \.REG_A\(0\), \.MODE_A\((\d)\), "
+                                   r"\.BYTES_A\(2'b00\), \.CS_A\(3'b000\), \.WIDTH_B\((\d+)\), \.REG_B\(0\), "
+                                   r"\.MODE_B\((\d)\), \.BYTES_B\(2'b(\d\d)\)", text))
+        self.assertEqual(shapes, sorted([('1', '1', '1', '1', '00'), ('4', '1', '4', '1', '00'), ('9', '1', '9', '1', '00'),
+                                         ('18', '2', '18', '0', '00'), ('18', '1', '18', '1', '00'),
+                                         ('18', '1', '18', '1', '11'), ('18', '1', '18', '1', '11')]))
+        self.assertEqual(sorted(re.findall(r'gw_mult #\(\.WIDTH\((\d+)\)\)', text)), ['18', '18', '9'])
+        self.assertNotRegex(text, r'^BSRAM ')
+
+    def test_block_ram_content_is_read_from_the_image(self):
+        case = ROOT / 'cases/tang-selftest'
+        with tempfile.TemporaryDirectory() as temp:
+            sources, _, report = apicula.build(case / 'tang.fs.gz', case / 'tang.cst', Path(temp), 'GW2AR-LV18QN88C8/I7')
+            content = int(re.search(r"\.INIT\(20480'h(\w+)\)", sources[0].read_text())[1], 16)
+        self.assertEqual((report['block_rams'], report['multipliers']), (1, 1))
+        # hdl/uart_selftest.v fills word i with (i * 16'h9E37) ^ 16'h5A5A
+        for word in (0, 1, 2, 511, 1023):
+            self.assertEqual(content >> 20 * word & 0xffff, (word * 0x9E37 ^ 0x5A5A) & 0xffff, word)
+
+    def test_unknown_part_and_pin_are_named(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, 'No Gowin pin table entry for GW9'):
+                apicula.build(self.CASE / 'tangfab.fs.gz', self.CASE / 'tang.cst', Path(temp), 'GW9')
+            pins = Path(temp) / 'bad.cst'
+            pins.write_text('IO_LOC "clk" 999;\n')
+            with self.assertRaisesRegex(ValueError, 'no pin 999'):
+                apicula.build(self.CASE / 'tangfab.fs.gz', pins, Path(temp), 'GW2AR-LV18QN88C8/I7')
+
+
+class ClockingTests(unittest.TestCase):
+    """Two registers on one clock and a path between them, then the variations."""
+
+    def chain(self, logic=5.0, skew=0.0):
+        net = clocking.Graph()
+        net.buffers = {'clock tree', 'route'}
+        net.pads['pad'] = 'clk'
+        net.outputs['out'] = 'out'
+        net.arc('pad', 'c1', 1.0, 'clock tree')
+        net.arc('pad', 'c2', 1.0 + skew, 'clock tree')
+        net.arc('q1', 'd2', logic, 'lut')
+        net.arc('q2', 'out', 0.0, 'pad')
+        net.register('first', 'c1', [('d1', 0.1, 0.05)], [('q1', 0.3)])
+        net.register('second', 'c2', [('d2', 0.1, 0.05)], [('q2', 0.3)])
+        net.arc('in', 'd1', 0.0, 'lut')
+        return net
+
+    def test_longest_path_against_the_period(self):
+        report = clocking.analyse(self.chain(), {'clk': 100e6})
+        path, = report['setup']
+        self.assertEqual((path['longest_ns'], path['slack_ns'], path['failing_endpoints']), (5.4, 4.6, 0))
+        self.assertEqual(report['issues'], [])
+        report = clocking.analyse(self.chain(), {'clk': 250e6})
+        self.assertEqual(report['setup'][0]['failing'], ['second'])
+        self.assertRegex(report['issues'][0], r'setup: 1 endpoints of clk -> clk need up to 5.40 ns but the period is 4.00')
+
+    def test_late_capture_clock_helps_setup_and_hurts_hold(self):
+        report = clocking.analyse(self.chain(logic=0.2, skew=0.6), {'clk': 100e6})
+        self.assertEqual(report['clocks'][0]['skew_ns'], 0.6)
+        self.assertEqual(report['hold'][0]['shortest_margin_ns'], -0.15)       # 0.3 + 0.2 - 0.05 - 0.6
+        self.assertRegex(report['issues'][0], 'hold: 1 endpoints')
+
+    def test_clock_without_frequency_and_clock_made_by_logic(self):
+        net = self.chain()
+        net.arcs['c2'] = [('q1', 0.5, 'route')]
+        report = clocking.analyse(net, {})
+        self.assertEqual([(clock['name'], clock['source']) for clock in report['clocks']],
+                         [('clk', 'pad'), ('first', 'logic')])
+        self.assertTrue(any('first is made by logic' in issue for issue in report['issues']))
+        self.assertTrue(any(issue.startswith('clock clk (1 registers) has no frequency') for issue in report['issues']))
+
+    def test_clock_on_general_routing_is_named(self):
+        net = self.chain()
+        net.arcs['c2'] = [('pad', 1.4, 'route')]
+        report = clocking.analyse(net, {'clk': 1e6})
+        self.assertEqual(report['clocks'][0]['off_clock_network'], 1)
+        self.assertIn('clock clk reaches 1 of 2 registers over general routing', report['issues'])
+
+    def crossing(self, stages):
+        net = clocking.Graph()
+        net.buffers = {'buffer'}
+        net.pads.update(pad_a='a', pad_b='b')
+        net.outputs['out'] = 'out'
+        net.register('source', 'pad_a', [], [('qa', 0.3)])
+        wire = 'qa'
+        for stage in range(stages):
+            net.register(f'stage{stage}', 'pad_b', [(wire, 0.1, 0.05)], [(f'q{stage}', 0.3)])
+            wire = f'q{stage}'
+        net.arc(wire, 'mix', 0.4, 'lut')
+        net.arc('other', 'mix', 0.4, 'lut')
+        net.arc('mix', 'out', 0.0, 'pad')
+        return net
+
+    def test_crossing_needs_a_second_register_before_logic(self):
+        bare, = clocking.analyse(self.crossing(1), {'a': 1e6, 'b': 1e6})['crossings']
+        self.assertEqual((bare['registers'], bare['without_second_register'], bare['examples']), (1, 1, ['stage0']))
+        safe, = clocking.analyse(self.crossing(2), {'a': 1e6, 'b': 1e6})['crossings']
+        self.assertEqual((safe['registers'], safe['without_second_register']), (1, 0))
+
+    def test_related_clocks_are_timed_instead(self):
+        report = clocking.analyse(self.crossing(1), {'a': 1e6, 'b': 1e6}, related=[('a', 'b')])
+        self.assertEqual(report['crossings'], [])
+        self.assertEqual([(path['launch'], path['capture']) for path in report['setup']], [('a', 'b')])
+
+    def test_registers_nothing_depends_on_are_left_out(self):
+        net = self.chain()
+        net.register('spare', 'c1', [('q2', 0.1, 0.05)], [('nowhere', 0.3)])
+        self.assertEqual(clocking.analyse(net, {'clk': 1e6})['clocks'][0]['registers'], 2)
+
+    def test_combinational_feedback_is_reported(self):
+        net = self.chain()
+        net.arc('d2', 'back', 0.1, 'lut')
+        net.arc('back', 'd2', 0.1, 'lut')
+        self.assertTrue(clocking.analyse(net, {'clk': 1e6})['loops'])
+
+
+@unittest.skipUnless(shutil.which('gowin_unpack') and shutil.which('tabbypy3') and shutil.which('yosys-config'),
+                     'Project Apicula or Yosys is not on PATH')
+class GowinClockTests(unittest.TestCase):
+    CASE = ROOT / 'cases/tang-clocks'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.work = tempfile.TemporaryDirectory()
+        cls.folder = Path(cls.work.name)
+        _, _, cls.report = apicula.build(cls.CASE / 'tangclk.fs.gz', cls.CASE / 'tang.cst', cls.folder, 'GW2AR-LV18QN88C8/I7')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.work.cleanup()
+
+    def test_pll_is_read_and_becomes_a_clock_port(self):
+        synth, = self.report['clock_synthesisers']
+        self.assertEqual((synth['kind'], synth['port'], synth['multiply'], synth['divide'], synth['vco_multiply']),
+                         ('rPLL', 'pll_clkout', 2, 1, 16))
+        text = (self.folder / 'gowin_design.v').read_text()
+        self.assertIn('module gowin_design (clk, rx, tx, \\led[0] , \\led[1] , \\led[2] , \\led[3] , pll_clkout);', text)
+        self.assertRegex(text, r'assign R\d+C\d+_F4 = pll_clkout;')
+        self.assertNotRegex(text, r'^rPLL ')
+
+    def test_clocks_paths_and_crossings_of_the_design(self):
+        report = gowin_timing.analyse(self.folder, {'clk': 27e6})
+        clocks = {clock['name']: clock for clock in report['clocks']}
+        self.assertEqual((clocks['pll_clkout']['hz'], clocks['pll_clkout']['source']), (54e6, 'synthesiser'))
+        made, = [clock for clock in report['clocks'] if clock['source'] == 'logic']
+        self.assertEqual((made['registers'], made['off_clock_network']), (3, 3))
+        self.assertEqual(report['synthesisers'][0]['vco_mhz'], 864.0)
+        crossings = {(item['launch'], item['capture']): (item['registers'], item['without_second_register'])
+                     for item in report['crossings']}
+        self.assertEqual(crossings[('clk', 'pll_clkout')], (1, 0))          # the request, through two registers
+        self.assertEqual(crossings[('pll_clkout', 'clk')], (8, 8))          # the snapshot byte, read directly
+        fast, = [path for path in report['setup'] if path['launch'] == path['capture'] == 'pll_clkout']
+        self.assertEqual(fast['failing_endpoints'], 0)
+        self.assertTrue(8.0 < fast['longest_ns'] < 11.0)
+        self.assertFalse([issue for issue in report['issues'] if issue.startswith(('setup', 'hold', 'PLL'))])
+
+    def test_faster_clock_than_the_path_allows_is_an_issue(self):
+        import json as _json
+        timing = _json.loads((self.folder / 'gowin_timing.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            for name in ('gowin_design.v', 'gowin_timing.json'):
+                shutil.copyfile(self.folder / name, Path(temp) / name)
+            timing['synthesisers'][0].update(multiply=5, vco_multiply=2)       # 135 MHz from a VCO at 270 MHz
+            (Path(temp) / 'gowin_timing.json').write_text(_json.dumps(timing))
+            issues = gowin_timing.analyse(Path(temp), {'clk': 27e6, 'pll_clkout': 108e6})['issues']
+        self.assertTrue(any(issue.startswith('PLL at R46C1 makes 135 MHz on pll_clkout but the case states 108 MHz')
+                            for issue in issues))
+        self.assertTrue(any('vco at 270 MHz is outside 500 to 1250 MHz' in issue for issue in issues))
+        self.assertTrue(any(issue.startswith('setup: ') and 'pll_clkout -> pll_clkout' in issue for issue in issues))
 
 
 class NetlistTests(unittest.TestCase):
