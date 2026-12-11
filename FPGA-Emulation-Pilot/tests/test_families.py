@@ -148,6 +148,13 @@ class GowinNetlistRepairTests(unittest.TestCase):
         self.assertIn('assign R11C11_GT00 = R11C11_SPINE9;', fixed)
         self.assertIn("assign R11C13_GT00 = 1'b0;", fixed)   # nothing drives that spine
 
+    def test_removing_the_pll_keeps_the_instance_after_it(self):
+        text = ('module top();\nrPLL PLL_1 (\n);\ndefparam PLL_1.ODIV_SEL = 4;\n'
+                'OBUF R47C1_OBUF_A (\n.I(R47C1_A0),\n.O(R47C1_OA)\n);\nendmodule\n')
+        fixed, found = apicula.clock_synthesisers(text, [])
+        self.assertNotIn('PLL_1', fixed)
+        self.assertIn('OBUF R47C1_OBUF_A (\n.I(R47C1_A0),\n.O(R47C1_OA)\n);', fixed)
+
     def test_clock_tap_without_one_spine_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'R5C5_GT00.*0 spines'):
             apicula.clock_taps('assign R5C5_GT00 = R5C5_SPINE11;\n', {'SPINE9': ['R11C11_SPINE9']})

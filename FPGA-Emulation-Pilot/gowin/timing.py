@@ -162,7 +162,7 @@ def synthesised(net, timing, clocks):
 def analyse(folder, clocks, related=(), derate=1.0):
     """Clock and timing report for the image that apicula.build wrote into `folder`.
 
-    `derate` multiplies the table delays: 1.0 is the slow corner, about 0.7 was one board on a desk."""
+    `derate` multiplies the table delays: 1.0 is the slow corner, about 0.97 was one board on a desk."""
     timing = json.loads((folder / 'gowin_timing.json').read_text())
     verilog = (folder / 'gowin_design.v').read_text()
     net = graph(verilog, timing, derate=derate)

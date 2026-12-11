@@ -1,7 +1,7 @@
 {
   "title": "Tang Nano 20K (GW2AR-18): the same design with its PLL clock past the longest path, late data acted out",
   "part": "GW2AR-LV18QN88C8/I7",
-  "scope": "The whole placed and routed design from the image alone, with an rPLL that makes 162 MHz for a path of 9.5 ns in the delay tables. The expected pad levels come from the decoded design with late data acted out, not from the source, which has no delays. The vectors send 5 bytes at 115200 baud on the receive pad and check the transmit pad and the LEDs between their changes.",
+  "scope": "The whole placed and routed design from the image alone, with an rPLL that makes 162 MHz (6.17 ns) for a single-period path of 6.8 ns in the delay tables. The expected pad levels come from the decoded design with late data acted out, not from the source, which has no delays. The vectors send 5 bytes at 115200 baud on the receive pad and check the transmit pad and the LEDs between their changes.",
   "clock_hz": [
     27000000,
     162000000
@@ -19,7 +19,7 @@
       "crossing pll_clkout -> clk",
       "setup: \\d+ endpoints of pll_clkout -> pll_clkout"
     ],
-    "derate": 0.7,
+    "derate": 0.97,
     "act_out": true
   },
   "bitstream": {

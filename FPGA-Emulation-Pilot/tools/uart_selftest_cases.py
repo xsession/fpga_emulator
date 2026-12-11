@@ -75,14 +75,14 @@ BOARDS = {
         frontend='gowin-apicula', frontend_part='GW2AR-LV18QN88C8/I7', module='gowin_design', loader='tangnano20k',
         pll=(6, 1), parameters='-set FBDIV 5 -set IDIV 0 -set ODIV 4', data=bytes([0x10, 0, 1, 2, 3]),
         stable=lambda sent, index: False,
-        # the delay tables times 0.7 is where one real board was found; inputs that then miss setup read old data
-        derate=0.7, act_out=True,
+        # one real board was at 0.97 of the delay tables on the single-period path; inputs that then miss setup read old data
+        derate=0.97, act_out=True,
         accept=[r'clock R\d+C\d+_DFFE_\d ', r'crossing R\d+C\d+_DFFE_\d -> clk', 'crossing pll_clkout -> clk',
                 'setup: \\d+ endpoints of pll_clkout -> pll_clkout'],
         hardware='This image was loaded into the SRAM of the real board, which counts wrong results at this clock as '
                  'the emulated design does. The counts themselves differ: they depend on the delays of the one device '
                  '(tools/uart_selftest_cases.py --board).',
-        cells='an rPLL that makes 162 MHz for a path of 9.5 ns in the delay tables. The expected pad levels come from '
+        cells='an rPLL that makes 162 MHz (6.17 ns) for a single-period path of 6.8 ns in the delay tables. The expected pad levels come from '
               'the decoded design with late data acted out, not from the source, which has no delays',
         flow='Yosys 0.71 synth_gowin -family gw2a, nextpnr-himbaechel (OSS CAD Suite 2026-11-27, --seed 1) and '
              'gowin_pack; packed with gzip.',
