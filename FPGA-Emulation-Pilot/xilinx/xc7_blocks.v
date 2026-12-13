@@ -143,20 +143,25 @@ module xc7_ramb18 #(
 endmodule
 
 // DSP48E1 slice after UG479: input registers, pre-adder, 25 x 18 signed multiplier and the
-// 48-bit adder/logic unit. One 48-bit lane only; pattern detection, carry outputs and the
-// A/B input cascades are not modelled. PCOUT equals P.
+// 48-bit adder/logic unit as one, two or four lanes, the pattern detector, carry outputs and the
+// A/B cascade outputs. PCOUT equals P. Not modelled: the automatic reset on a pattern, rounding
+// masks, and MULTSIGNIN, which joins two slices into a 96-bit accumulator.
 module xc7_dsp48e1 #(
     parameter integer AREG = 1, BREG = 1,
     parameter CREG = 1, DREG = 1, ADREG = 1, MREG = 1, PREG = 1,
     parameter INMODEREG = 1, OPMODEREG = 1, ALUMODEREG = 1, CARRYINREG = 1, CARRYINSELREG = 1,
-    parameter USE_DPORT = 0
+    parameter USE_DPORT = 0,
+    parameter integer LANES = 1,
+    parameter ACASC_FIRST = 0, BCASC_FIRST = 0,                 // the cascade output follows the first register
+    parameter [47:0] PATTERN = 0, MASK = 0
 ) (
     input clk,
-    input [29:0] a, input [17:0] b, input [47:0] c, input [24:0] d, input [47:0] pcin,
+    input [29:0] a, input [17:0] b, input [47:0] c, input [24:0] d, input [47:0] pcin, input carrycascin,
     input [6:0] opmode, input [3:0] alumode, input [4:0] inmode, input [2:0] carryinsel, input carryin,
     input cea1, cea2, ceb1, ceb2, cec, ced, cead, cem, cep, cectrl, cealumode, ceinmode, cecarryin,
     input rsta, rstb, rstc, rstd, rstm, rstp, rstctrl, rstalumode, rstinmode, rstallcarryin,
-    output [47:0] p
+    output [47:0] p, output [29:0] acout, output [17:0] bcout, output [3:0] carryout,
+    output carrycascout, patterndetect, patternbdetect, overflow, underflow
 );
     reg [29:0] a1 = 0, a2 = 0;
     reg [17:0] b1 = 0, b2 = 0;
@@ -167,7 +172,7 @@ module xc7_dsp48e1 #(
     reg [3:0] alur = 0;
     reg [4:0] inr = 0;
     reg [2:0] selr = 0;
-    reg cinr = 0, signr = 0;
+    reg cinr = 0, signr = 0, cascr = 0;
 
     wire [29:0] a_first = (AREG == 0) ? a : a1;
     wire [29:0] a_last = (AREG == 0) ? a : a2;
@@ -196,14 +201,46 @@ module xc7_dsp48e1 #(
                   : op_used[6:4] == 3'd3 ? c_used : op_used[6:4] == 3'd5 ? {{17{pcin[47]}}, pcin[47:17]}
                   : op_used[6:4] == 3'd6 ? {{17{pr[47]}}, pr[47:17]} : 48'd0;
     wire cin_chosen = sel_used == 3'd0 ? (CARRYINREG ? cinr : carryin) : sel_used == 3'd1 ? ~pcin[47]
-                    : sel_used == 3'd3 ? pcin[47] : sel_used == 3'd5 ? ~pr[47]
+                    : sel_used == 3'd2 ? carrycascin : sel_used == 3'd4 ? cascr : sel_used == 3'd3 ? pcin[47] : sel_used == 3'd5 ? ~pr[47]
                     : sel_used == 3'd6 ? (MREG ? signr : sign) : sel_used == 3'd7 ? pr[47] : 1'b0;
     wire [47:0] z_used = alu_used[0] ? ~z : z;
     wire [47:0] parity = x ^ y ^ z_used;
     wire [47:0] majority = (x & y) | (x & z_used) | (y & z_used);
-    wire [47:0] total = (alu_used[3] ? majority : parity) + (alu_used[2] ? 48'd0 : {majority[46:0], 1'b0})
-                        + {47'd0, (alu_used[3] | alu_used[2]) ? 1'b0 : cin_chosen};
+    wire [47:0] addend = alu_used[3] ? majority : parity;
+    // Each lane adds on its own; the sum of partial carries does not cross into the next lane.
+    wire [47:0] lane_start = LANES == 4 ? 48'h001001001001 : LANES == 2 ? 48'h000001000001 : 48'h000000000001;
+    wire [47:0] carries = alu_used[2] ? 48'd0 : ({majority[46:0], 1'b0} & ~lane_start);
+    wire first_in = (alu_used[3] | alu_used[2]) ? 1'b0 : cin_chosen;
+    wire [47:0] total;
+    wire [3:0] carry;                  // out of bits 11, 23, 35 and 47
+    generate
+        if (LANES == 4) begin : four
+            genvar k;
+            for (k = 0; k < 4; k = k + 1) begin : lane
+                wire [13:0] sum = {2'b0, addend[12 * k +: 12]} + {2'b0, carries[12 * k +: 12]} + {13'd0, k == 0 && first_in};
+                assign total[12 * k +: 12] = sum[11:0];
+                assign carry[k] = sum[12] ^ (majority[12 * k + 11] & ~alu_used[2]);
+            end
+        end else if (LANES == 2) begin : two
+            genvar k;
+            for (k = 0; k < 2; k = k + 1) begin : lane
+                wire [25:0] sum = {2'b0, addend[24 * k +: 24]} + {2'b0, carries[24 * k +: 24]} + {25'd0, k == 0 && first_in};
+                assign total[24 * k +: 24] = sum[23:0];
+                assign carry[2 * k + 1] = sum[24] ^ (majority[24 * k + 23] & ~alu_used[2]);
+                assign carry[2 * k] = 1'b0;
+            end
+        end else begin : one
+            wire [49:0] sum = {2'b0, addend} + {2'b0, carries} + {49'd0, first_in};
+            assign total = sum[47:0];
+            assign carry = {sum[48] ^ (majority[47] & ~alu_used[2]), 3'b000};
+        end
+    endgenerate
     wire [47:0] result = alu_used[1] ? ~total : total;
+    wire [3:0] carry_out = alu_used[1:0] == 2'b11 ? ~carry : carry;
+    wire hit = &(~(result ^ PATTERN) | MASK);
+    wire opposite = &((result ^ PATTERN) | MASK);
+    reg [3:0] carryr = 0;
+    reg matchr = 0, oppr = 0, match_before = 0, opp_before = 0;
     always @(posedge clk) begin
         if (rsta) begin a1 <= 0; a2 <= 0; end
         else begin
@@ -231,10 +268,132 @@ module xc7_dsp48e1 #(
             if (cecarryin) cinr <= carryin;
             if (cem) signr <= sign;
         end
-        if (rstp) pr <= 0; else if (cep) pr <= result;
+        if (rstp) begin
+            pr <= 0; carryr <= 0; cascr <= 0; matchr <= 0; oppr <= 0; match_before <= 0; opp_before <= 0;
+        end else if (cep) begin
+            pr <= result; carryr <= carry_out; cascr <= carry[3]; matchr <= hit; oppr <= opposite;
+            match_before <= PREG ? matchr : hit; opp_before <= PREG ? oppr : opposite;
+        end
     end
 
     assign p = PREG ? pr : result;
+    assign carryout = PREG ? carryr : carry_out;
+    assign carrycascout = PREG ? cascr : carry[3];
+    assign patterndetect = PREG ? matchr : hit;
+    assign patternbdetect = PREG ? oppr : opposite;
+    assign overflow = match_before & ~patterndetect & ~patternbdetect;
+    assign underflow = opp_before & ~patterndetect & ~patternbdetect;
+    assign acout = (AREG == 2 && ACASC_FIRST) ? a1 : a_last;
+    assign bcout = (BREG == 2 && BCASC_FIRST) ? b1 : b_last;
+endmodule
+
+// BUFGCTRL, BUFGCE, BUFGMUX and BUFHCE after UG472: a clock is let through or cut only while it rests
+// at its idle level. A clock that takes over from the other must first go to its idle level once more, so that
+// the pause between the two is never shorter than half a period.
+module xc7_bufgctrl #(parameter INIT_OUT = 0, PRESELECT_I0 = 0, PRESELECT_I1 = 0) (
+    input i0, i1, ce0, s0, ce1, s1, ignore0, ignore1,
+    output o
+);
+    // Each side waits for the other: a loop by design.
+    /* verilator lint_off UNOPTFLAT */
+    reg on0 = PRESELECT_I0, on1 = PRESELECT_I1;
+    /* verilator lint_on UNOPTFLAT */
+    wire rest = INIT_OUT;
+    wire ask0 = ce0 & s0, ask1 = ce1 & s1 & ~ask0;
+    wire idle0 = i0 == rest, idle1 = i1 == rest;
+    reg free0 = 1, free1 = 1;
+    always @(posedge idle0 or posedge on1) if (on1) free0 <= 0; else free0 <= 1;
+    always @(posedge idle1 or posedge on0) if (on0) free1 <= 0; else free1 <= 1;
+    always_latch if (idle0 || ignore0) on0 = ask0 & ~on1 & (free0 | ignore0);
+    always_latch if (idle1 || ignore1) on1 = ask1 & ~on0 & (free1 | ignore1);
+    assign o = on0 ? i0 : on1 ? i1 : rest;
+endmodule
+
+// BUFR: the regional clock buffer with its divider. An odd ratio is high for the shorter part.
+module xc7_bufr #(parameter integer DIVIDE = 1) (input i, ce, clr, output o);
+    generate if (DIVIDE == 1) begin : gate
+        reg on = 0;
+        always_latch if (clr) on = 0; else if (!i) on = ce;
+        assign o = i & on;
+    end else begin : divider
+        reg [2:0] count = 0;
+        reg q = 0;
+        always @(posedge i or posedge clr)
+            if (clr) begin count <= 0; q <= 0; end
+            else if (ce) begin
+                count <= count == DIVIDE - 1 ? 0 : count + 1;
+                q <= count < DIVIDE / 2;
+            end
+        assign o = q;
+    end endgenerate
+endmodule
+
+// OSERDESE2 after UG471: D1 leaves first. A word taken on a rising CLKDIV starts on the next CLK edge.
+module xc7_oserdes #(parameter integer WIDTH = 8, parameter DDR = 1, INIT = 0, SRVAL = 0) (
+    input clk, clkdiv, oce, rst,
+    input [WIDTH-1:0] d,
+    output oq
+);
+    reg [WIDTH-1:0] word = 0, shift = 0;
+    reg turn = 0, seen = 0, rise = INIT, late = INIT, fall = INIT;
+    always @(posedge clkdiv)
+        if (rst) word <= 0;
+        else begin word <= d; turn <= ~turn; end
+    always @(posedge clk)
+        if (rst) begin rise <= SRVAL; late <= SRVAL; shift <= {WIDTH{SRVAL != 0}}; seen <= turn; end
+        else if (oce) begin
+            if (turn != seen) begin seen <= turn; shift <= word; end
+            else shift <= DDR ? shift >> 2 : shift >> 1;
+            rise <= shift[0];
+            late <= DDR ? shift[1] : shift[0];
+        end
+    always @(negedge clk) fall <= late;
+    assign oq = (clk || !DDR) ? rise : fall;
+endmodule
+
+// ISERDESE2 in networking mode after UG471: the bit received last is on Q1 (bit 0 here), the word appears on
+// the second CLKDIV edge. BITSLIP turns a single-rate word left by one, a double-rate word right by one and left
+// by three in turn. Which bit a word starts with before any BITSLIP depends on delays this model does not have.
+module xc7_iserdes #(parameter integer WIDTH = 8, parameter DDR = 1) (
+    input clk, clkdiv, ce, rst, bitslip, d,
+    output reg [13:0] q
+);
+    reg [2*WIDTH:0] past = 0;
+    reg rise = 0, fall = 0, odd = 0;
+    reg [3:0] slip = 0;
+    reg [WIDTH-1:0] word = 0;
+    initial q = 0;
+    wire [3:0] back = slip == 0 ? 4'd0 : WIDTH - slip;
+    wire [4:0] moved = slip + (!DDR ? 5'd1 : odd ? 5'd3 : WIDTH - 1);
+    always @(negedge clk) if (rst) fall <= 0; else if (ce) fall <= d;
+    always @(posedge clk)
+        if (rst) begin rise <= 0; past <= 0; end
+        else if (ce) begin
+            rise <= d;
+            past <= DDR ? {past[2*WIDTH-2:0], rise, fall} : {past[2*WIDTH-1:0], d};
+        end
+    always @(posedge clkdiv)
+        if (rst) begin word <= 0; q <= 0; slip <= 0; odd <= 0; end
+        else begin
+            word <= past[back +: WIDTH];
+            q <= 0;
+            q[WIDTH-1:0] <= word;
+            if (bitslip) begin slip <= moved >= WIDTH ? moved - WIDTH : moved; odd <= ~odd; end
+        end
+endmodule
+
+// The tap counter of an IDELAYE2: KIND 0 fixed, 1 variable, 2 loadable. The delay itself is not modelled.
+module xc7_idelay_count #(parameter integer KIND = 0, parameter [4:0] VALUE = 0) (
+    input c, ce, inc, ld, regrst,
+    input [4:0] cntvaluein,
+    output reg [4:0] count
+);
+    initial count = VALUE;
+    always @(posedge c)
+        if (KIND != 0) begin
+            if (ld) count <= KIND == 2 ? cntvaluein : VALUE;
+            else if (ce) count <= inc ? count + 5'd1 : count - 5'd1;
+        end
 endmodule
 
 // Clock synthesiser standing for PLLE2_ADV and MMCME2_ADV, for simulators that keep time.

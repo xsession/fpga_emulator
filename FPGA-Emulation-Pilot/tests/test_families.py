@@ -481,8 +481,8 @@ class NetlistTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'shared_arith on'):
                 netlist_entry.build('quartus-netlist', shared, [], 'family_probe', Path(work))
             memory = Path(work) / 'memory.vo'
-            memory.write_text(text.replace('endmodule', '  twentynm_ram_block ram (.clk0(clk));\nendmodule', 1))
-            with self.assertRaisesRegex(ValueError, 'no simulation model for twentynm_ram_block'):
+            memory.write_text(text.replace('endmodule', '  twentynm_hssi_pma_tx ram (.clk0(clk));\nendmodule', 1))
+            with self.assertRaisesRegex(ValueError, 'no simulation model for twentynm_hssi_pma_tx'):
                 netlist_entry.build('quartus-netlist', memory, [], 'family_probe', Path(work))
             with self.assertRaisesRegex(ValueError, 'has no module'):
                 netlist_entry.build('quartus-netlist', memory, [], 'other_top', Path(work))
@@ -598,15 +598,22 @@ class SevenSeriesBlockTests(unittest.TestCase):
     def build(self, name, timed=False):
         case = ROOT / 'cases' / name
         with tempfile.TemporaryDirectory() as work:
-            sources, _, report = xray.build(next(case.glob('*.bit.gz')), case / 'pins.xdc', Path(work), self.PART,
-                                            timed=timed)
+            sources, _, report = xray.build(next(case.glob('*.bit.gz')), case / 'pins.xdc', Path(work),
+                                            xc7_block_cases.part_of(name), timed=timed)
             return sources[0].read_text(), report, sources
 
     def test_every_block_case_is_read_without_unexplained_bits(self):
         counts = {'artix7-bram': ('block_rams', 1), 'artix7-bram-shapes': ('block_rams', 7),
                   'artix7-lutram': ('lut_memories', 21), 'artix7-ddr': ('pad_ddr_registers', 4),
-                  'artix7-dsp': ('dsp_slices', 2), 'artix7-tristate': ('flip_flops', 2), 'artix7-pll': ('flip_flops', 12)}
+                  'artix7-dsp': ('dsp_slices', 2), 'artix7-tristate': ('flip_flops', 2), 'artix7-pll': ('flip_flops', 12),
+                  'artix7-latches': ('latches', 4), 'spartan7-falling-edge': ('flip_flops', 4),
+                  'artix7-clock-gates': ('clock_switches', 3), 'artix7-clock-divider': ('clock_switches', 1),
+                  'artix7-bram-thin': ('block_rams', 18), 'artix7-dsp-lanes': ('dsp_slices', 2),
+                  'artix7-serdes': ('serdes', 4), 'spartan7-differential': ('flip_flops', 2)}
         for name in xc7_block_cases.CASES:
+            family, device = name.split('-')[0], xc7_block_cases.part_of(name)
+            if not (xray.database(family) / re.match(r'xc7[as]\d+t?', device)[0] / 'tilegrid.json').is_file():
+                continue
             _, report, _ = self.build(name)
             self.assertEqual((report['unnamed_bits'], report['inputs_assumed_high']), (0, 0), name)
             key, wanted = counts[name]

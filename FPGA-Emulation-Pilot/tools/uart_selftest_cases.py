@@ -86,6 +86,26 @@ BOARDS = {
              '--seed 1), fasm2frames and xc7frames2bit with the zynq7 database of that package; packed with gzip.',
         ports={'clk': 'K17', 'rx': 'V12', 'tx': 'W16', 'led[0]': 'M14', 'led[1]': 'M15', 'led[2]': 'G14',
                'led[3]': 'D18'}),
+    'artix7-100t-selftest': dict(
+        title='Artix-7 XC7A100T in the 484-ball package: UART self-test from the image',
+        part='XC7A100T-2FGG484', hz=100000000, div=868, aw=10, image='a100t.bit', pins='a100t.xdc',
+        frontend='7series-xray', frontend_part='xc7a100tfgg484-2', module='xc7_design', accept=[],
+        hardware='No board with this part was tried: the image comes from the open tools and the reader uses the same '
+                 'Project X-Ray database.',
+        cells='block RAM (RAMB18E1), LUT RAM, a DSP48E1 multiplier, CARRY4 adders',
+        flow='tools/xc7_flow.py: Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
+             '--seed 1), fasm2frames and xc7frames2bit; packed with gzip.',
+        ports={'clk': 'R4', 'rx': 'T1', 'tx': 'U1', 'led[0]': 'U2', 'led[1]': 'V2', 'led[2]': 'W2', 'led[3]': 'Y2'}),
+    'spartan7-50-selftest': dict(
+        title='Spartan-7 XC7S50 in the 324-ball package: UART self-test from the image',
+        part='XC7S50-2CSGA324', hz=100000000, div=868, aw=10, image='s50.bit', pins='s50.xdc',
+        frontend='7series-xray', frontend_part='xc7s50csga324-2', module='xc7_design', accept=[],
+        hardware='No board with this part was tried: the image comes from the open tools and the reader uses the same '
+                 'Project X-Ray database.',
+        cells='block RAM (RAMB18E1), LUT RAM, a DSP48E1 multiplier, CARRY4 adders',
+        flow='tools/xc7_flow.py: Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
+             '--seed 1), fasm2frames and xc7frames2bit; packed with gzip.',
+        ports={'clk': 'R2', 'rx': 'V12', 'tx': 'R12', 'led[0]': 'E18', 'led[1]': 'F13', 'led[2]': 'E13', 'led[3]': 'H15'}),
     'tang-selftest': dict(
         title='Tang Nano 20K (GW2AR-18): UART self-test, checked on the board',
         part='GW2AR-LV18QN88C8/I7', hz=27000000, div=234, aw=10, image='tang.fs', pins='tang.cst',

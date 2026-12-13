@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Cases for the 7-series hard blocks: wrappers, vectors and a cross-check.
 
-Each case is a design from hdl/xc7_block_designs.v, placed and routed for the XC7A35T.
+Each case is a design from hdl/xc7_block_designs.v, placed and routed for the part the case names.
 For every case this tool writes the lane wrapper (top.sv) and case.json, and simulates
 the reference with Icarus Verilog to make vectors.csv. With `--check` it also decodes
 the image and compares the decoded design with the reference for many more cycles
-than the vectors hold. `--images DIR` copies freshly built NAME.bit and NAME.xdc in.
+than the vectors hold. `--images DIR` copies freshly built NAME.bit and NAME.xdc in;
+`--build DIR` makes them first (tools/xc7_flow.py; needs OPENXC7 and Yosys), and with
+`--part` for another device than the case's own, which is then checked but not stored.
 
 The reference is the design's own source wherever that is plain Verilog. Vendor
 primitives are simulated with the Yosys simulation library (DSP48E1) or with the
@@ -15,6 +17,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +27,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 PART = 'xc7a35tcsg324-1'
+DESIGNS = 'hdl/xc7_block_designs.v'
+ARTIX, SPARTAN = 'xc7a100tfgg484-2', 'xc7s50csga324-2'
+
+
+def into_latches(lines):
+    """Settings that turn the asynchronous registers of an image into latches."""
+    slices = {m[1] for line in lines if (m := re.match(r'(CLBL\w+\.SLICE\w_X\d)\.[A-D]5?FF', line))}
+    slices -= {m[1] for line in lines if (m := re.match(r'(CLBL\w+\.SLICE\w_X\d)\.FFSYNC', line))}
+    if any(re.match(re.escape(name) + r'\.[A-D]5FF', line) for name in slices for line in lines):
+        raise ValueError('a register sits where no latch can be')
+    swap = {'CLKINV': 'NOCLKINV', 'NOCLKINV': 'CLKINV'}
+    return [f'{head}.{swap[last]}' if head in slices and last in swap else line
+            for line in lines for head, _, last in [line.rpartition('.')]] + [f'{name}.LATCH' for name in sorted(slices)]
+
+
 FLOW = ('Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
         '--seed 1), fasm2frames and xc7frames2bit; packed with gzip.')
 ASSUMED = ['Registers and memories start at their configured value.',
@@ -91,6 +109,59 @@ CASES = {
         stimulus='rst=(i%97)>93; d=$random(seed);',
         assumptions=['The PLL locks on the eighth input edge after reset and every output rises on that edge.',
                      'Outputs that are not the input or an even division of it are refused without simulated time.']),
+    'artix7-latches': dict(
+        part=ARTIX, design='latches', reference='latches', title='Artix-7 XC7A100T latches',
+        scope='Four latches: open on a high and on a low gate, with a gate enable, cleared and preset. The image was placed '
+              'with registers and its slices switched to latches afterwards, because the open tools cannot place latches.',
+        inputs=[('g', 0), ('d', 4), ('ge', 0), ('clr', 0)], outputs=[('q', 4), ('r', 0)], both_edges=True,
+        build=dict(defines=['LATCH_FF'], edit=into_latches),
+        # the gate moves alone: data that changes with it would be a race
+        stimulus='if($random(seed)&1) g=~g; else begin d=$random(seed); ge=($random(seed)&3)!=0; clr=($random(seed)&15)==0; end'),
+    'spartan7-falling-edge': dict(
+        part=SPARTAN, design='negclk', reference='negclk', title='Spartan-7 XC7S50 registers on the falling edge',
+        scope='Registers on the falling clock edge with synchronous and asynchronous set and reset.',
+        inputs=[('d', 4), ('rst', 0)], outputs=[('q', 4)], both_edges=True,
+        stimulus='d=$random(seed); rst=($random(seed)&7)==0;'),
+    'artix7-clock-gates': dict(
+        part=ARTIX, design='gates', reference='gates_ref', title='Artix-7 XC7A100T clock buffers that switch and gate',
+        scope='BUFGMUX, BUFGCE and BUFGCTRL: switching between two clocks and stopping one without a short pulse.',
+        inputs=[('clk2', 0), ('s', 0), ('ce', 0), ('d', 4)], outputs=[('q0', 4), ('q1', 4), ('q2', 4)], both_edges=True,
+        # data and controls stay put while the second clock moves
+        stimulus='if($random(seed)&1) clk2=~clk2; else begin s=($random(seed)&3)==0 ? ~s : s; ce=($random(seed)&3)!=0; d=$random(seed); end'),
+    'artix7-clock-divider': dict(
+        part=ARTIX, design='rclk', reference='rclk_ref', title='Artix-7 XC7A100T regional clock divided by four',
+        scope='A BUFR that divides the clock by four, with enable and clear. Two settings the database has no bits for were '
+              'left out of the image.',
+        inputs=[('ce', 0), ('clr', 0), ('d', 4)], outputs=[('q', 4)], build=dict(without='ENABLE_BUFFER|IO_PLL_CLK._DMUX'),
+        stimulus='ce=($random(seed)&3)!=0; clr=($random(seed)&63)==0; d=$random(seed);'),
+    'artix7-bram-thin': dict(
+        part=ARTIX, source='hdl/xc7_thin_memory.v', design='thin', reference='thin', title='Artix-7 XC7A100T block RAM one bit wide',
+        scope='A 32K x 1 memory in one RAMB36 and a 32K x 8 memory in eight of them, with content.',
+        inputs=[('a', 15), ('turn', 6), ('d', 2), ('we', 0)], outputs=[('q', 0), ('q2', 8)], settle=2,
+        stimulus='a=$random(seed); if(i%3!=0) a[14:3]=i[16:5]; turn=$random(seed); d=$random(seed); we=$random(seed); if(turn==0) we=0;'),
+    'artix7-dsp-lanes': dict(
+        part=ARTIX, design='lanes', reference='lanes', title='Artix-7 XC7A100T DSP slices: lanes, carries, cascade and pattern',
+        scope='A DSP48E1 as four 12-bit adders and subtracters with carry outputs, and one fed over the A and B cascade whose '
+              'product is compared with a pattern.',
+        inputs=[('a', 8), ('b', 8), ('c', 4), ('ce', 0), ('sub', 0)], library=True, settle=5,
+        outputs=[('co', 4), ('pd', 0), ('pbd', 0), ('p1', 12), ('p2', 12)],
+        stimulus='a=$random(seed); b=$random(seed); c=$random(seed); ce=($random(seed)&3)!=0; sub=$random(seed);'),
+    'artix7-serdes': dict(
+        part=ARTIX, design='serdes', reference='serdes_ref', title='Artix-7 XC7A100T serialisers and deserialisers',
+        scope='OSERDESE2 and ISERDESE2 with four bits at single rate (behind an IDELAYE2) and eight bits at double rate, with '
+              'BITSLIP and reset.',
+        inputs=[('clkdiv', 0), ('rst', 0), ('d', 8), ('pin', 2), ('slip', 0)], outputs=[('q', 2), ('r', 12)], both_edges=True,
+        build=dict(without='OLOGIC._OFB'),
+        stimulus='clkdiv=i[1]; rst=i<6; pin=$random(seed); if(i[1:0]==0) begin d=$random(seed); slip=($random(seed)&3)==0; end',
+        assumptions=['The delay line has no delay; a deserialised word starts at an arbitrary bit until BITSLIP moves it.']),
+    'spartan7-differential': dict(
+        part=SPARTAN, design='diffio', reference='diffio_ref', title='Spartan-7 XC7S50 differential pads and an input delay line',
+        scope='An LVDS input and output pair, and an IDELAYE2 whose tap is loaded and read back, with its IDELAYCTRL.',
+        inputs=[('p', 0), ('n', 0), ('d', 0), ('late', 0), ('tap', 5), ('ld', 0)],
+        outputs=[('op', 0), ('on', 0), ('q', 0), ('l', 0), ('count', 5), ('ready', 0)],
+        build=dict(pairs=[('p', 'n'), ('op', 'on')]),
+        stimulus='p=$random(seed); n=~p; d=$random(seed); late=$random(seed); tap=$random(seed); ld=$random(seed);',
+        assumptions=['The delay line has no delay. The second pad of an input pair is not looked at.']),
 }
 
 
@@ -223,23 +294,34 @@ def simulate(sources, work):
 
 
 def reference_sources(spec):
-    sources = [ROOT / 'hdl/xc7_block_designs.v', ROOT / 'hdl/xc7_block_refs.v', ROOT / 'xilinx/xc7_blocks.v']
+    sources = [ROOT / spec.get('source', DESIGNS), ROOT / 'hdl/xc7_block_refs.v', ROOT / 'xilinx/xc7_blocks.v']
     if spec.get('library'):
         data = subprocess.run(['yosys-config', '--datdir'], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
         sources.append(Path(data) / 'xilinx/cells_sim.v')
     return sources
 
 
-def decode(name):
-    """Verilog the reader makes from a case's image."""
+def part_of(name):
+    return CASES[name].get('part', PART)
+
+
+def build(name, part, folder):
+    """Image and constraints of a case, made for a part."""
+    import xc7_flow
+    options = dict(CASES[name].get('build', {}))
+    return xc7_flow.build([ROOT / CASES[name].get('source', DESIGNS)], CASES[name]['design'], part, folder, **options)
+
+
+def decode(name, image=None, part=None):
+    """Verilog the reader makes from a case's image, or from another image of its design."""
     from xilinx import xray
-    case = ROOT / 'cases' / name
-    db, frames, pins = xray.load(case / f"{CASES[name]['design']}.bit.gz", PART)
+    case = image.parent if image else ROOT / 'cases' / name
+    db, frames, pins = xray.load(image or case / f"{CASES[name]['design']}.bit.gz", part or part_of(name))
     netlist = xray.Netlist(db, xray.features(db, frames))
-    return netlist.verilog(pins, xray.read_constraints(case / 'pins.xdc'))
+    return netlist.verilog(pins, xray.read_constraints(image.with_suffix('.xdc') if image else case / 'pins.xdc'))
 
 
-def run_reference(name, cycles, compare):
+def run_reference(name, cycles, compare, image=None, part=None):
     """Simulate a case's reference: the vector rows, or the outcome of comparing the decoded image with it."""
     spec = CASES[name]
     lanes = Lanes(spec)
@@ -249,8 +331,9 @@ def run_reference(name, cycles, compare):
         (work / 'bench.v').write_text(lanes.bench(cycles, compare))
         sources = reference_sources(spec) + [work / 'ref_top.v', work / 'bench.v']
         if compare:
-            (work / 'decoded.v').write_text(decode(name))
-            sources += [work / 'decoded.v', ROOT / 'cases' / name / 'top.sv']
+            (work / 'decoded.v').write_text(decode(name, image, part))
+            (work / 'top.sv').write_text(lanes.wrapper('fpga_top', 'xc7_design', True))
+            sources += [work / 'decoded.v', work / 'top.sv']
         return simulate(sources, work)
 
 
@@ -265,10 +348,10 @@ def make(name, images=None, cycles=300, check=0):
         shutil.copyfile(Path(images) / f"{spec['design']}.xdc", case / 'pins.xdc')
     (case / 'top.sv').write_text(lanes.comment() + lanes.wrapper('fpga_top', 'xc7_design', True))
     (case / 'case.json').write_text(json.dumps({
-        'title': spec['title'], 'part': 'XC7A35T-1CSG324', 'scope': spec['scope'], 'clock_hz': [100000000, 0],
+        'title': spec['title'], 'part': re.sub(r'(xc7[as]\d+t?)(\w+)-(\w+)', r'\1-\3\2', part_of(name)).upper(), 'scope': spec['scope'], 'clock_hz': [100000000, 0],
         'hdl': ['top.sv'],
-        'bitstream': {'frontend': '7series-xray', 'image': image, 'part': PART, 'constraints': 'pins.xdc'},
-        'origin': f"Module {spec['design']} of hdl/xc7_block_designs.v, built with {FLOW}",
+        'bitstream': {'frontend': '7series-xray', 'image': image, 'part': part_of(name), 'constraints': 'pins.xdc'},
+        'origin': f"Module {spec['design']} of {spec.get('source', DESIGNS)}, built with {FLOW}",
         'assumptions': spec.get('assumptions', ASSUMED)}, indent=2) + '\n')
     rows = run_reference(name, cycles, False)
     if 'x' in rows.split('\n', 1)[1].replace('0x', ''):
@@ -286,14 +369,28 @@ def main():
     parser.add_argument('--cycles', type=int, default=300, help='clock cycles in vectors.csv')
     parser.add_argument('--check', type=int, default=0, metavar='CYCLES',
                         help='also compare the decoded image with the reference for this many cycles (needs XRAY_DB)')
+    parser.add_argument('--build', metavar='DIR', help='build the images there and copy them in')
+    parser.add_argument('--part', help='with --build: only check the designs on this device')
     args = parser.parse_args()
     failed = False
     for name in args.cases:
-        outcome = make(name, args.images, args.cycles, args.check)
+        images = args.images
+        if args.build:
+            images = Path(args.build) / (args.part or part_of(name)) / CASES[name]['design']
+            built = build(name, args.part or part_of(name), images)
+            if args.part:
+                outcome = run_reference(name, args.check or 5000, True, built, args.part).strip().splitlines()[-1]
+                failed |= outcome != 'mismatches 0'
+                print(f'{name} on {args.part}: {outcome}', flush=True)
+                continue
+        outcome = make(name, images, args.cycles, args.check)
         failed |= args.check > 0 and outcome != 'mismatches 0'
         print(f'{name}: {outcome}')
     return int(failed)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except RuntimeError as error:
+        sys.exit(f'error: {error}')

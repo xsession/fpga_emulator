@@ -39,10 +39,20 @@ def program(name):
 
 def run_logged(command, directory, log, timeout, env=None):
     with log.open('wb') as stream:
-        result = subprocess.run(command, cwd=directory, env=env, stdout=stream,
-                                stderr=subprocess.STDOUT, timeout=timeout)
-    if result.returncode:
-        raise ValueError(f'{Path(command[0]).name} exited with {result.returncode}. See {log}')
+        # Renode's console leaves as soon as its input ends, even in the middle of a script: a run
+        # started without a terminal would be cut short. An open pipe keeps it going.
+        process = subprocess.Popen(command, cwd=directory, env=env, stdin=subprocess.PIPE, stdout=stream,
+                                   stderr=subprocess.STDOUT)
+        try:
+            process.wait(timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise
+        finally:
+            process.stdin.close()
+    if process.returncode:
+        raise ValueError(f'{Path(command[0]).name} exited with {process.returncode}. See {log}')
 
 
 def word(value):

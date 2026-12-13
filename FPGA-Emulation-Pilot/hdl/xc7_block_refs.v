@@ -61,3 +61,43 @@ module tri_pads_ref(input clk, input [3:0] d, input [1:0] oe, input [3:0] io_in,
   assign t_only = d[0];
   assign t_only_oe = ~oe[1];
 endmodule
+
+// The clock buffers, the serialisers and the latch image's neighbours are compared with the reader's own models, with
+// the settings of the design written out: these cases check how the image is read. tests/test_xc7_models.py checks the
+// models themselves.
+module gates_ref(input clk, input clk2, input s, input ce, input [3:0] d,
+             output reg [3:0] q0 = 0, output reg [3:0] q1 = 0, output reg [3:0] q2 = 0);
+  wire m, g, h;
+  xc7_bufgctrl mux(.o(m), .i0(clk), .i1(clk2), .ce0(~s), .ce1(s), .s0(1'b1), .s1(1'b1), .ignore0(1'b0), .ignore1(1'b0));
+  xc7_bufgctrl gate(.o(g), .i0(clk), .i1(1'b0), .ce0(ce), .ce1(1'b0), .s0(1'b1), .s1(1'b0), .ignore0(1'b0), .ignore1(1'b0));
+  xc7_bufgctrl ctl(.o(h), .i0(clk), .i1(clk2), .s0(~s), .s1(s), .ce0(ce), .ce1(1'b1), .ignore0(1'b0), .ignore1(1'b0));
+  always @(posedge m) q0 <= q0 + d;
+  always @(posedge g) q1 <= q1 + d;
+  always @(posedge h) q2 <= q2 + d;
+endmodule
+
+module rclk_ref(input clk, input ce, input clr, input [3:0] d, output reg [3:0] q = 0);
+  reg [1:0] n = 0; reg h = 0;
+  always @(posedge clk or posedge clr) if (clr) begin n <= 0; h <= 0; end else if (ce) begin n <= n + 1; h <= ~n[1]; end
+  always @(posedge h) q <= q + d;
+endmodule
+
+module serdes_ref(input clk, input clkdiv, input rst, input [7:0] d, input [1:0] pin, input slip, output [1:0] q, output [11:0] r);
+  wire [13:0] a, b;
+  xc7_oserdes #(.WIDTH(4), .DDR(0), .INIT(1), .SRVAL(1)) o4(.clk(clk), .clkdiv(clkdiv), .oce(1'b1), .rst(rst), .d(d[3:0]), .oq(q[0]));
+  xc7_oserdes #(.WIDTH(8), .DDR(1)) o8(.clk(clk), .clkdiv(clkdiv), .oce(1'b1), .rst(rst), .d(d), .oq(q[1]));
+  xc7_iserdes #(.WIDTH(4), .DDR(0)) i4(.clk(clk), .clkdiv(clkdiv), .ce(1'b1), .rst(rst), .bitslip(slip), .d(pin[0]), .q(a));
+  xc7_iserdes #(.WIDTH(8), .DDR(1)) i8(.clk(clk), .clkdiv(clkdiv), .ce(1'b1), .rst(rst), .bitslip(slip), .d(pin[1]), .q(b));
+  assign r = {b[7:0], a[3:0]};
+endmodule
+
+module diffio_ref(input clk, input p, n, input d, input late, input [4:0] tap, input ld, output op, on, output reg q = 0, output reg l = 0,
+              output reg [4:0] count, output ready);
+  initial count = 0;
+  always @(posedge clk) begin q <= p; l <= late; if (ld) count <= tap; end
+  assign op = d ^ q, on = ~(d ^ q), ready = 1'b1;
+endmodule
+
+module startup_ref(input clk, input [3:0] d, output reg [3:0] q = 0);
+  always @(posedge clk) q <= q + d;
+endmodule

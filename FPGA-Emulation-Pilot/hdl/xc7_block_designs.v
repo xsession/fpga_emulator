@@ -174,3 +174,107 @@ module chain(input clk, input din, input ce, input [4:0] a, output [2:0] q);
   SRLC32E #(.INIT(32'h12345678)) s2 (.CLK(clk), .CE(ce), .D(c1), .A(a), .Q(q[1]), .Q31(c2));
   SRLC32E #(.INIT(32'hfeedc0de)) s3 (.CLK(clk), .CE(ce), .D(c2), .A(a ^ 5'h15), .Q(q[2]), .Q31());
 endmodule
+
+// Latches. nextpnr-xilinx cannot place them, so the image is built with the registers LATCH_FF selects and
+// tools/xc7_block_cases.py switches their slices over to latches (the LATCH bit, and the gate inverter).
+module latches(input clk, input g, input [3:0] d, input ge, input clr, output [3:0] q, output reg r = 0);
+`ifdef LATCH_FF
+  (* BEL="SLICE_X4Y110/AFF" *) FDCE #(.INIT(1'b1)) a(.Q(q[0]), .D(d[0]), .C(g), .CE(ge), .CLR(clr));
+  (* BEL="SLICE_X4Y111/BFF" *) FDPE #(.INIT(1'b0)) b(.Q(q[1]), .D(d[1]), .C(g), .CE(ge), .PRE(clr));
+  (* BEL="SLICE_X4Y112/CFF" *) FDCE #(.INIT(1'b0), .IS_C_INVERTED(1'b1)) c(.Q(q[2]), .D(d[2]), .C(g), .CE(1'b1), .CLR(1'b0));
+  (* BEL="SLICE_X4Y113/DFF" *) FDPE #(.INIT(1'b1)) e(.Q(q[3]), .D(d[3]), .C(g), .CE(1'b1), .PRE(clr));
+`else
+  reg [3:0] l = 4'b1001;
+  always_latch if (clr) l[0] = 0; else if (g & ge) l[0] = d[0];
+  always_latch if (clr) l[1] = 1; else if (g & ge) l[1] = d[1];
+  always_latch if (!g) l[2] = d[2];
+  always_latch if (clr) l[3] = 1; else if (g) l[3] = d[3];
+  assign q = l;
+`endif
+  always @(posedge clk) r <= ^d;
+endmodule
+
+// Registers on the falling edge, with synchronous and asynchronous reset.
+module negclk(input clk, input [3:0] d, input rst, output reg [3:0] q = 4'h5);
+  always @(negedge clk) if (rst) q[1:0] <= 2'b10; else q[1:0] <= d[1:0];
+  always @(negedge clk or posedge rst) if (rst) q[3:2] <= 2'b10; else q[3:2] <= d[3:2];
+endmodule
+
+// Clock buffers that switch and gate: BUFGMUX, BUFGCE, BUFGCTRL. (nextpnr-xilinx drops the enable of a BUFHCE.)
+module gates(input clk, input clk2, input s, input ce, input [3:0] d,
+             output reg [3:0] q0 = 0, output reg [3:0] q1 = 0, output reg [3:0] q2 = 0);
+  wire m, g, h;
+  BUFGMUX mux(.O(m), .I0(clk), .I1(clk2), .S(s));
+  BUFGCE gate(.O(g), .I(clk), .CE(ce));
+  BUFGCTRL ctl(.O(h), .I0(clk), .I1(clk2), .S0(~s), .S1(s), .CE0(ce), .CE1(1'b1), .IGNORE0(1'b0), .IGNORE1(1'b0));
+  always @(posedge m) q0 <= q0 + d;
+  always @(posedge g) q1 <= q1 + d;
+  always @(posedge h) q2 <= q2 + d;
+endmodule
+
+// The regional clock buffer divides by four.
+module rclk(input clk, input ce, input clr, input [3:0] d, output reg [3:0] q = 0);
+  wire h; BUFR #(.BUFR_DIVIDE("4")) r(.O(h), .I(clk), .CE(ce), .CLR(clr));
+  always @(posedge h) q <= q + d;
+endmodule
+
+// DSP48E1 as four adders with carry outputs; a second slice takes A and B over the cascade, multiplies
+// them and compares the product with a pattern.
+module lanes(input clk, input [7:0] a, b, input [3:0] c, input ce, input sub, output [3:0] co, output pd, pbd, output [11:0] p1, p2);
+  wire [47:0] p, r; wire [29:0] ac; wire [17:0] bc;
+  DSP48E1 #(.USE_SIMD("FOUR12"), .USE_MULT("NONE"), .AREG(2), .BREG(2), .ACASCREG(1), .BCASCREG(2), .MREG(0)) s(
+    .CLK(clk), .A({a, b, 14'h1234}), .B({b, a, 2'b01}), .C({4{c, a}}), .D(25'd0), .OPMODE(7'b0110011), .ALUMODE({2'b00, sub, sub}), .INMODE(5'd0),
+    .CARRYIN(1'b0), .CARRYINSEL(3'd0), .P(p), .CARRYOUT(co), .ACOUT(ac), .BCOUT(bc), .CEA1(1'b1), .CEA2(ce), .CEB1(1'b1), .CEB2(ce), .CEC(1'b1), .CED(1'b0),
+    .CEAD(1'b0), .CEM(1'b0), .CEP(1'b1), .CECTRL(1'b1), .CEALUMODE(1'b1), .CEINMODE(1'b1), .CECARRYIN(1'b1), .RSTA(1'b0), .RSTB(1'b0), .RSTC(1'b0),
+    .RSTD(1'b0), .RSTM(1'b0), .RSTP(1'b0), .RSTCTRL(1'b0), .RSTALUMODE(1'b0), .RSTINMODE(1'b0), .RSTALLCARRYIN(1'b0));
+  DSP48E1 #(.A_INPUT("CASCADE"), .B_INPUT("CASCADE"), .USE_PATTERN_DETECT("PATDET"), .PATTERN(48'h5), .MASK(48'hfffffffffff8)) t(
+    .CLK(clk), .ACIN(ac), .BCIN(bc), .A(30'd0), .B(18'd0), .C(48'd0), .D(25'd0), .OPMODE(7'b0000101), .ALUMODE(4'd0), .INMODE(5'd0),
+    .CARRYIN(1'b0), .CARRYINSEL(3'd0), .P(r), .PATTERNDETECT(pd), .PATTERNBDETECT(pbd), .CEA1(1'b1), .CEA2(1'b1), .CEB1(1'b1), .CEB2(1'b1), .CEC(1'b1), .CED(1'b0),
+    .CEAD(1'b0), .CEM(1'b1), .CEP(1'b1), .CECTRL(1'b1), .CEALUMODE(1'b1), .CEINMODE(1'b1), .CECARRYIN(1'b1), .RSTA(1'b0), .RSTB(1'b0), .RSTC(1'b0),
+    .RSTD(1'b0), .RSTM(1'b0), .RSTP(1'b0), .RSTCTRL(1'b0), .RSTALUMODE(1'b0), .RSTINMODE(1'b0), .RSTALLCARRYIN(1'b0));
+  assign p1 = p[47:36] ^ p[23:12], p2 = r[11:0];
+endmodule
+
+// Serialisers and deserialisers: four bits single rate behind an input delay, eight bits double rate.
+module serdes(input clk, input clkdiv, input rst, input [7:0] d, input [1:0] pin, input slip, output [1:0] q, output [11:0] r);
+  OSERDESE2 #(.DATA_RATE_OQ("SDR"), .DATA_RATE_TQ("SDR"), .DATA_WIDTH(4), .TRISTATE_WIDTH(1), .SERDES_MODE("MASTER"), .INIT_OQ(1'b1), .SRVAL_OQ(1'b1)) o4(
+    .OQ(q[0]), .CLK(clk), .CLKDIV(clkdiv), .D1(d[0]), .D2(d[1]), .D3(d[2]), .D4(d[3]), .OCE(1'b1), .RST(rst), .TCE(1'b0), .T1(1'b0));
+  OSERDESE2 #(.DATA_RATE_OQ("DDR"), .DATA_RATE_TQ("SDR"), .DATA_WIDTH(8), .TRISTATE_WIDTH(1), .SERDES_MODE("MASTER")) o8(
+    .OQ(q[1]), .CLK(clk), .CLKDIV(clkdiv), .D1(d[0]), .D2(d[1]), .D3(d[2]), .D4(d[3]), .D5(d[4]), .D6(d[5]), .D7(d[6]), .D8(d[7]),
+    .OCE(1'b1), .RST(rst), .TCE(1'b0), .T1(1'b0));
+  wire late; IDELAYE2 #(.IDELAY_TYPE("FIXED"), .IDELAY_VALUE(3)) wait_(.IDATAIN(pin[0]), .DATAOUT(late));
+  ISERDESE2 #(.DATA_RATE("SDR"), .DATA_WIDTH(4), .INTERFACE_TYPE("NETWORKING"), .IOBDELAY("IFD"), .SERDES_MODE("MASTER"), .NUM_CE(1)) i4(
+    .Q1(r[0]), .Q2(r[1]), .Q3(r[2]), .Q4(r[3]), .DDLY(late), .CLK(clk), .CLKB(~clk), .CLKDIV(clkdiv), .CE1(1'b1), .CE2(1'b1), .RST(rst), .BITSLIP(slip));
+  ISERDESE2 #(.DATA_RATE("DDR"), .DATA_WIDTH(8), .INTERFACE_TYPE("NETWORKING"), .IOBDELAY("NONE"), .SERDES_MODE("MASTER"), .NUM_CE(1)) i8(
+    .Q1(r[4]), .Q2(r[5]), .Q3(r[6]), .Q4(r[7]), .Q5(r[8]), .Q6(r[9]), .Q7(r[10]), .Q8(r[11]), .D(pin[1]), .CLK(clk), .CLKB(~clk), .CLKDIV(clkdiv),
+    .CE1(1'b1), .CE2(1'b1), .RST(rst), .BITSLIP(slip));
+endmodule
+
+// Differential pads, and registers behind an input delay line whose tap is loaded.
+module diffio(input clk, input p, n, input d, input late, input [4:0] tap, input ld, output op, on, output reg q = 0, output reg l = 0,
+              output [4:0] count, output ready);
+  wire i, dl;
+  IBUFDS #(.IOSTANDARD("LVDS_25")) a(.O(i), .I(p), .IB(n));
+  OBUFDS #(.IOSTANDARD("LVDS_25")) b(.I(d ^ q), .O(op), .OB(on));
+  IDELAYCTRL control(.REFCLK(clk), .RST(1'b0), .RDY(ready));
+  IDELAYE2 #(.IDELAY_TYPE("VAR_LOAD"), .IDELAY_VALUE(0), .DELAY_SRC("IDATAIN")) line(.DATAOUT(dl), .IDATAIN(late), .C(clk), .CE(1'b0), .INC(1'b0),
+    .LD(ld), .CNTVALUEIN(tap), .CNTVALUEOUT(count), .CINVCTRL(1'b0), .DATAIN(1'b0), .LDPIPEEN(1'b0), .REGRST(1'b0));
+  always @(posedge clk) begin q <= i; l <= dl; end
+endmodule
+
+// The end-of-startup flag, and the clock of the configuration flash made by the design.
+module startup(input clk, input [3:0] d, output reg [3:0] q = 0);
+  wire done; STARTUPE2 s(.USRCCLKO(q[0]), .USRCCLKTS(1'b0), .EOS(done));
+  always @(posedge clk) if (done) q <= q + d;
+endmodule
+
+// An MMCM with fractional multiplier and divider: 100 MHz x 9.125 / 36.5 = 25 MHz. Not a case: the reader
+// states the ratio and refuses fractions where it has to make the clock itself.
+module fraction(input clk, input rst, output reg [3:0] q = 0, output locked);
+  wire c, f, g;
+  MMCME2_ADV #(.CLKFBOUT_MULT_F(9.125), .CLKOUT0_DIVIDE_F(36.5), .DIVCLK_DIVIDE(1), .CLKIN1_PERIOD(10.0)) m(
+    .CLKIN1(clk), .CLKIN2(1'b0), .CLKINSEL(1'b1), .CLKFBIN(f), .CLKFBOUT(f), .CLKOUT0(c), .RST(rst), .PWRDWN(1'b0),
+    .LOCKED(locked), .DADDR(7'd0), .DCLK(1'b0), .DEN(1'b0), .DI(16'd0), .DWE(1'b0), .PSCLK(1'b0), .PSEN(1'b0), .PSINCDEC(1'b0));
+  BUFG b(.I(c), .O(g));
+  always @(posedge g) q <= q + 1;
+endmodule
