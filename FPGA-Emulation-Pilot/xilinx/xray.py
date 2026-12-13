@@ -121,6 +121,9 @@ class Database:
         self.fabric = fabric
         self.grid = json.loads((self.root / fabric / 'tilegrid.json').read_text())
         self.segbits, self.types, self.ppips = {}, {}, {}
+        # Both families share their tiles, but the Spartan-7 tables lack some names: one-bit wide ports of a
+        # 36 Kbit block RAM, global clock cascades. Those are taken from the Artix-7 tables.
+        self.sibling = database('artix7') if family == 'spartan7' and has_family('artix7') else None
 
     def bits(self, tile_type, kind=''):
         """Feature name -> list of (frame, bit, wanted value) for one tile type.
@@ -130,13 +133,15 @@ class Database:
         key = tile_type + kind
         if key not in self.segbits:
             table = {}
-            path = self.root / f'segbits_{tile_type.lower()}{kind}.db'
-            if path.is_file():
+            for root in (self.root, self.sibling):
+                path = root and root / f'segbits_{tile_type.lower()}{kind}.db'
+                if not path or not path.is_file():
+                    continue
                 for line in path.read_text().splitlines():
                     name, *bits = line.split()
                     if bits and bits[0] not in ('<const0>', '<const1>'):
-                        table[name.split('.', 1)[1]] = [
-                            (int(b.lstrip('!').split('_')[0]), int(b.split('_')[1]), not b.startswith('!')) for b in bits]
+                        table.setdefault(name.split('.', 1)[1], [
+                            (int(b.lstrip('!').split('_')[0]), int(b.split('_')[1]), not b.startswith('!')) for b in bits])
             self.segbits[key] = table
         return self.segbits[key]
 
