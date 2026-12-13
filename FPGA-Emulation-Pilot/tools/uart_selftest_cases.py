@@ -106,6 +106,30 @@ BOARDS = {
         flow='tools/xc7_flow.py: Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 (openXC7 package upstream-2026-12-07, '
              '--seed 1), fasm2frames and xc7frames2bit; packed with gzip.',
         ports={'clk': 'R2', 'rx': 'V12', 'tx': 'R12', 'led[0]': 'E18', 'led[1]': 'F13', 'led[2]': 'E13', 'led[3]': 'H15'}),
+    'artix7-100t-riscv': dict(
+        title='Artix-7 XC7A100T in the 484-ball package: a RISC-V processor in the FPGA runs firmware',
+        part='XC7A100T-2FGG484', hz=100000000, div=868, design='riscv_soc', image='a100t.bit', pins='a100t.xdc',
+        frontend='7series-xray', frontend_part='xc7a100tfgg484-2', module='xc7_design', accept=[],
+        hardware='No board with this part was tried: the image comes from the open tools and the reader uses the same '
+                 'Project X-Ray database.',
+        cells='a RISC-V processor (PicoRV32: registers in LUT RAM, multiplier, divider, shifter), its firmware in block '
+              'RAM with byte enables, a UART and the LEDs. The firmware is firmware/selftest.c; it sorts, multiplies, '
+              'divides, calculates checksums and calls itself',
+        flow='tools/soft_mcu.py and tools/xc7_flow.py: xPack RISC-V GCC 15.2.0, Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 '
+             '(openXC7 package upstream-2026-12-07, --seed 1), fasm2frames and xc7frames2bit; packed with gzip.',
+        ports={'clk': 'R4', 'rx': 'T1', 'tx': 'U1', 'led[0]': 'U2', 'led[1]': 'V2', 'led[2]': 'W2', 'led[3]': 'Y2'}),
+    'spartan7-50-riscv': dict(
+        title='Spartan-7 XC7S50 in the 324-ball package: a RISC-V processor in the FPGA runs firmware',
+        part='XC7S50-2CSGA324', hz=100000000, div=868, design='riscv_soc', image='s50.bit', pins='s50.xdc',
+        frontend='7series-xray', frontend_part='xc7s50csga324-2', module='xc7_design', accept=[],
+        hardware='No board with this part was tried: the image comes from the open tools and the reader uses the same '
+                 'Project X-Ray database.',
+        cells='a RISC-V processor (PicoRV32: registers in LUT RAM, multiplier, divider, shifter), its firmware in block '
+              'RAM with byte enables, a UART and the LEDs. The firmware is firmware/selftest.c; it sorts, multiplies, '
+              'divides, calculates checksums and calls itself',
+        flow='tools/soft_mcu.py and tools/xc7_flow.py: xPack RISC-V GCC 15.2.0, Yosys 0.71 synth_xilinx -arch xc7, nextpnr-xilinx 15176c33 '
+             '(openXC7 package upstream-2026-12-07, --seed 1), fasm2frames and xc7frames2bit; packed with gzip.',
+        ports={'clk': 'R2', 'rx': 'V12', 'tx': 'R12', 'led[0]': 'E18', 'led[1]': 'F13', 'led[2]': 'E13', 'led[3]': 'H15'}),
     'tang-selftest': dict(
         title='Tang Nano 20K (GW2AR-18): UART self-test, checked on the board',
         part='GW2AR-LV18QN88C8/I7', hz=27000000, div=234, aw=10, image='tang.fs', pins='tang.cst',
@@ -232,6 +256,12 @@ def source(board):
     return ROOT / 'hdl' / (board.get('design', 'uart_selftest') + '.v')
 
 
+def sources(board):
+    """All Verilog files of the design."""
+    extra = {'riscv_soc': ('picorv32.v', 'riscv_memory.v')}
+    return [source(board), *(ROOT / 'hdl' / name for name in extra.get(board.get('design'), ()))]
+
+
 def source_dut(board):
     if 'design' in board:
         return f"{board['design']} #(.DIV({board['div']})) dut(clk, rx, tx, led{', fast' if 'pll' in board else ''});"
@@ -249,12 +279,12 @@ def reference(board, count, trace):
     the decoded design itself, because the source has no delays to be late with."""
     if not board.get('act_out'):
         text, end = bench(board, stimulus(count, board), source_dut(board), trace)
-        return simulate(text, [source(board)]), end
+        return simulate(text, sources(board)), end
     name = next(key for key, value in BOARDS.items() if value is board)
     with tempfile.TemporaryDirectory() as temp:
-        sources = decoded(name, Path(temp))
+        files = decoded(name, Path(temp))
         text, end = bench(board, stimulus(count, board), decoded_dut(board), trace)
-        return simulate(text, sources), end
+        return simulate(text, files), end
 
 
 def expected(board, count):
@@ -357,11 +387,11 @@ def errors(replies, board, count):
 def check(name, count):
     board = BOARDS[name]
     with tempfile.TemporaryDirectory() as temp:
-        sources = decoded(name, Path(temp), False)
+        files = decoded(name, Path(temp), False)
         text, _ = bench(board, stimulus(count, board), decoded_dut(board), False)
-        got = [line for line in simulate(text, sources).split() if re.fullmatch('[0-9a-fxz]{2}', line)]
+        got = [line for line in simulate(text, files).split() if re.fullmatch('[0-9a-fxz]{2}', line)]
     text, _ = bench(board, stimulus(count, board), source_dut(board), False)
-    want = [line for line in simulate(text, [source(board)]).split() if re.fullmatch('[0-9a-fxz]{2}', line)]
+    want = [line for line in simulate(text, sources(board)).split() if re.fullmatch('[0-9a-fxz]{2}', line)]
     passed, said = compare(got, want)
     if passed and board.get('act_out'):
         counted = errors(expected(board, count), board, count)

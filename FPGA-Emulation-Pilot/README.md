@@ -76,6 +76,7 @@ Seven cases share one probe design, `hdl/family_probe.v`: a counter with a carry
 | `artix7-serdes` | `OSERDESE2` and `ISERDESE2` at double and single data rate | The same reader, with `xc7_oserdes` and `xc7_iserdes`. |
 | `spartan7-differential` | LVDS pads in and out, with `IDELAYE2` | The same reader. The design gets one port for each pair. |
 | `artix7-100t-selftest`, `spartan7-50-selftest` | XC7A100T-2FGG484 and XC7S50-2CSGA324 `.bit` of the UART self-test | The same reader. The whole design answers over its serial pins. |
+| `artix7-100t-riscv`, `spartan7-50-riscv` | XC7A100T-2FGG484 and XC7S50-2CSGA324 `.bit` of a microcontroller in the FPGA: `hdl/riscv_soc.v` with a PicoRV32 processor (RV32IM), 8 KB of block RAM that holds its firmware, a UART and LEDs | The same reader. The processor runs `firmware/selftest.c` out of the decoded block RAM and its replies match the source. |
 | `spartan7-toggle` | XC7S50 `.bit` made by `tools/xc7_patch.py` | The same reader. The tool writes a tiny design straight from the database, for parts where no place-and-route tool is at hand. |
 | `arria10-probe` | Netlist of Arria 10 atoms | `twentynm_lcell_comb`, `dffeas`, pad and clock buffers run on `intel/twentynm_cells.v`. |
 
@@ -88,6 +89,12 @@ PRJCOMBINE_SPARTAN6=/path/to/spartan6.txt python3 run.py --case spartan6-chaser-
 ```
 
 `XRAY_DB` may list several database roots, separated like `PATH`; each family is taken from the first root that holds its directory (`artix7`, `spartan7`, `zynq7`). The Zynq-7000 devices in the table of the reader are the 7007S, 7010, 7015, 7020, 7030, 7035, 7045 and 7100; only a 7010 image was run.
+
+`tools/soft_mcu.py` compiles C for that processor and puts it into the block RAM (`RISCV_GCC` names the compiler; `firmware/monitor.c` is a small command line over the UART). With `--part` it also builds the bitstream:
+
+```bash
+python3 tools/soft_mcu.py firmware/monitor.c -o build --part xc7a100tfgg484-2 --div 868
+```
 
 The 7-series reader needs a checkout of the [Project X-Ray database](https://github.com/f4pga/prjxray-db) (CC0; the `artix7` and `spartan7` directories are enough, about 250 MB). The case names the exact part, for example `xc7a35tcsg324-1`; XC7A35T, XC7A50T, XC7A100T, XC7A200T and XC7S50 are described there. Images may be packed with gzip. Images written with compression are read; encrypted ones are refused.
 
